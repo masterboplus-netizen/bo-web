@@ -49,6 +49,7 @@ export async function getOrCreateBotChat(userId) {
 
     await db.from('chat_members').insert([
         { chat_id: newChat.id, profile_id: userId },
+        { chat_id: newChat.id, profile_id: BOT_ID },
         { chat_id: newChat.id, profile_id: BOT_ID }
     ]);
 

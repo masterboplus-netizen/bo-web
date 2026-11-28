@@ -11,7 +11,7 @@ export async function initAssistantCapsule() {
     if (capsuleEl) return;
 
     try {
-        botChatId = await getOrCreateBotChat();
+        botChatId = await getOrCreateBotChat(await getCurrentUserId());
     } catch (e) {
         console.error('Ошибка получения чата Бо:', e);
     }
@@ -119,7 +119,7 @@ export async function showAssistant() {
     isOpen = true;
     capsuleEl.style.transform = 'translateX(0)';
     if (!botChatId) {
-        try { botChatId = await getOrCreateBotChat(); } catch (e) { console.error('Ошибка получения чата:', e); }
+        try { botChatId = await getOrCreateBotChat(await getCurrentUserId()); } catch (e) { console.error('Ошибка получения чата:', e); }
     }
     await loadHistory();
 }
