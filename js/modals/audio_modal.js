@@ -30,12 +30,16 @@ export function initAudioButton() {
 }
 
 async function startRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
     if (isRecording) return;
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         mediaRecorder = new MediaRecorder(stream);
         audioChunks = [];
         recordingTime = 0;
+        if (timerInterval) clearInterval(timerInterval);
         
         showDrawer();
 
@@ -44,7 +48,10 @@ async function startRecording() {
         };
 
         mediaRecorder.onstop = async () => {
-            const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            const currentChunks = [...audioChunks];
+            audioChunks = [];
+            mediaRecorder = null; // <-- УНИЧТОЖАЕМ РЕКОРДЕР
+            const audioBlob = new Blob(currentChunks, { type: 'audio/webm' });
             stream.getTracks().forEach(track => track.stop());
             hideDrawer();
             clearInterval(timerInterval);
