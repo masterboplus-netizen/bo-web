@@ -1,6 +1,6 @@
 import { db } from './supabase.js';
 
-// 1. Создать приглашение
+// Создать приглашение (вызывается из invite.js)
 export async function createInvitation(objectId, permissions, roleName = 'member') {
     const { data: userData, error: userError } = await db.auth.getUser();
     if (userError || !userData.user) throw new Error('Не авторизован');
@@ -21,12 +21,10 @@ export async function createInvitation(objectId, permissions, roleName = 'member
         .single();
 
     if (error) throw error;
-    
-    // Возвращаем ссылку для копирования
     return `https://masterbo.work.gd/join/${data.token}`;
 }
 
-// 2. Принять приглашение (вызывается после логина)
+// Принять приглашение (вызывается при переходе по ссылке)
 export async function acceptInvitation(token) {
     const { data: userData, error: userError } = await db.auth.getUser();
     if (userError || !userData.user) throw new Error('Не авторизован');
@@ -42,10 +40,10 @@ export async function acceptInvitation(token) {
     
     // Проверяем срок
     if (new Date(invite.expires_at) < new Date()) {
-        throw new Error('Срок действия приглашения истек');
+        throw new Error('Срок действия приглашения истек (прошло 24 часа)');
     }
 
-    // Добавляем пользователя в объект
+    // Добавляем пользователя в объект (в object_members)
     const { error: insertError } = await db
         .from('object_members')
         .insert({
@@ -59,7 +57,7 @@ export async function acceptInvitation(token) {
             can_view_photos: invite.can_view_photos
         });
 
-    // Если уже есть - игнорируем ошибку дубликата (on conflict do nothing в SQL)
+    // Если уже есть - игнорируем ошибку дубликата
     if (insertError && insertError.code !== '23505') throw insertError;
 
     return invite.object_id;
