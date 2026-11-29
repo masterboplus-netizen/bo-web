@@ -96,6 +96,17 @@ export function applyRules(text) {
     return intents;
   }
 
+
+  // 5.5 УДАЛЕНИЕ ОБЪЕКТА
+  const delMatch = t.match(/(?:удали|удалить|сотри|delete)\s+(?:объект\s+|object\s+)?([a-zA-Zа-яА-Я0-9\s-]+)/i);
+  if (delMatch && (t.includes('объект') || t.includes('object') || t.startsWith('удали ') || t.startsWith('delete '))) {
+    let name = delMatch[1].replace(/объект|object/ig, '').trim();
+    if (name) {
+      name = capitalizeName(name);
+      return [{ intent: 'delete_object', confidence: 0.95, slots: { name: name } }];
+    }
+  }
+
   // 6. РАСХОДЫ
   const expenseMatch = t.match(/(?:потратил|купил|оплатил|расход|трата)\s*(\d+)?\s*(?:на\s+)?(.+)?/i);
   if (expenseMatch) {
