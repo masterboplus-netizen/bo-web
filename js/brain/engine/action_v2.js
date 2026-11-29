@@ -64,6 +64,9 @@ export async function executeActions(plan, context) {
       else if (tool === 'delete_object') {
         // Игнорируем любой входящий ID, ищем ТОЛЬКО по названию
         const name = (action.payload.name || action.payload.object_name || '').trim();
+        // Игнорируем любые ID, пришедшие от нейросети (например, '1')
+        delete action.payload.id;
+        delete action.payload.object_id;
         if (!name) {
           results.push({ status: 'error', message: 'Не указано название объекта для удаления' });
         } else {
