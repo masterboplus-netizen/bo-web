@@ -1,4 +1,4 @@
-import { db } from '../../api/supabase.js';
+import { db } from '././api/supabase.js';
 
 function getVisualTwins(str) {
   const map = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','А':'A','Е':'E','О':'O','Р':'P','С':'C','У':'Y','Х':'X' };
@@ -37,7 +37,7 @@ export async function executeActions(plan, context) {
         else { results.push({ status: 'ok', message: 'Пока не умею открывать этот экран' }); }
       }
       else if (tool === 'list_objects') {
-        const { data: objects, error } = await db.from('objects').select('name').eq('tenant_id', tenant_id).limit(10);
+        const { data: objects, error } = await db.from('objects').select('name').limit(10);
         if (error) throw error;
         if (!objects || objects.length === 0) { results.push({ status: 'ok', message: 'У вас пока нет объектов.' }); }
         else { results.push({ status: 'ok', message: `Ваши объекты: ${objects.map(o => o.name).join(', ')}` }); }
@@ -46,7 +46,7 @@ export async function executeActions(plan, context) {
         const title = action.payload.title || 'Без названия';
         let object_id = null;
         if (action.payload.object_name) {
-          const { data: obj } = await db.from('objects').select('id').eq('name', action.payload.object_name).eq('tenant_id', tenant_id).limit(1);
+          const { data: obj } = await db.from('objects').select('id').eq('name', action.payload.object_name).limit(1);
           if (obj && obj.length > 0) object_id = obj[0].id;
         }
         await db.from('tasks').insert([{ title: title, status: 'open', priority: 'medium', tenant_id: tenant_id, object_id: object_id }]);
@@ -55,7 +55,7 @@ export async function executeActions(plan, context) {
       else if (tool === 'add_expense') {
         let object_id = null;
         if (action.payload.object_name) {
-          const { data: obj } = await db.from('objects').select('id').eq('name', action.payload.object_name).eq('tenant_id', tenant_id).limit(1);
+          const { data: obj } = await db.from('objects').select('id').eq('name', action.payload.object_name).limit(1);
           if (obj && obj.length > 0) object_id = obj[0].id;
         }
         await db.from('finance').insert([{ amount: action.payload.amount || 0, category: action.payload.category || 'Прочее', type: 'expense', date: new Date().toISOString(), tenant_id: tenant_id, object_id: object_id }]);
@@ -71,14 +71,14 @@ export async function executeActions(plan, context) {
           results.push({ status: 'error', message: 'Не указано название объекта для удаления' });
         } else {
           let existing = [];
-          const { data: exactMatch, error: err1 } = await db.from('objects').select('id, name').eq('tenant_id', tenant_id).eq('created_by', user_id).ilike('name', name).limit(1);
+          const { data: exactMatch, error: err1 } = await db.from('objects').select('id, name').eq('created_by', user_id).ilike('name', name).limit(1);
           if (err1) throw err1;
           existing = exactMatch || [];
           
           if (existing.length === 0) {
             const twin = getVisualTwins(name);
             if (twin !== name) {
-              const { data: twinMatch, error: err2 } = await db.from('objects').select('id, name').eq('tenant_id', tenant_id).eq('created_by', user_id).ilike('name', twin).limit(1);
+              const { data: twinMatch, error: err2 } = await db.from('objects').select('id, name').eq('created_by', user_id).ilike('name', twin).limit(1);
               if (err2) throw err2;
               existing = twinMatch || [];
             }
@@ -101,14 +101,14 @@ export async function executeActions(plan, context) {
       else if (tool === 'create_object') {
         const name = (action.payload.name || 'Новый объект').trim();
         let existing = [];
-        const { data: exactMatch, error: err1 } = await db.from('objects').select('id, name').eq('tenant_id', tenant_id).eq('created_by', user_id).ilike('name', name).limit(1);
+        const { data: exactMatch, error: err1 } = await db.from('objects').select('id, name').eq('created_by', user_id).ilike('name', name).limit(1);
         if (err1) throw err1;
         existing = exactMatch || [];
         
         if (existing.length === 0) {
           const twin = getVisualTwins(name);
           if (twin !== name) {
-            const { data: twinMatch, error: err2 } = await db.from('objects').select('id, name').eq('tenant_id', tenant_id).eq('created_by', user_id).ilike('name', twin).limit(1);
+            const { data: twinMatch, error: err2 } = await db.from('objects').select('id, name').eq('created_by', user_id).ilike('name', twin).limit(1);
             if (err2) throw err2;
             existing = twinMatch || [];
           }
