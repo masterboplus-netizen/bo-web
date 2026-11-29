@@ -251,7 +251,7 @@ async function loadHistory() {
         const currentUserId = await getCurrentUserId();
 
         if (!messages || messages.length === 0) {
-            addMessage('bot', 'Привет! Я Бо. Чем могу помочь?');
+            addMessage('bot', 'Привет! Я Бо. Чем могу помочь?'); await sendMessageToDB(botChatId, BOT_ID, 'Привет! Я Бо. Чем могу помочь?');
         } else {
             messages.forEach(msg => {
                 const isUser = msg.sender_id === currentUserId;
