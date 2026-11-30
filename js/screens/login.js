@@ -27,7 +27,11 @@ export function renderLogin(container) {
                     <span id="login-toggle-text">Нет аккаунта?</span> 
                     <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
                 </p>
-            </div>
+            
+        <div style="text-align: center; margin-top: 40px; font-size: 12px; color: var(--fg-dim); opacity: 0.6;">
+            © 2026 MasterBoss. Created by Andrey Sorokin
+        </div>
+    </div>
         </div>
     `;
 
