@@ -83,18 +83,17 @@ window.addEventListener('unhandledrejection', function(e) {
     var el = document.getElementById('app-content');
     el.innerHTML = '<div style="padding:20px;">Загрузка модулей...</div>';
     
-    // Список всех модулей из main.js
     const modules = [
-        './screens/diary.js', './modals/diary_edit.js', './screens/notepad.js', './social/index.js',
-        './api/auth.js', './screens/login.js', './screens/finance.js', './screens/cashflow.js',
-        './modals/finance_operation.js', './screens/menu.js', './ui/stub.js', './ui/confirm.js',
-        './screens/settings.js', './screens/calendar.js', './screens/photos.js', './screens/objects.js',
-        './ui/floating_menu.js', './ui/assistant_capsule.js', './api/objects.js', './modals/add_menu.js',
-        './modals/audio_modal.js', './modals/camera_modal.js', './screens/tasks.js', './modals/task_create.js',
-        './screens/objectDetail.js', './modals/object_edit.js', './modals/object_create.js',
-        './screens/taskDetail.js', './screens/taskEdit.js', './modals/task_actions.js',
-        './modals/task_field_edit.js', './ui/calendar_modal.js', './modals/photo_title.js',
-        './modals/photo_upload.js', './screens/task_gallery.js'
+        './js/screens/diary.js', './js/modals/diary_edit.js', './js/screens/notepad.js', './js/social/index.js',
+        './js/api/auth.js', './js/screens/login.js', './js/screens/finance.js', './js/screens/cashflow.js',
+        './js/modals/finance_operation.js', './js/screens/menu.js', './js/ui/stub.js', './js/ui/confirm.js',
+        './js/screens/settings.js', './js/screens/calendar.js', './js/screens/photos.js', './js/screens/objects.js',
+        './js/ui/floating_menu.js', './js/ui/assistant_capsule.js', './js/api/objects.js', './js/modals/add_menu.js',
+        './js/modals/audio_modal.js', './js/modals/camera_modal.js', './js/screens/tasks.js', './js/modals/task_create.js',
+        './js/screens/objectDetail.js', './js/modals/object_edit.js', './js/modals/object_create.js',
+        './js/screens/taskDetail.js', './js/screens/taskEdit.js', './js/modals/task_actions.js',
+        './js/modals/task_field_edit.js', './js/ui/calendar_modal.js', './js/modals/photo_title.js',
+        './js/modals/photo_upload.js', './js/screens/task_gallery.js'
     ];
 
     for (let i = 0; i < modules.length; i++) {
