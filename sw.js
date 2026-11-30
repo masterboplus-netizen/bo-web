@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bo-cache-v194';
+const CACHE_NAME = 'bo-cache-v196';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => {
