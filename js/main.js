@@ -51,18 +51,32 @@ window.renderMainMenu = function() {
     setNavActive('main');
 };
 
-window.openObjects = async function() { saveCurrentScreen('objects');
+window.openObjects = async function() {
+    saveCurrentScreen('objects');
     const content = document.getElementById('app-content');
     if (!content) return;
-    content.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"></div>';
+    
+    content.innerHTML = '<div style="text-align: center; margin-top: 50px; color: yellow;">[DEBUG] 1. Начало загрузки...</div>';
+    
     try {
+        content.innerHTML += '<div style="text-align: center; color: yellow;">[DEBUG] 2. Вызываем fetchObjects...</div>';
         const objects = await fetchObjects();
-        renderObjects(objects);
+        
+        content.innerHTML += '<div style="text-align: center; color: yellow;">[DEBUG] 3. Данные получены! Кол-во: ' + (objects ? objects.length : 'null') + '</div>';
+        
+        if (!objects || objects.length === 0) {
+            content.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Объектов пока нет (база вернула пустой массив)</div>';
+        } else {
+            content.innerHTML += '<div style="text-align: center; color: yellow;">[DEBUG] 4. Начинаем renderObjects...</div>';
+            renderObjects(objects);
+        }
     } catch (e) {
-        content.innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${e.message}</div>`;
+        content.innerHTML = '<div style="color: red; padding: 20px; text-align: center;"><b>[DEBUG] ОШИБКА:</b><br>' + e.message + '<br><br><pre style="text-align: left; font-size: 12px;">' + (e.stack || '') + '</pre></div>';
+        console.error('DEBUG ERROR:', e);
     }
     setNavActive('objects');
-};
+}
+;
 
 window.openTasks = function() { saveCurrentScreen('tasks'); renderTasks(); };
 window.openNewTask = openNewTask;
