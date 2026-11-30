@@ -91,5 +91,20 @@
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-</body>
+
+    <div id="emergency-reset" style="position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); z-index: 99999; display: none;">
+        <button onclick="localStorage.clear(); window.location.href='/';" style="padding: 15px 30px; background: red; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold;">
+            ⚠️ Сбросить сессию и перезагрузить
+        </button>
+    </div>
+    <script>
+        // Показываем кнопку, если приложение висит больше 3 секунд
+        setTimeout(() => {
+            const loader = document.getElementById('app-content');
+            if (loader && (loader.innerHTML.includes('Загрузка') || loader.innerHTML === '')) {
+                document.getElementById('emergency-reset').style.display = 'block';
+            }
+        }, 3000);
+    </script>
+    </body>
 </html>
