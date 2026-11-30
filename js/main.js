@@ -94,19 +94,6 @@ export function setNavActive(tabId) {
 }
 
 async function startApp() {
-    // ТЕСТОВЫЙ СБРОС СЕССИИ
-    try {
-        localStorage.removeItem('supabase.auth.token');
-        // Если в проекте используется другой ключ, удалим и его
-        for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key.includes('supabase') || key.includes('auth')) {
-                localStorage.removeItem(key);
-            }
-        }
-        console.log('Сессия сброшена');
-    } catch (e) {}
-    // КОНЕЦ ТЕСТОВОГО СБРОСА
 
     console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
