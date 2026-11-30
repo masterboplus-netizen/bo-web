@@ -269,6 +269,13 @@ window.openAssistantWithText = async (text) => {
 };
 
 window.openAssistant = async () => {
+    // ТУМБЛЕР: Проверяем, открыт ли чат
+    const chat = document.querySelector('.assistant-chat-window, #chat-container, .chat-window');
+    if (chat && chat.style.display !== 'none' && chat.offsetParent !== null) {
+        chat.style.display = 'none';
+        return;
+    }
+
     if (isOpen) {
         hideAssistant();
     } else {
