@@ -124,10 +124,18 @@ function hideDrawer() {
 
 async function processAudio(audioBlob) {
     try {
-        console.log('🎤 [DEBUG] Размер аудиофайла перед отправкой:', (audioBlob.size / 1024).toFixed(2), 'КБ');
-alert('Размер файла: ' + (audioBlob.size / 1024).toFixed(2) + ' КБ'); alert('Размер файла: ' + (audioBlob.size / 1024).toFixed(2) + ' КБ');
+        console.log('🎤 [DEBUG] Оригинальный размер:', (audioBlob.size / 1024).toFixed(2), 'КБ');
+        
+        // Конвертация в WAV для обхода бага Groq с секундами
+        const arrayBuffer = await audioBlob.arrayBuffer();
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        
+        const wavBlob = new Blob([audioBufferToWav(audioBuffer)], { type: 'audio/wav' });
+        console.log('🎤 [DEBUG] Размер после конвертации в WAV:', (wavBlob.size / 1024).toFixed(2), 'КБ');
+
         const formData = new FormData();
-        formData.append('file', audioBlob, 'audio.webm');
+        formData.append('file', wavBlob, 'audio.wav');
 
         const SUPABASE_URL = "https://ruomhtlvyqmaqhqqsfqn.supabase.co";
         const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1b21odGx2eXFtYXFocXFzZnFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzOTQwMjUsImV4cCI6MjEwODk3MDAyNX0.7FWm5KVmMqyVxNjXMhcGhgzb6nD8aLfie7cxBlohIO4";
@@ -168,3 +176,33 @@ alert('Размер файла: ' + (audioBlob.size / 1024).toFixed(2) + ' КБ'
         alert('Ошибка: ' + e.message);
     }
 }
+
+function audioBufferToWav(buffer) {
+    const numOfChan = buffer.numberOfChannels;
+    const length = buffer.length * numOfChan * 2 + 44;
+    const bufferArr = new ArrayBuffer(length);
+    const view = new DataView(bufferArr);
+    const channels = [];
+    let i, sample, offset = 0, pos = 0;
+
+    function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+    function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+
+    setUint32(0x46464952); setUint32(length - 8); setUint32(0x45564157);
+    setUint32(0x20746d66); setUint32(16); setUint16(1); setUint16(numOfChan);
+    setUint32(buffer.sampleRate); setUint32(buffer.sampleRate * 2 * numOfChan);
+    setUint16(numOfChan * 2); setUint16(16); setUint32(0x61746164);
+    setUint32(length - pos - 4);
+
+    for (i = 0; i < buffer.numberOfChannels; i++) channels.push(buffer.getChannelData(i));
+    while (pos < length) {
+        for (i = 0; i < numOfChan; i++) {
+            sample = Math.max(-1, Math.min(1, channels[i][offset]));
+            sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+            view.setInt16(pos, sample, true); pos += 2;
+        }
+        offset++;
+    }
+    return bufferArr;
+}
+
