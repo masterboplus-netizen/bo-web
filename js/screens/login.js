@@ -5,7 +5,7 @@ export function renderLogin(container) {
     container.innerHTML = `
         <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box;">
             <div style="text-align: center; margin-bottom: 15px;">
-                        <img src="icon-192.png" alt="MasterBoss" style="width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,122,255,0.3);">
+                        <img src="icon-192.png" alt="MasterBoss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
                     </div>
                     <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">MasterBoss</h2>
             
