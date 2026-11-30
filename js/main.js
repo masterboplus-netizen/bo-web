@@ -33,7 +33,6 @@ import './ui/calendar_modal.js';
 import './modals/photo_title.js';
 import './modals/photo_upload.js';
 import './screens/task_gallery.js';
-import { openAccountMenu } from './screens/account_menu.js';
 console.log('🚀 main.js успешно загружен!');
 
 window.openAccount = async () => {
@@ -141,4 +140,3 @@ window.addEventListener('unhandledrejection', function(e) {
     if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
 });
 
-window.openAccountMenu = openAccountMenu;
