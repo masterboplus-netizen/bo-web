@@ -74,24 +74,45 @@ export function setNavActive(tabId) {
 }
 
 async function startApp() {
-    const user = await getCurrentUser();
-    if (!user) {
-        document.querySelector('nav').style.display = 'none';
+    const content = document.getElementById('app-content');
+    const log = (m) => { if (content) content.innerHTML = '<div style="padding:20px;font-family:monospace;font-size:13px;color:#c9d1d9;">DIAG: ' + m + '</div>'; console.log('[DIAG]', m); };
+    try {
+        log('1. startApp старт');
+        const user = await getCurrentUser();
+        log('2. getCurrentUser -> ' + (user ? user.id : 'null'));
+        if (!user) {
+            const nav = document.querySelector('nav');
+            if (nav) nav.style.display = 'none';
+            const header = document.getElementById('app-header');
+            if (header) header.style.display = 'none';
+            document.body.classList.add('login-mode');
+            log('3. рендер логина');
+            renderLogin(document.getElementById('app-content'));
+            log('4. логин отрендерен');
+            return;
+        }
+        const nav = document.querySelector('nav');
+        if (nav) nav.style.display = 'flex';
         const header = document.getElementById('app-header');
-        if (header) header.style.display = 'none';
-        document.body.classList.add('login-mode');
-        renderLogin(document.getElementById('app-content'));
-        return;
+        if (header) header.style.display = 'flex';
+        document.body.classList.remove('login-mode');
+        log('5. renderMainMenu');
+        window.renderMainMenu();
+        log('6. initAudioButton');
+        initAudioButton();
+        log('7. setTimeout initFloatingMenu');
+        setTimeout(() => initFloatingMenu(), 100);
+        log('8. initAssistantCapsule');
+        if (typeof initAssistantCapsule === 'function') {
+            initAssistantCapsule().catch(e => console.error('[DIAG] assistant init failed:', e));
+        }
+        log('9. onAuthStateChange');
+        onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
+        log('10. ГОТОВО');
+    } catch (e) {
+        console.error('[DIAG] FATAL', e);
+        if (content) content.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">FATAL:<br>' + (e && e.message) + '</div>';
     }
-    document.querySelector('nav').style.display = 'flex';
-    const header = document.getElementById('app-header');
-    if (header) header.style.display = 'flex';
-    document.body.classList.remove('login-mode');
-    window.renderMainMenu();
-    initAudioButton();
-    setTimeout(() => initFloatingMenu(), 100);
-    if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
-    onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp);

@@ -69,7 +69,25 @@
         </div>
     </div>
 
-    <script type="module" src="js/main.js?v=197"></script>
+    <script type="module">
+window.addEventListener('error', function(e) {
+    var el = document.getElementById('app-content');
+    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">JS ERROR:<br>' + e.message + '<br>' + (e.filename||'') + ':' + (e.lineno||'') + '</div>';
+});
+window.addEventListener('unhandledrejection', function(e) {
+    var el = document.getElementById('app-content');
+    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">PROMISE:<br>' + ((e.reason && e.reason.message) || e.reason) + '</div>';
+});
+import('./js/main.js?v=112')
+    .then(function() {
+        var el = document.getElementById('app-content');
+        if (el && el.textContent.indexOf('Загрузка') !== -1) el.innerHTML = '<div style="color:#32d74b;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
+    })
+    .catch(function(err) {
+        var el = document.getElementById('app-content');
+        if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">IMPORT FAILED:<br>' + err.message + '</div>';
+    });
+</script>
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("sw.js?v=197").catch((e) => console.log('SW error:', e));
