@@ -78,15 +78,26 @@ window.addEventListener('unhandledrejection', function(e) {
     var el = document.getElementById('app-content');
     if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">PROMISE:<br>' + ((e.reason && e.reason.message) || e.reason) + '</div>';
 });
-import('./js/main.js?v=999')
-    .then(function() {
-        var el = document.getElementById('app-content');
-        if (el && el.textContent.indexOf('Загрузка') !== -1) el.innerHTML = '<div style="color:#32d74b;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
-    })
-    .catch(function(err) {
-        var el = document.getElementById('app-content');
-        if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">IMPORT FAILED:<br>' + err.message + '</div>';
-    });
+(async function() {
+    var el = document.getElementById('app-content');
+    el.innerHTML = '<div style="padding:20px;">Начинаем загрузку...</div>';
+    try {
+        // Проверяем доступность самого main.js
+        var resp = await fetch('./js/main.js?v=999', { method: 'HEAD' });
+        if (!resp.ok) {
+            el.innerHTML = '<div style="color:#ff453a;padding:20px;">main.js HTTP error: ' + resp.status + '</div>';
+            return;
+        }
+        el.innerHTML = '<div style="padding:20px;color:lime;">main.js доступен (200). Загружаем модули...</div>';
+        // Запускаем import
+        await import('./js/main.js?v=999');
+        if (el.textContent.indexOf('Загрузка') !== -1) {
+            el.innerHTML = '<div style="color:lime;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
+        }
+    } catch (err) {
+        el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">IMPORT FAILED:<br>' + err.message + '<br><br>Stack:<br>' + err.stack + '</div>';
+    }
+})();
 </script>
     <script>
         if ("serviceWorker" in navigator) {
