@@ -40,8 +40,7 @@ export function openWidgetSettings() {
             { id: 'nav-diary', enabled: true },
             { id: 'nav-calendar', enabled: true },
             { id: 'nav-tasks', enabled: true },
-            { id: 'nav-objects', enabled: true },
-            { id: 'nav-assistant', enabled: true }
+            { id: 'nav-objects', enabled: true }
         ];
         localStorage.setItem('widget_config', JSON.stringify(savedConfig));
     }
