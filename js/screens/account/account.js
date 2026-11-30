@@ -12,6 +12,7 @@ export const ACCOUNT_SECTIONS = [
 ];
 
 export function openAccount() {
+    let cards = ''; // Восстановленная переменная
     // Сворачиваем капсулу через клик по язычку
     const toggleBtn = document.getElementById('toggle-capsule');
     if (toggleBtn) {
