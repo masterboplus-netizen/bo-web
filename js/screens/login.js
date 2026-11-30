@@ -84,7 +84,25 @@ export function renderLogin(container) {
                     // Какая-то другая ошибка (например, нет сети), пропускаем проверку
                 } else if (checkError || existingUser) {
                     // Пользователь, скорее всего, уже существует
-                    throw new Error('User already registered');
+                    
+                    // Умный редирект: переключаем на вход и сохраняем email
+                    isLoginMode = true;
+                    if (title) title.textContent = 'Вход в систему';
+                    nameWrapper.style.display = 'none';
+                    toggleText.textContent = 'Нет аккаунта?';
+                    toggleLink.textContent = 'Зарегистрироваться';
+                    submitBtn.textContent = 'Войти';
+                    
+                    // Показываем сообщение
+                    errorDiv.style.color = '#ff453a';
+                    errorDiv.innerHTML = 'Вы уже зарегистрированы. Введите пароль для входа.';
+                    errorDiv.style.display = 'block';
+                    
+                    // Возвращаем кнопку в рабочее состояние
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    return; // Выходим из функции, не выбрасывая ошибку
+
                 }
                 
                 await signUp(email, password, name || email.split('@')[0]);
