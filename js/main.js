@@ -1,5 +1,4 @@
 import { renderDiary } from './screens/diary.js';
-import { openAccount, openAccountSection } from './screens/account/account.js';
 import './modals/diary_edit.js';
 import { renderNotepad } from './screens/notepad.js';
 import { renderSocialScreen } from './social/index.js';
@@ -34,35 +33,23 @@ import './ui/calendar_modal.js';
 import './modals/photo_title.js';
 import './modals/photo_upload.js';
 import './screens/task_gallery.js';
-import './screens/account/profile.js';
-import './screens/account/security.js';
-import './screens/account/contacts.js';
-import './screens/account/company.js';
-import './screens/account/finance.js';
-import './screens/account/objects.js';
-import './screens/account/notifications.js';
-import './screens/account/privacy.js';
-import './screens/account/integrations.js';
-import './screens/account/data.js';
-import './screens/account/subscription.js';
-import './screens/account/devices.js';
-import './screens/account/help.js';
-import './screens/account/danger.js';
 console.log('🚀 main.js успешно загружен!');
 
-window.openAccount = () => {
+window.openAccount = async () => {
     try {
-        openAccount();
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccount) mod.openAccount();
     } catch (e) {
-        console.error('Ошибка при открытии ЛК:', e);
-        alert('Ошибка в ЛК: ' + e.message);
+        console.error('Ошибка ЛК:', e);
+        alert('Ошибка ЛК: ' + e.message);
     }
 };
-window.openAccountSection = (id) => {
+window.openAccountSection = async (id) => {
     try {
-        openAccountSection(id);
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccountSection) mod.openAccountSection(id);
     } catch (e) {
-        console.error('Ошибка раздела ЛК:', e);
+        console.error('Ошибка раздела:', e);
         alert('Ошибка раздела: ' + e.message);
     }
 };
