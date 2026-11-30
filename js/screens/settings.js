@@ -43,25 +43,19 @@ export function openMenuSettings() {
 }
 
 export function openWidgetSettings() {
+    // Разворачиваем капсулу при входе
     setTimeout(() => {
         const capsule = document.getElementById('floating-capsule');
         const toggleBtn = document.getElementById('toggle-capsule');
-        
         if (capsule && toggleBtn) {
-            // Проверяем, свернута ли она вправо (за экран)
             const isCollapsed = capsule.style.transform === 'translateX(100%)' || capsule.style.transform === 'translateX(calc(100% - 30px))';
-            
-            // Если свернута, кликаем, чтобы открыть
-            if (isCollapsed) {
-                toggleBtn.click();
-            }
+            if (isCollapsed) toggleBtn.click();
         }
     }, 100);
 
     const container = document.getElementById('app-content');
     let savedConfig = JSON.parse(localStorage.getItem('widget_config')) || [];
 
-    // Дефолтный конфиг (только динамические кнопки, без Меню и Бо)
     if (savedConfig.length === 0) {
         savedConfig = [
             { id: 'nav-personal', enabled: true },
@@ -75,7 +69,6 @@ export function openWidgetSettings() {
     }
 
     let listHtml = '';
-    // Исключаем Меню и Бо из списка, так как они всегда закреплены
     CAPSULE_ITEMS.forEach(item => {
         if (item.id === 'nav-menu' || item.id === 'nav-assistant') return;
 
@@ -148,6 +141,16 @@ export function openWidgetSettings() {
     });
 }
 
+export function collapseCapsuleInSettings() {
+    const capsule = document.getElementById('floating-capsule');
+    const toggleBtn = document.getElementById('toggle-capsule');
+    if (capsule && toggleBtn) {
+        const isExpanded = capsule.style.transform === 'translateX(0px)' || capsule.style.transform === '';
+        if (isExpanded) toggleBtn.click();
+    }
+}
+
 window.openSettings = openSettings;
 window.openMenuSettings = openMenuSettings;
 window.openWidgetSettings = openWidgetSettings;
+window.collapseCapsuleInSettings = collapseCapsuleInSettings;
