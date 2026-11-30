@@ -140,3 +140,6 @@ window.addEventListener('unhandledrejection', function(e) {
     if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
 });
 
+
+import { restoreCapsules } from './screens/account/account.js';
+window.restoreCapsules = restoreCapsules;
