@@ -11,8 +11,28 @@ export function openSettings() {
                     <span style="color: var(--fg-dim);">Открыть →</span>
                 </div>
                 <div onclick="window.openMenuSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">Настройка меню</span>
+                    <span style="color: var(--fg);">Настройка меню и капсулы</span>
                     <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div onclick="window.openAccountFinance()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">💰 Финансы</span>
+                    <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div onclick="window.openAccountObjects()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">🏗️ Объекты по умолчанию</span>
+                    <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div onclick="window.openAccountIntegrations()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">🔌 Интеграции</span>
+                    <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div onclick="window.openAccountData()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">📤 Данные и экспорт</span>
+                    <span style="color: var(--fg-dim);">Открыть →</span>
+                </div>
+                <div onclick="window.openAccountHelp()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">❓ Помощь и поддержка</span>
+                    <span style="color: var(--fg-dim);">Открыть →</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="color: var(--fg);">Версия приложения</span>

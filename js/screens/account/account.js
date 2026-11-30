@@ -3,15 +3,10 @@ export const ACCOUNT_SECTIONS = [
     { id: 'security',      icon: '🔐', title: 'Безопасность',         desc: 'Пароль, 2FA, сессии' },
     { id: 'contacts',      icon: '📞', title: 'Контакты',             desc: 'Телефон, email, мессенджеры' },
     { id: 'company',       icon: '🏢', title: 'Компания и роль',      desc: 'Организация, должность, доступ' },
-    { id: 'finance',       icon: '💰', title: 'Финансы',              desc: 'Валюта, формат, категории' },
-    { id: 'objects',       icon: '🏗️', title: 'Объекты по умолчанию', desc: 'Единицы, часовой пояс' },
     { id: 'notifications', icon: '🔔', title: 'Уведомления',          desc: 'Каналы, типы, расписание' },
     { id: 'privacy',       icon: '🛡️', title: 'Приватность',          desc: 'Видимость, данные, доступ' },
-    { id: 'integrations',  icon: '🔌', title: 'Интеграции',           desc: 'Telegram, календарь, бухгалтерия' },
-    { id: 'data',          icon: '📤', title: 'Данные и экспорт',     desc: 'Экспорт, импорт, бэкап' },
     { id: 'subscription',  icon: '💳', title: 'Подписка',             desc: 'Тариф, оплата, лимиты' },
     { id: 'devices',       icon: '📱', title: 'Устройства и сессии',  desc: 'Активные входы, выход' },
-    { id: 'help',          icon: '❓', title: 'Помощь и поддержка',   desc: 'FAQ, связь, версия' },
     { id: 'danger',        icon: '🗑️', title: 'Удаление аккаунта',    desc: 'Опасная зона' },
 ];
 
