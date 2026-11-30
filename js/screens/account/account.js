@@ -86,13 +86,8 @@ export function restoreCapsules() {
         toggleBtn.click();
     }
 
-    // Возвращаем элементы Бо
-    if (window._boElements) {
-        window._boElements.forEach(item => {
-            item.el.style.display = item.originalDisplay;
-        });
-        window._boElements = [];
-    }
+    // Элементы Бо не трогаем, так как мы их не скрывали
+    // (если нужно, можно вернуть логику)
 
     window._capsuleWasExpanded = false;
 }
