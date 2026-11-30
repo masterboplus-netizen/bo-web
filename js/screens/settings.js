@@ -44,11 +44,19 @@ export function openMenuSettings() {
 
 export function openWidgetSettings() {
     setTimeout(() => {
+        const capsule = document.getElementById('floating-capsule');
         const toggleBtn = document.getElementById('toggle-capsule');
-        if (toggleBtn && toggleBtn.querySelector('svg').style.transform !== 'rotate(180deg)') {
-            toggleBtn.click();
+        
+        if (capsule && toggleBtn) {
+            // Проверяем, свернута ли она вправо (за экран)
+            const isCollapsed = capsule.style.transform === 'translateX(100%)' || capsule.style.transform === 'translateX(calc(100% - 30px))';
+            
+            // Если свернута, кликаем, чтобы открыть
+            if (isCollapsed) {
+                toggleBtn.click();
+            }
         }
-    }, 50);
+    }, 100);
 
     const container = document.getElementById('app-content');
     let savedConfig = JSON.parse(localStorage.getItem('widget_config')) || [];
