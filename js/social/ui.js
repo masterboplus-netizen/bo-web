@@ -135,6 +135,7 @@ async function renderChatScreen(container, chatId) {
             history.scrollTop = history.scrollHeight;
 
             let botResponse = '';
+            let result = null;
             try {
                 const historyData = await db.from('messages')
                     .select('sender_id, text')
@@ -147,7 +148,7 @@ async function renderChatScreen(container, chatId) {
                     text: m.text
                 }));
 
-                const result = await MasterBossBrain.handle(text, { 
+                result = await MasterBossBrain.handle(text, { 
                     tenant_id: 1, 
                     object_id: 1, 
                     room_id: 5,
