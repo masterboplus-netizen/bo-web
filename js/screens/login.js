@@ -3,14 +3,14 @@ import { db } from '../api/supabase.js';
 
 export function renderLogin(container) {
     container.innerHTML = `
-        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box;">
+        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box; position: relative;">
+            
             <div style="text-align: center; margin-bottom: 15px;">
-                        <img src="icon-192.png" alt="MasterBoss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
-                    </div>
-                    <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">MasterBoss</h2>
+                <img src="icon-192.png" alt="MasterBoss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
+            </div>
+            <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">MasterBoss</h2>
             
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-                
                 
                 <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
@@ -27,11 +27,11 @@ export function renderLogin(container) {
                     <span id="login-toggle-text">Нет аккаунта?</span> 
                     <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
                 </p>
-            
-        <div style="text-align: center; margin-top: 40px; font-size: 12px; color: var(--fg-dim); opacity: 0.6;">
-            © 2026 MasterBoss. Created by Andrey Sorokin
-        </div>
-    </div>
+            </div>
+
+            <div style="text-align: center; font-size: 12px; color: var(--fg-dim); opacity: 0.6; margin-top: 30px;">
+                © 2026 MasterBoss. Created by Andrey Sorokin
+            </div>
         </div>
     `;
 
@@ -46,7 +46,7 @@ export function renderLogin(container) {
     toggleLink.addEventListener('click', (e) => {
         e.preventDefault();
         isLoginMode = !isLoginMode;
-        title.textContent = isLoginMode ? 'Вход в систему' : 'Регистрация';
+        if (title) title.textContent = isLoginMode ? 'Вход в систему' : 'Регистрация';
         nameWrapper.style.display = isLoginMode ? 'none' : 'block';
         toggleText.textContent = isLoginMode ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
