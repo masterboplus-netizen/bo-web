@@ -83,14 +83,14 @@ window.addEventListener('unhandledrejection', function(e) {
     el.innerHTML = '<div style="padding:20px;">Начинаем загрузку...</div>';
     try {
         // Проверяем доступность самого main.js
-        var resp = await fetch('./js/main.js?v=1001', { method: 'HEAD' });
+        var resp = await fetch('./js/main.js?v=1002', { method: 'HEAD' });
         if (!resp.ok) {
             el.innerHTML = '<div style="color:#ff453a;padding:20px;">main.js HTTP error: ' + resp.status + '</div>';
             return;
         }
         el.innerHTML = '<div style="padding:20px;color:lime;">main.js доступен (200). Загружаем модули...</div>';
         // Запускаем import
-        await import('./js/main.js?v=1001');
+        await import('./js/main.js?v=1002');
         if (el.textContent.indexOf('Загрузка') !== -1) {
             el.innerHTML = '<div style="color:lime;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
         }
