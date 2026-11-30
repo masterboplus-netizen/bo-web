@@ -105,3 +105,22 @@ window.openNotepad = function() { saveCurrentScreen('notepad'); renderNotepad();
 window.openFinance = function() { saveCurrentScreen('finance'); renderFinance(); };
 window.setNavActive = setNavActive;
 window.saveCurrentScreen = saveCurrentScreen;
+
+// ===== Личный кабинет =====
+import { openAccount, openAccountSection } from './screens/account/account.js';
+import './screens/account/profile.js';
+import './screens/account/security.js';
+import './screens/account/contacts.js';
+import './screens/account/company.js';
+import './screens/account/finance.js';
+import './screens/account/objects.js';
+import './screens/account/notifications.js';
+import './screens/account/privacy.js';
+import './screens/account/integrations.js';
+import './screens/account/data.js';
+import './screens/account/subscription.js';
+import './screens/account/devices.js';
+import './screens/account/help.js';
+import './screens/account/danger.js';
+window.openAccount = openAccount;
+window.openAccountSection = openAccountSection;

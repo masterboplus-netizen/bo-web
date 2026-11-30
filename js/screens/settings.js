@@ -6,6 +6,10 @@ export function openSettings() {
             <h2 style="color: var(--fg); margin-bottom: 20px;">Настройки</h2>
 
             <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                <div onclick="window.openAccount()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">👤 Личный кабинет</span>
+                    <span style="color: var(--fg-dim);">Открыть →</span>
+                </div>
                 <div onclick="window.openMenuSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
                     <span style="color: var(--fg);">Настройка меню</span>
                     <span style="color: var(--fg-dim);">Настроить →</span>
