@@ -73,6 +73,20 @@ export function renderLogin(container) {
             if (isLoginMode) {
                 await signIn(email, password);
             } else {
+                // Проверяем, не зарегистрирован ли уже такой email
+                const { data: existingUser, error: checkError } = await db.auth.signInWithPassword({ email, password: 'dummy_password_for_check' }).catch(() => ({ data: null, error: null }));
+                
+                // Если ошибка "Invalid login credentials", значит пользователь существует, но пароль неверный (или он не подтвержден)
+                // Если ошибка "Email not confirmed", значит пользователь существует, но не подтвержден
+                // Если ошибки нет (data.user есть), значит пароль случайно совпал (крайне маловероятно), но пользователь точно есть.
+                
+                if (checkError && !checkError.message.includes('Invalid login credentials') && !checkError.message.includes('Email not confirmed')) {
+                    // Какая-то другая ошибка (например, нет сети), пропускаем проверку
+                } else if (checkError || existingUser) {
+                    // Пользователь, скорее всего, уже существует
+                    throw new Error('User already registered');
+                }
+                
                 await signUp(email, password, name || email.split('@')[0]);
                 errorDiv.style.color = '#32d74b';
                 errorDiv.innerHTML = '✅ Успешно! Проверьте почту и нажмите «Подтвердить».';
