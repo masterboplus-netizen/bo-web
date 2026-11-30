@@ -16,6 +16,12 @@ export function openAccount() {
     const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
     if (capsuleWrapper) capsuleWrapper.style.display = 'none';
     
+    // Скрываем ассистента Бо (чат), если он открыт
+    const assistant = document.getElementById('assistant-capsule');
+    if (assistant) assistant.style.display = 'none';
+    // На всякий случай скрываем любые модальные окна чата
+    document.querySelectorAll('.assistant-chat-window, #chat-container').forEach(el => el.style.display = 'none');
+    
     // Запоминаем, что мы скрыли, чтобы вернуть при выходе
     window._capsuleHidden = true;
 
@@ -77,5 +83,10 @@ window.openAccountSection = openAccountSection;
 export function restoreCapsules() {
     const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
     if (capsuleWrapper) capsuleWrapper.style.display = 'flex';
+    
+    // Возвращаем ассистента, если он был скрыт (но не открываем его принудительно)
+    const assistant = document.getElementById('assistant-capsule');
+    if (assistant) assistant.style.display = '';
+    
     window._capsuleHidden = false;
 }
