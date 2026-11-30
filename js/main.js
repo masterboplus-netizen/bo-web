@@ -1,46 +1,5 @@
 import { renderDiary } from './screens/diary.js';
 import { openAccount, openAccountSection } from './screens/account/account.js';
-import './screens/account/profile.js';
-import './screens/account/security.js';
-import './screens/account/contacts.js';
-import './screens/account/company.js';
-import './screens/account/finance.js';
-import './screens/account/objects.js';
-import './screens/account/notifications.js';
-import './screens/account/privacy.js';
-import './screens/account/integrations.js';
-import './screens/account/data.js';
-import './screens/account/subscription.js';
-import './screens/account/devices.js';
-import './screens/account/help.js';
-import './screens/account/danger.js';
-window.addEventListener('error', function(e) {
-    console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
-    const app = document.getElementById('app-content');
-    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Ошибка: ' + e.message + '</div>';
-});
-window.addEventListener('unhandledrejection', function(e) {
-    console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason);
-    const app = document.getElementById('app-content');
-    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
-});
-
-window.openAccount = () => {
-    try {
-        openAccount();
-    } catch (e) {
-        console.error('Ошибка при открытии ЛК:', e);
-        alert('Ошибка в ЛК: ' + e.message);
-    }
-};
-window.openAccountSection = (id) => {
-    try {
-        openAccountSection(id);
-    } catch (e) {
-        console.error('Ошибка раздела ЛК:', e);
-        alert('Ошибка раздела: ' + e.message);
-    }
-};
 import './modals/diary_edit.js';
 import { renderNotepad } from './screens/notepad.js';
 import { renderSocialScreen } from './social/index.js';
@@ -75,6 +34,72 @@ import './ui/calendar_modal.js';
 import './modals/photo_title.js';
 import './modals/photo_upload.js';
 import './screens/task_gallery.js';
+import { openAccount, openAccountSection } from './screens/account/account.js';
+import './screens/account/profile.js';
+import './screens/account/security.js';
+import './screens/account/contacts.js';
+import './screens/account/company.js';
+import './screens/account/finance.js';
+import './screens/account/objects.js';
+import './screens/account/notifications.js';
+import './screens/account/privacy.js';
+import './screens/account/integrations.js';
+import './screens/account/data.js';
+import './screens/account/subscription.js';
+import './screens/account/devices.js';
+import './screens/account/help.js';
+import './screens/account/danger.js';
+
+window.openAccount = () => {
+    try {
+        openAccount();
+    } catch (e) {
+        console.error('Ошибка при открытии ЛК:', e);
+        alert('Ошибка в ЛК: ' + e.message);
+    }
+};
+window.openAccountSection = (id) => {
+    try {
+        openAccountSection(id);
+    } catch (e) {
+        console.error('Ошибка раздела ЛК:', e);
+        alert('Ошибка раздела: ' + e.message);
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
 window.openObject = openObject;
@@ -150,3 +175,31 @@ window.saveCurrentScreen = saveCurrentScreen;
 
 // ===== Личный кабинет =====
 
+// ===== Глобальный перехват ошибок =====
+window.addEventListener('error', function(e) {
+    console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
+    const app = document.getElementById('app-content');
+    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Ошибка: ' + e.message + '</div>';
+});
+window.addEventListener('unhandledrejection', function(e) {
+    console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason);
+    const app = document.getElementById('app-content');
+    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
+});
+
+window.openAccount = () => {
+    try {
+        openAccount();
+    } catch (e) {
+        console.error('Ошибка ЛК:', e);
+        alert('Ошибка в ЛК: ' + e.message);
+    }
+};
+window.openAccountSection = (id) => {
+    try {
+        openAccountSection(id);
+    } catch (e) {
+        console.error('Ошибка раздела:', e);
+        alert('Ошибка раздела: ' + e.message);
+    }
+};
