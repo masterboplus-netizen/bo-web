@@ -125,6 +125,7 @@ function hideDrawer() {
 async function processAudio(audioBlob) {
     try {
         console.log('🎤 [DEBUG] Размер аудиофайла перед отправкой:', (audioBlob.size / 1024).toFixed(2), 'КБ');
+alert('Размер файла: ' + (audioBlob.size / 1024).toFixed(2) + ' КБ'); alert('Размер файла: ' + (audioBlob.size / 1024).toFixed(2) + ' КБ');
         const formData = new FormData();
         formData.append('file', audioBlob, 'audio.webm');
 
