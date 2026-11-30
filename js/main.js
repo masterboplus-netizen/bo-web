@@ -48,6 +48,7 @@ import './screens/account/subscription.js';
 import './screens/account/devices.js';
 import './screens/account/help.js';
 import './screens/account/danger.js';
+console.log('🚀 main.js успешно загружен!');
 
 window.openAccount = () => {
     try {
@@ -106,6 +107,7 @@ export function setNavActive(tabId) {
 }
 
 async function startApp() {
+    console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
     if (!user) {
         document.querySelector('nav').style.display = 'none';
