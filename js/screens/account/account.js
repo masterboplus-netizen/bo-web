@@ -12,17 +12,24 @@ export const ACCOUNT_SECTIONS = [
 ];
 
 export function openAccount() {
-    // Скрываем плавающие капсулы при входе в ЛК
+    // Скрываем плавающие капсулы (меню) при входе в ЛК
     const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
     if (capsuleWrapper) capsuleWrapper.style.display = 'none';
     
-    // Скрываем ассистента Бо (чат), если он открыт
-    const assistant = document.getElementById('assistant-capsule');
-    if (assistant) assistant.style.display = 'none';
-    // На всякий случай скрываем любые модальные окна чата
-    document.querySelectorAll('.assistant-chat-window, #chat-container').forEach(el => el.style.display = 'none');
+    // Сворачиваем чат Бо (эмулируем клик по крестику), если он открыт
+    const assistantChat = document.querySelector('.assistant-chat-window, #chat-container');
+    if (assistantChat) {
+        // Ищем кнопку закрытия внутри чата
+        const closeBtn = assistantChat.querySelector('.close-btn, [onclick*="close"], [onclick*="hide"]');
+        if (closeBtn) {
+            closeBtn.click(); // Программно нажимаем на крестик
+        } else {
+            // Если кнопки нет, просто скрываем окно чата
+            assistantChat.style.display = 'none';
+        }
+    }
     
-    // Запоминаем, что мы скрыли, чтобы вернуть при выходе
+    // Не трогаем саму капсулу ассистента (assistant-capsule), она останется на месте
     window._capsuleHidden = true;
 
     let cards = '';
@@ -84,9 +91,6 @@ export function restoreCapsules() {
     const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
     if (capsuleWrapper) capsuleWrapper.style.display = 'flex';
     
-    // Возвращаем ассистента, если он был скрыт (но не открываем его принудительно)
-    const assistant = document.getElementById('assistant-capsule');
-    if (assistant) assistant.style.display = '';
-    
+    // Ассистента не трогаем, он остается в том состоянии, в котором был (свернут)
     window._capsuleHidden = false;
 }
