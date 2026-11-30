@@ -93,6 +93,21 @@ export function setNavActive(tabId) {
     if (el) el.classList.add('active');
 }
 
+window.hideSplash = () => {
+    const splash = document.getElementById('splash-screen');
+    const logo = document.getElementById('splash-logo');
+    if (splash && logo) {
+        logo.style.width = '120px';
+        logo.style.height = '120px';
+        logo.style.borderRadius = '28px';
+        logo.style.transform = 'translateY(-15vh)';
+        setTimeout(() => {
+            splash.style.opacity = '0';
+            setTimeout(() => splash.style.display = 'none', 600);
+        }, 400);
+    }
+};
+
 async function startApp() {
 
     console.log('🔥 startApp() начал выполняться');
@@ -116,8 +131,14 @@ async function startApp() {
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp);
-else startApp();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
+    startApp();
+    setTimeout(() => window.hideSplash(), 300);
+});
+else {
+    startApp();
+    setTimeout(() => window.hideSplash(), 300);
+}
 
 window.openCalendar = function() { saveCurrentScreen('calendar'); renderCalendar(); };
 window.openPhotos = function() { saveCurrentScreen('photos'); renderPhotos(); };

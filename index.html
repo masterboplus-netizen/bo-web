@@ -5,15 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>MasterBoss</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#007aff">
+    <meta name="theme-color" content="#0d1117">
     <link rel="stylesheet" href="css/style.css">
     <style>
         #floating-capsule .nav-item.active { background: rgba(0, 122, 255, 0.15) !important; border-radius: 8px; }
         #floating-capsule .nav-item.active svg { stroke: #007aff !important; }
         #floating-capsule .nav-item.active span { color: #007aff !important; font-weight: bold; }
+        
+        /* Стили для Splash Screen */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #0d1117; z-index: 999999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.6s ease;
+        }
+        #splash-logo {
+            width: 200px; height: 200px; border-radius: 45px;
+            box-shadow: 0 4px 30px rgba(0,122,255,0.5);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
     </style>
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <img id="splash-logo" src="icon-192.png" alt="MasterBoss">
+    </div>
 
     <div id="app-header">
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -27,7 +45,6 @@
             <div onclick="location.reload()" style="border: 1px solid #30363d; border-radius: 8px; padding: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #161b22;" title="Обновить">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c9d1d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
             </div>
-        
             <div onclick="window.openAccount()" style="width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">
                 А
             </div>
@@ -68,10 +85,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=82"></script>
+    <script type="module" src="js/main.js?v=87"></script>
     <script>
         if ("serviceWorker" in navigator) {
-            navigator.serviceWorker.register("sw.js?v=101").catch((e) => console.log('SW error:', e));
+            navigator.serviceWorker.register("sw.js?v=86").catch((e) => console.log('SW error:', e));
         }
     </script>
 </body>
