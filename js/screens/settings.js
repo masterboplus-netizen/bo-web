@@ -43,6 +43,13 @@ export function openMenuSettings() {
 }
 
 export function openWidgetSettings() {
+    setTimeout(() => {
+        const toggleBtn = document.getElementById('toggle-capsule');
+        if (toggleBtn && toggleBtn.querySelector('svg').style.transform !== 'rotate(180deg)') {
+            toggleBtn.click();
+        }
+    }, 50);
+
     const container = document.getElementById('app-content');
     let savedConfig = JSON.parse(localStorage.getItem('widget_config')) || [];
 
