@@ -34,6 +34,20 @@ import './ui/calendar_modal.js';
 import './modals/photo_title.js';
 import './modals/photo_upload.js';
 import './screens/task_gallery.js';
+import './screens/account/profile.js';
+import './screens/account/security.js';
+import './screens/account/contacts.js';
+import './screens/account/company.js';
+import './screens/account/finance.js';
+import './screens/account/objects.js';
+import './screens/account/notifications.js';
+import './screens/account/privacy.js';
+import './screens/account/integrations.js';
+import './screens/account/data.js';
+import './screens/account/subscription.js';
+import './screens/account/devices.js';
+import './screens/account/help.js';
+import './screens/account/danger.js';
 
 window.openAccount = () => {
     try {
@@ -51,40 +65,6 @@ window.openAccountSection = (id) => {
         alert('Ошибка раздела: ' + e.message);
     }
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
 window.openObject = openObject;
@@ -158,7 +138,6 @@ window.openFinance = function() { saveCurrentScreen('finance'); renderFinance();
 window.setNavActive = setNavActive;
 window.saveCurrentScreen = saveCurrentScreen;
 
-
 // ===== Глобальный перехват ошибок =====
 window.addEventListener('error', function(e) {
     console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
@@ -170,13 +149,3 @@ window.addEventListener('unhandledrejection', function(e) {
     const app = document.getElementById('app-content');
     if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
 });
-
-};
-window.openAccountSection = (id) => {
-    try {
-        openAccountSection(id);
-    } catch (e) {
-        console.error('Ошибка раздела:', e);
-        alert('Ошибка раздела: ' + e.message);
-    }
-};
