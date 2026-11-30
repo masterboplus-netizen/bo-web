@@ -10,7 +10,12 @@ export function renderObjects(objects) {
     currentObjects = objects;
     const container = document.getElementById('app-content');
     
-    container.innerHTML = `<div class="object-list" style="padding-top: 10px; max-width: 600px; margin: 0 auto; padding-bottom: 150px;"></div>`;
+    container.innerHTML = `
+            <button onclick="window.restoreCapsules(); window.openMenu();" style="background:transparent; border:none; color:var(--fg-dim); cursor:pointer; margin-bottom:15px; font-size:14px; display:flex; align-items:center; gap:8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                В меню
+            </button>
+<div class="object-list" style="padding-top: 10px; max-width: 600px; margin: 0 auto; padding-bottom: 150px;"></div>`;
     const listEl = container.querySelector('.object-list');
 
     if (!objects || objects.length === 0) {
