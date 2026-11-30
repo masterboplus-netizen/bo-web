@@ -49,7 +49,7 @@ window.renderMainMenu = function() {
         <p>Выберите раздел в меню внизу.</p>
     </div>`;
     setNavActive('main');
-};
+}; */
 
 window.openObjects = async function() {
     saveCurrentScreen('objects');
@@ -144,10 +144,10 @@ window.openFinance = function() { saveCurrentScreen('finance'); renderFinance();
 window.setNavActive = setNavActive;
 
 // --- ГЛОБАЛЬНЫЕ ФУНКЦИИ ДЛЯ ПРИГЛАШЕНИЙ ---
-import { renderInviteScreen } from './screens/invite.js';
-import { acceptInvitation } from './api/invitations.js';
+// import { renderInviteScreen } from './screens/invite.js';
+// import { acceptInvitation } from './api/invitations.js';
 
-window.openInvite = (objectId) => {
+/* window.openInvite = (objectId) => {
     const container = document.getElementById('app-content') || document.body;
     renderInviteScreen(container, objectId);
 };
@@ -168,7 +168,7 @@ window.checkInviteToken = async () => {
     }
 };
 
-setTimeout(checkInviteToken, 1000);
+// setTimeout(checkInviteToken, 1000);
 
 
 // Глобальный перехватчик ошибок для отладки
