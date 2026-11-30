@@ -72,30 +72,47 @@
     <script type="module">
 window.addEventListener('error', function(e) {
     var el = document.getElementById('app-content');
-    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">JS ERROR:<br>' + e.message + '<br>' + (e.filename||'') + ':' + (e.lineno||'') + '</div>';
+    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">JS ERROR:<br>' + e.message + '</div>';
 });
 window.addEventListener('unhandledrejection', function(e) {
     var el = document.getElementById('app-content');
     if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">PROMISE:<br>' + ((e.reason && e.reason.message) || e.reason) + '</div>';
 });
+
 (async function() {
     var el = document.getElementById('app-content');
-    el.innerHTML = '<div style="padding:20px;">Начинаем загрузку...</div>';
-    try {
-        // Проверяем доступность самого main.js
-        var resp = await fetch('./js/main.js?v=1002', { method: 'HEAD' });
-        if (!resp.ok) {
-            el.innerHTML = '<div style="color:#ff453a;padding:20px;">main.js HTTP error: ' + resp.status + '</div>';
+    el.innerHTML = '<div style="padding:20px;">Загрузка модулей...</div>';
+    
+    // Список всех модулей из main.js
+    const modules = [
+        './screens/diary.js', './modals/diary_edit.js', './screens/notepad.js', './social/index.js',
+        './api/auth.js', './screens/login.js', './screens/finance.js', './screens/cashflow.js',
+        './modals/finance_operation.js', './screens/menu.js', './ui/stub.js', './ui/confirm.js',
+        './screens/settings.js', './screens/calendar.js', './screens/photos.js', './screens/objects.js',
+        './ui/floating_menu.js', './ui/assistant_capsule.js', './api/objects.js', './modals/add_menu.js',
+        './modals/audio_modal.js', './modals/camera_modal.js', './screens/tasks.js', './modals/task_create.js',
+        './screens/objectDetail.js', './modals/object_edit.js', './modals/object_create.js',
+        './screens/taskDetail.js', './screens/taskEdit.js', './modals/task_actions.js',
+        './modals/task_field_edit.js', './ui/calendar_modal.js', './modals/photo_title.js',
+        './modals/photo_upload.js', './screens/task_gallery.js'
+    ];
+
+    for (let i = 0; i < modules.length; i++) {
+        const mod = modules[i];
+        try {
+            el.innerHTML = '<div style="padding:20px;">Проверка: ' + mod + ' (' + (i+1) + '/' + modules.length + ')...</div>';
+            await import(mod);
+        } catch (err) {
+            el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">ОШИБКА В МОДУЛЕ:<br>' + mod + '<br><br>' + err.message + '</div>';
             return;
         }
-        el.innerHTML = '<div style="padding:20px;color:lime;">main.js доступен (200). Загружаем модули...</div>';
-        // Запускаем import
+    }
+
+    el.innerHTML = '<div style="color:#32d74b;padding:20px;">ВСЕ МОДУЛИ ЗАГРУЖЕНЫ! Запускаем main.js...</div>';
+    try {
         await import('./js/main.js?v=1002');
-        if (el.textContent.indexOf('Загрузка') !== -1) {
-            el.innerHTML = '<div style="color:lime;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
-        }
     } catch (err) {
-        el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">IMPORT FAILED:<br>' + err.message + '<br><br>Stack:<br>' + err.stack + '</div>';
+        el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">ОШИБКА В MAIN.JS:<br>' + err.message + '</div>';
     }
 })();
 </script>
