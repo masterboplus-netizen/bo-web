@@ -4,7 +4,10 @@ import { db } from '../api/supabase.js';
 export function renderLogin(container) {
     container.innerHTML = `
         <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box;">
-            <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">MasterBoss</h2>
+            <div style="text-align: center; margin-bottom: 15px;">
+                        <img src="icon-192.png" alt="MasterBoss" style="width: 80px; height: 80px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,122,255,0.3);">
+                    </div>
+                    <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">MasterBoss</h2>
             
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
                 <h3 id="login-title" style="color: var(--fg); margin-top: 0; text-align: center; font-weight: 500;">Вход в систему</h3>
