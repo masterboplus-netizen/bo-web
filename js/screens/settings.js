@@ -91,7 +91,7 @@ export function openWidgetSettings() {
             <h2 style="color: var(--fg); margin-bottom: 10px;">Настройка виджета</h2>
             <p style="color: var(--fg-dim); font-size: 13px; margin-bottom: 20px;">Выберите до 5 кнопок (кнопки «Меню» и «Бо» всегда на месте).</p>
 
-            <div id="sortable-list">
+            <div id="sortable-list" style="padding-right: 80px;">
                 ${listHtml}
             </div>
         </div>
