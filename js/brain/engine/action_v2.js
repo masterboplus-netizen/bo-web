@@ -1,4 +1,4 @@
-import { db } from '././api/supabase.js';
+import { db } from '../../api/supabase.js';
 
 function getVisualTwins(str) {
   const map = { 'а':'a','е':'e','о':'o','р':'p','с':'c','у':'y','х':'x','А':'A','Е':'E','О':'O','Р':'P','С':'C','У':'Y','Х':'X' };
