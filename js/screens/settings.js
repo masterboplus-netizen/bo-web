@@ -1,47 +1,12 @@
 import { renderCapsule, CAPSULE_ITEMS } from '../ui/floating_menu.js';
 
 export function openSettings() {
-    document.getElementById('app-content').innerHTML = `
-        <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
-            <h2 style="color: var(--fg); margin-bottom: 20px;">Настройки</h2>
-
-            <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-                <div onclick="window.openAccount()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">👤 Личный кабинет</span>
-                    <span style="color: var(--fg-dim);">Открыть →</span>
-                </div>
-                <div onclick="window.openMenuSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">Настройка меню и капсулы</span>
-                    <span style="color: var(--fg-dim);">Настроить →</span>
-                </div>
-                <div onclick="window.openAccountFinance()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">💰 Финансы</span>
-                    <span style="color: var(--fg-dim);">Настроить →</span>
-                </div>
-                <div onclick="window.openAccountObjects()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">🏗️ Объекты по умолчанию</span>
-                    <span style="color: var(--fg-dim);">Настроить →</span>
-                </div>
-                <div onclick="window.openAccountIntegrations()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">🔌 Интеграции</span>
-                    <span style="color: var(--fg-dim);">Настроить →</span>
-                </div>
-                <div onclick="window.openAccountData()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">📤 Данные и экспорт</span>
-                    <span style="color: var(--fg-dim);">Открыть →</span>
-                </div>
-                <div onclick="window.openAccountHelp()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">❓ Помощь и поддержка</span>
-                    <span style="color: var(--fg-dim);">Открыть →</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color: var(--fg);">Версия приложения</span>
-                    <span style="color: var(--fg-dim);">7.1</span>
-                </div>
-            </div>
-        </div>
-    `;
-    if (window.setNavActive) window.setNavActive('main');
+    // Перенаправляем в Личный кабинет, так как все настройки теперь там
+    if (window.openAccount) {
+        window.openAccount();
+    } else {
+        document.getElementById('app-content').innerHTML = '<div style="padding:20px; color:var(--fg);">Загрузка...</div>';
+    }
 }
 
 export function openMenuSettings() {

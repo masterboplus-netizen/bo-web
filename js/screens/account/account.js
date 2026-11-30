@@ -1,4 +1,5 @@
 export const ACCOUNT_SECTIONS = [
+    { id: 'menu',          icon: '📱', title: 'Меню и капсула',       desc: 'Настройка виджетов и кнопок' },
     { id: 'profile',       icon: '👤', title: 'Профиль',              desc: 'Имя, фото, должность, роль' },
     { id: 'security',      icon: '🔐', title: 'Безопасность',         desc: 'Пароль, 2FA, сессии' },
     { id: 'contacts',      icon: '📞', title: 'Контакты',             desc: 'Телефон, email, мессенджеры' },
@@ -39,6 +40,7 @@ export function openAccount() {
 
 export function openAccountSection(id) {
     const map = {
+        menu:          'window.openMenuSettings',
         profile:       'window.openAccountProfile',
         security:      'window.openAccountSecurity',
         contacts:      'window.openAccountContacts',
