@@ -21,17 +21,10 @@ export function openAccount() {
         }
     }
 
-    // 2. Скрываем элементы Бо
-    window._boElements = [];
-    const possibleBoSelectors = ['#assistant-capsule', '#chat-container', '.assistant-chat-window', '#bo-chat', '[id*="assistant"]', '[class*="assistant"]'];
-    possibleBoSelectors.forEach(sel => {
-        document.querySelectorAll(sel).forEach(el => {
-            if (el.style.display !== 'none') {
-                window._boElements.push({ el: el, originalDisplay: el.style.display });
-                el.style.display = 'none';
-            }
-        });
-    });
+    // 2. Сворачиваем чат Бо, если он открыт (но не скрываем его через display)
+    if (window.hideAssistant) {
+        window.hideAssistant();
+    }
 
     // 3. Рисуем карточки
     let cards = '';
@@ -85,10 +78,6 @@ export function restoreCapsules() {
     if (toggleBtn && window._capsuleWasExpanded) {
         toggleBtn.click();
     }
-
-    // Элементы Бо не трогаем, так как мы их не скрывали
-    // (если нужно, можно вернуть логику)
-
     window._capsuleWasExpanded = false;
 }
 
