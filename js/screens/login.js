@@ -29,7 +29,7 @@ export function renderLogin(container) {
                 </p>
             </div>
 
-            <div style="text-align: center; font-size: 12px; color: var(--fg-dim); opacity: 0.6; margin-top: 30px;">
+            <div style="position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; font-size: 12px; color: var(--fg-dim); opacity: 0.6;">
                 © 2026 MasterBoss. Created by Andrey Sorokin
             </div>
         </div>
