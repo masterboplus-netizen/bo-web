@@ -1,12 +1,26 @@
 import { renderCapsule, CAPSULE_ITEMS } from '../ui/floating_menu.js';
 
 export function openSettings() {
-    // Перенаправляем в Личный кабинет, так как все настройки теперь там
-    if (window.openAccount) {
-        window.openAccount();
-    } else {
-        document.getElementById('app-content').innerHTML = '<div style="padding:20px; color:var(--fg);">Загрузка...</div>';
-    }
+    document.getElementById('app-content').innerHTML = `
+        <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
+            <h2 style="color: var(--fg); margin-bottom: 20px;">Настройки</h2>
+            <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
+                <div onclick="window.openAccount()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">👤 Личный кабинет</span>
+                    <span style="color: var(--fg-dim);">Открыть →</span>
+                </div>
+                <div onclick="window.openMenuSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
+                    <span style="color: var(--fg);">Настройка меню</span>
+                    <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: var(--fg);">Версия приложения</span>
+                    <span style="color: var(--fg-dim);">7.1</span>
+                </div>
+            </div>
+        </div>
+    `;
+    if (window.setNavActive) window.setNavActive('main');
 }
 
 export function openMenuSettings() {
@@ -18,7 +32,6 @@ export function openMenuSettings() {
                 Назад в настройки
             </button>
             <h2 style="color: var(--fg); margin-bottom: 20px;">Настройка меню</h2>
-
             <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
                 <div onclick="window.openWidgetSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
                     <span style="color: var(--fg);">Виджет</span>
@@ -33,6 +46,7 @@ export function openWidgetSettings() {
     const container = document.getElementById('app-content');
     let savedConfig = JSON.parse(localStorage.getItem('widget_config')) || [];
 
+    // Дефолтный конфиг (только динамические кнопки, без Меню и Бо)
     if (savedConfig.length === 0) {
         savedConfig = [
             { id: 'nav-personal', enabled: true },
@@ -46,7 +60,10 @@ export function openWidgetSettings() {
     }
 
     let listHtml = '';
+    // Исключаем Меню и Бо из списка, так как они всегда закреплены
     CAPSULE_ITEMS.forEach(item => {
+        if (item.id === 'nav-menu' || item.id === 'nav-assistant') return;
+
         const cfgItem = savedConfig.find(c => c.id === item.id);
         const isActive = cfgItem ? cfgItem.enabled : false;
         const bgColor = isActive ? 'var(--accent)' : 'var(--bg3)';
@@ -73,7 +90,6 @@ export function openWidgetSettings() {
             </button>
             <h2 style="color: var(--fg); margin-bottom: 10px;">Настройка виджета</h2>
             <p style="color: var(--fg-dim); font-size: 13px; margin-bottom: 20px;">Выберите до 5 кнопок (кнопки «Меню» и «Бо» всегда на месте).</p>
-            <p style="color: var(--fg-dim); font-size: 13px; margin-bottom: 20px;">Для изменения порядка зажмите кнопку в самой капсуле на 1.5 секунды.</p>
 
             <div id="sortable-list">
                 ${listHtml}
@@ -90,11 +106,13 @@ export function openWidgetSettings() {
             const isCurrentlyActive = existing ? existing.enabled : false;
 
             if (!isCurrentlyActive && activeCount >= 5) {
-                if (window.showConfirm) window.showConfirm('Максимум 5 кнопок в настройках (плюс Меню и Бо).', () => {}); else alert('Максимум 5 кнопок в настройках (плюс Меню и Бо).');
+                if (window.showConfirm) window.showConfirm('Максимум 5 кнопок в настройках (плюс Меню и Бо).', () => {});
+                else alert('Максимум 5 кнопок в настройках (плюс Меню и Бо).');
                 return;
             }
             if (isCurrentlyActive && activeCount <= 2) {
-                if (window.showConfirm) window.showConfirm('Минимум 3 кнопки в виджете (Меню + хотя бы две).', () => {}); else alert('Минимум 3 кнопки в виджете (Меню + хотя бы две).');
+                if (window.showConfirm) window.showConfirm('Минимум 3 кнопки в виджете (Меню + хотя бы две).', () => {});
+                else alert('Минимум 3 кнопки в виджете (Меню + хотя бы две).');
                 return;
             }
 
