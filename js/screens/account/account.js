@@ -12,38 +12,28 @@ export const ACCOUNT_SECTIONS = [
 ];
 
 export function openAccount() {
-    // Скрываем плавающие капсулы (меню) при входе в ЛК
-    const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
-    if (capsuleWrapper) capsuleWrapper.style.display = 'none';
-    
-    // Сворачиваем чат Бо (эмулируем клик по крестику), если он открыт
-    const assistantChat = document.querySelector('.assistant-chat-window, #chat-container');
-    if (assistantChat) {
-        // Ищем кнопку закрытия внутри чата
-        const closeBtn = assistantChat.querySelector('.close-btn, [onclick*="close"], [onclick*="hide"]');
-        if (closeBtn) {
-            closeBtn.click(); // Программно нажимаем на крестик
+    // Сворачиваем капсулу через клик по язычку
+    const toggleBtn = document.getElementById('toggle-capsule');
+    if (toggleBtn) {
+        const isExpanded = toggleBtn.querySelector('svg').style.transform !== 'rotate(180deg)';
+        if (isExpanded) {
+            toggleBtn.click();
+            window._capsuleWasExpanded = true;
         } else {
-            // Если кнопки нет, просто скрываем окно чата
-            assistantChat.style.display = 'none';
+            window._capsuleWasExpanded = false;
         }
     }
-    
-    // Не трогаем саму капсулу ассистента (assistant-capsule), она останется на месте
-    window._capsuleHidden = true;
 
-    let cards = '';
-    ACCOUNT_SECTIONS.forEach(s => {
-        cards += `
-            <div onclick="window.openAccountSection('${s.id}')" style="display:flex; align-items:center; gap:12px; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:14px; margin-bottom:10px; cursor:pointer;">
-                <div style="font-size:22px; width:32px; text-align:center;">${s.icon}</div>
-                <div style="flex:1;">
-                    <div style="color:var(--fg); font-size:15px; font-weight:600;">${s.title}</div>
-                    <div style="color:var(--fg-dim); font-size:12px;">${s.desc}</div>
-                </div>
-                <div style="color:var(--fg-dim);">›</div>
-            </div>
-        `;
+    // Скрываем элементы Бо
+    window._boElements = [];
+    const possibleBoSelectors = ['#assistant-capsule', '#chat-container', '.assistant-chat-window', '#bo-chat', '[id*="assistant"]', '[class*="assistant"]'];
+    possibleBoSelectors.forEach(sel => {
+        document.querySelectorAll(sel).forEach(el => {
+            if (el.style.display !== 'none') {
+                window._boElements.push({ el: el, originalDisplay: el.style.display });
+                el.style.display = 'none';
+            }
+        });
     });
 
     document.getElementById('app-content').innerHTML = `
@@ -88,9 +78,19 @@ window.openAccount = openAccount;
 window.openAccountSection = openAccountSection;
 
 export function restoreCapsules() {
-    const capsuleWrapper = document.getElementById('floating-capsule-wrapper');
-    if (capsuleWrapper) capsuleWrapper.style.display = 'flex';
-    
-    // Ассистента не трогаем, он остается в том состоянии, в котором был (свернут)
-    window._capsuleHidden = false;
+    // Разворачиваем капсулу обратно, если она была развернута
+    const toggleBtn = document.getElementById('toggle-capsule');
+    if (toggleBtn && window._capsuleWasExpanded) {
+        toggleBtn.click();
+    }
+
+    // Возвращаем элементы Бо
+    if (window._boElements) {
+        window._boElements.forEach(item => {
+            item.el.style.display = item.originalDisplay;
+        });
+        window._boElements = [];
+    }
+
+    window._capsuleWasExpanded = false;
 }
