@@ -69,52 +69,7 @@
         </div>
     </div>
 
-    <script type="module">
-window.addEventListener('error', function(e) {
-    var el = document.getElementById('app-content');
-    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">JS ERROR:<br>' + e.message + '</div>';
-});
-window.addEventListener('unhandledrejection', function(e) {
-    var el = document.getElementById('app-content');
-    if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">PROMISE:<br>' + ((e.reason && e.reason.message) || e.reason) + '</div>';
-});
-
-(async function() {
-    var el = document.getElementById('app-content');
-    el.innerHTML = '<div style="padding:20px;">Загрузка модулей...</div>';
-    
-    const modules = [
-        './js/screens/diary.js', './js/modals/diary_edit.js', './js/screens/notepad.js', './js/social/index.js',
-        './js/api/auth.js', './js/screens/login.js', './js/screens/finance.js', './js/screens/cashflow.js',
-        './js/modals/finance_operation.js', './js/screens/menu.js', './js/ui/stub.js', './js/ui/confirm.js',
-        './js/screens/settings.js', './js/screens/calendar.js', './js/screens/photos.js', './js/screens/objects.js',
-        './js/ui/floating_menu.js', './js/ui/assistant_capsule.js', './js/api/objects.js', './js/modals/add_menu.js',
-        './js/modals/audio_modal.js', './js/modals/camera_modal.js', './js/screens/tasks.js', './js/modals/task_create.js',
-        './js/screens/objectDetail.js', './js/modals/object_edit.js', './js/modals/object_create.js',
-        './js/screens/taskDetail.js', './js/screens/taskEdit.js', './js/modals/task_actions.js',
-        './js/modals/task_field_edit.js', './js/ui/calendar_modal.js', './js/modals/photo_title.js',
-        './js/modals/photo_upload.js', './js/screens/task_gallery.js'
-    ];
-
-    for (let i = 0; i < modules.length; i++) {
-        const mod = modules[i];
-        try {
-            el.innerHTML = '<div style="padding:20px;">Проверка: ' + mod + ' (' + (i+1) + '/' + modules.length + ')...</div>';
-            await import(mod);
-        } catch (err) {
-            el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">ОШИБКА В МОДУЛЕ:<br>' + mod + '<br><br>' + err.message + '</div>';
-            return;
-        }
-    }
-
-    el.innerHTML = '<div style="color:#32d74b;padding:20px;">ВСЕ МОДУЛИ ЗАГРУЖЕНЫ! Запускаем main.js...</div>';
-    try {
-        await import('./js/main.js?v=1002');
-    } catch (err) {
-        el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">ОШИБКА В MAIN.JS:<br>' + err.message + '</div>';
-    }
-})();
-</script>
+    <script type="module" src="js/main.js?v=197"></script>
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("sw.js?v=197").catch((e) => console.log('SW error:', e));
