@@ -1,8 +1,11 @@
-const CACHE_NAME = 'bo-web-v100';
-self.addEventListener('install', (e) => { self.skipWaiting(); });
+const CACHE_NAME = 'bo-web-clean-v101';
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+});
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => {
+  e.waitUntil(
+    caches.keys().then((keys) => {
       return Promise.all(keys.map((key) => caches.delete(key)));
-    }).then(() => clients.claim())
+    }).then(() => self.registration.unregister())
   );
 });
