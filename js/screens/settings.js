@@ -90,11 +90,11 @@ export function openWidgetSettings() {
             const isCurrentlyActive = existing ? existing.enabled : false;
 
             if (!isCurrentlyActive && activeCount >= 5) {
-                alert('Максимум 5 кнопок в настройках (плюс Меню и Бо).');
+                if (window.showConfirm) window.showConfirm('Максимум 5 кнопок в настройках (плюс Меню и Бо).', () => {}); else alert('Максимум 5 кнопок в настройках (плюс Меню и Бо).');
                 return;
             }
             if (isCurrentlyActive && activeCount <= 2) {
-                alert('Минимум 3 кнопки в виджете (Меню + хотя бы две).');
+                if (window.showConfirm) window.showConfirm('Минимум 3 кнопки в виджете (Меню + хотя бы две).', () => {}); else alert('Минимум 3 кнопки в виджете (Меню + хотя бы две).');
                 return;
             }
 
