@@ -14,8 +14,33 @@ import './screens/account/subscription.js';
 import './screens/account/devices.js';
 import './screens/account/help.js';
 import './screens/account/danger.js';
-window.openAccount = openAccount;
-window.openAccountSection = openAccountSection;
+window.addEventListener('error', function(e) {
+    console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
+    const app = document.getElementById('app-content');
+    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Ошибка: ' + e.message + '</div>';
+});
+window.addEventListener('unhandledrejection', function(e) {
+    console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason);
+    const app = document.getElementById('app-content');
+    if (app) app.innerHTML = '<div style="color:red; padding:20px;">Promise Ошибка: ' + e.reason + '</div>';
+});
+
+window.openAccount = () => {
+    try {
+        openAccount();
+    } catch (e) {
+        console.error('Ошибка при открытии ЛК:', e);
+        alert('Ошибка в ЛК: ' + e.message);
+    }
+};
+window.openAccountSection = (id) => {
+    try {
+        openAccountSection(id);
+    } catch (e) {
+        console.error('Ошибка раздела ЛК:', e);
+        alert('Ошибка раздела: ' + e.message);
+    }
+};
 import './modals/diary_edit.js';
 import { renderNotepad } from './screens/notepad.js';
 import { renderSocialScreen } from './social/index.js';
