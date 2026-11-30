@@ -78,7 +78,7 @@ window.addEventListener('unhandledrejection', function(e) {
     var el = document.getElementById('app-content');
     if (el) el.innerHTML = '<div style="color:#ff453a;padding:20px;font-size:14px;">PROMISE:<br>' + ((e.reason && e.reason.message) || e.reason) + '</div>';
 });
-import('./js/main.js?v=112')
+import('./js/main.js?v=999')
     .then(function() {
         var el = document.getElementById('app-content');
         if (el && el.textContent.indexOf('Загрузка') !== -1) el.innerHTML = '<div style="color:#32d74b;padding:20px;">main.js ЗАГРУЖЕН (ожидание startApp)</div>';
