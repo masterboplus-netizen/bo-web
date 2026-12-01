@@ -148,7 +148,6 @@ function renderProfile(container, p) {
         </div>
     `;
 
-    // Обработчик "Добавить новую компанию"
     setTimeout(() => {
         const sel = document.getElementById('prof-company');
         const inp = document.getElementById('prof-new-company');
@@ -213,7 +212,6 @@ window.saveProf = async function() {
     const btn = document.getElementById('prof-save-btn');
     const origText = btn.innerText;
     
-    // Проверка ника
     const newUsername = document.getElementById('prof-username').value.trim();
     if (newUsername) {
         btn.innerText = 'Проверка ника...';
@@ -234,7 +232,6 @@ window.saveProf = async function() {
         }
     }
 
-    // Валидация телефона
     const phoneVal = document.getElementById('prof-phone').value.trim();
     if (phoneVal && !/^[+\d\s\-()]+$/.test(phoneVal)) {
         alert('Телефон должен содержать только цифры и символы +, -, (, ).');
@@ -268,6 +265,13 @@ window.saveProf = async function() {
             company_id: companyId || null,
             position: document.getElementById('prof-position').value,
             role: document.getElementById('prof-role').value,
+            country: document.getElementById('prof-country').value,
+            city: document.getElementById('prof-city').value,
+            experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
+            social_links: document.getElementById('prof-social').value,
+            portfolio_url: document.getElementById('prof-portfolio').value,
+            birthday: document.getElementById('prof-birthday').value,
+            hide_birthday_year: document.getElementById('prof-hide-year').checked,
             looking_for_job: document.getElementById('prof-looking').checked,
             bio: document.getElementById('prof-bio').value,
             updated_at: new Date().toISOString()
