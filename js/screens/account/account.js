@@ -1,10 +1,10 @@
 export const ACCOUNT_SECTIONS = [
-    { id: 'menu',          icon: '📱', title: 'Настройки меню',       desc: 'Настройка кнопок навигации' },
     { id: 'profile',       icon: '👤', title: 'Профиль',              desc: 'Имя, фото, должность, контакты' },
+    { id: 'menu',          icon: '📱', title: 'Настройки меню',       desc: 'Настройка кнопок навигации' },
     { id: 'security',      icon: '🛡️', title: 'Безопасность',         desc: 'Пароль, 2FA, сессии' },
     { id: 'notifications', icon: '🔔', title: 'Уведомления',          desc: 'Объекты, задачи, дневник, документы' },
-    { id: 'subscription',  icon: '💳', title: 'Подписка и данные',    desc: 'Тариф, оплата, экспорт, бэкап' },
     { id: 'help',          icon: '❓', title: 'Помощь и поддержка',   desc: 'FAQ, связь, версия' },
+    { id: 'subscription',  icon: '💳', title: 'Подписка и данные',    desc: 'Тариф, оплата, экспорт, бэкап' },
     { id: 'danger',        icon: '🗑️', title: 'Удаление аккаунта',    desc: 'Опасная зона' },
 ];
 
