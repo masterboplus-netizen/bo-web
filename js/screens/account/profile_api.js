@@ -8,7 +8,7 @@ export async function fetchProfile() {
     const { data, error } = await db.from('profiles').select('*').eq('id', user.id).single();
     if (error && error.code !== 'PGRST116') throw error;
 
-    return data || { id: user.id, first_name: '', last_name: '', username: '', phone: '', company_name: '', position: '', role: 'master', city: '', experience_years: 0, portfolio_url: '', bio: '', looking_for_job: false, avatar_url: '', birthday: '', hide_birthday_year: false, phone_public: false, email: user.email };
+    return data || { id: user.id, first_name: '', last_name: '', username: '', phone: '', company_name: '', position: '', role: 'master', country: 'Россия', city: '', experience_years: 0, social_links: '', bio: '', looking_for_job: false, avatar_url: '', birthday: '', hide_birthday_year: false, phone_public: false, email: user.email };
 }
 
 export async function saveProfile(updates) {

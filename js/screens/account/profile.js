@@ -111,28 +111,28 @@ function renderProfile(container, p) {
                     </select>
                 </div>
 
+                <!-- Страна -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Страна</div>
+                    <input type="text" id="prof-country" value="${p.country || ''}" placeholder="Россия" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
                 <!-- Город -->
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Город</div>
                     <input type="text" id="prof-city" value="${p.city || ''}" placeholder="Москва" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
-                <!-- Опыт работы -->
+                <!-- Общий опыт -->
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Опыт работы (лет)</div>
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Общий опыт работы (лет)</div>
                     <input type="number" id="prof-experience" value="${p.experience_years || 0}" placeholder="5" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
-                <!-- Портфолио -->
+                <!-- Соцсети -->
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Ссылка на портфолио</div>
-                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
-
-                <!-- Email (только чтение) -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Email (из системы)</div>
-                    <input type="email" readonly value="${p.email || ''}" style="width:100%; background:transparent; border:none; color:var(--fg-dim); font-size:15px; outline:none;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Ссылки на соцсети (Telegram, VK)</div>
+                    <input type="text" id="prof-social" value="${p.social_links || ''}" placeholder="@username или ссылка" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
                 <!-- Блок навыков -->
@@ -146,7 +146,7 @@ function renderProfile(container, p) {
                             <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
                                 <div>
                                     <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
-                                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
+                                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}${sk.experience_years ? ' • Опыт: ' + sk.experience_years + ' лет' : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
                                 </div>
                                 <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
                             </div>
@@ -183,9 +183,10 @@ window.saveProf = async function() {
             company_name: document.getElementById('prof-company').value,
             position: document.getElementById('prof-position').value,
             role: document.getElementById('prof-role').value,
+            country: document.getElementById('prof-country').value,
             city: document.getElementById('prof-city').value,
             experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
-            portfolio_url: document.getElementById('prof-portfolio').value,
+            social_links: document.getElementById('prof-social').value,
             looking_for_job: document.getElementById('prof-looking').checked,
             bio: document.getElementById('prof-bio').value,
             updated_at: new Date().toISOString()
@@ -248,6 +249,7 @@ window.openAddSkillModal = function() {
             <input type="text" id="skill-prof" placeholder="Профессия (например, Каменщик)" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px; box-sizing:border-box;">
             <div style="display:flex; gap:10px; margin-bottom:10px;">
                 <input type="text" id="skill-rank" placeholder="Разряд" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
+                <input type="number" id="skill-exp" placeholder="Опыт (лет)" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
                 <input type="text" id="skill-doc" placeholder="Документ" style="flex:2; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
             </div>
             <div style="display:flex; gap:10px;">
@@ -263,6 +265,7 @@ window.saveNewSkill = async function() {
     const cat = document.getElementById('skill-cat').value;
     const prof = document.getElementById('skill-prof').value.trim();
     const rank = document.getElementById('skill-rank').value.trim();
+    const exp = parseInt(document.getElementById('skill-exp').value) || 0;
     const doc = document.getElementById('skill-doc').value.trim();
 
     if (!prof) return alert('Введите профессию');
@@ -273,6 +276,7 @@ window.saveNewSkill = async function() {
             category: cat,
             profession: prof,
             rank: rank,
+            experience_years: exp,
             document: doc
         });
         document.getElementById('add-skill-modal').remove();
