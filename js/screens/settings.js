@@ -1,35 +1,13 @@
 import { renderCapsule, CAPSULE_ITEMS } from '../ui/floating_menu.js';
 
-export function openSettings() {
-    document.getElementById('app-content').innerHTML = `
-        <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
-            <h2 style="color: var(--fg); margin-bottom: 20px;">Настройки</h2>
-            <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-                <div onclick="window.openAccount()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">👤 Личный кабинет</span>
-                    <span style="color: var(--fg-dim);">Открыть →</span>
-                </div>
-                <div onclick="window.openMenuSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
-                    <span style="color: var(--fg);">Настройка меню</span>
-                    <span style="color: var(--fg-dim);">Настроить →</span>
-                </div>
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color: var(--fg);">Версия приложения</span>
-                    <span style="color: var(--fg-dim);">7.1</span>
-                </div>
-            </div>
-        </div>
-    `;
-    if (window.setNavActive) window.setNavActive('main');
-}
 
 export function openMenuSettings() {
     const container = document.getElementById('app-content');
     container.innerHTML = `
         <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
-            <button onclick="window.openSettings()" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; margin-bottom: 15px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+            <button onclick="window.openAccount()" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; margin-bottom: 15px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Назад в настройки
+                Назад в личный кабинет
             </button>
             <h2 style="color: var(--fg); margin-bottom: 20px;">Настройка меню</h2>
             <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
@@ -94,7 +72,7 @@ export function openWidgetSettings() {
         <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
             <button onclick="window.collapseCapsuleInSettings(); window.openMenuSettings();" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; margin-bottom: 15px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Назад в настройки меню
+                Назад в личный кабинет меню
             </button>
             <h2 style="color: var(--fg); margin-bottom: 10px;">Настройка виджета</h2>
             <p style="color: var(--fg-dim); font-size: 13px; margin-bottom: 20px;">Выберите до 5 кнопок (кнопки «Меню» и «Бо» всегда на месте).</p>
@@ -150,7 +128,6 @@ export function collapseCapsuleInSettings() {
     }
 }
 
-window.openSettings = openSettings;
 window.openMenuSettings = openMenuSettings;
 window.openWidgetSettings = openWidgetSettings;
 window.collapseCapsuleInSettings = collapseCapsuleInSettings;
