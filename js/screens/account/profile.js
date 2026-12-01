@@ -162,9 +162,19 @@ function renderProfile(container, p) {
     `;
 }
 
-window.genUsername = () => {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    document.getElementById('prof-username').value = `user_${num}`;
+window.genUsername = async () => {
+    let attempts = 0;
+    while (attempts < 10) {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        const candidate = `user_${num}`;
+        const available = await isUsernameAvailable(candidate, currentProfile.id);
+        if (available) {
+            document.getElementById('prof-username').value = candidate;
+            return;
+        }
+        attempts++;
+    }
+    alert('Не удалось сгенерировать свободный ник, попробуйте вручную.');
 };
 
 window.saveProf = async function() {
@@ -195,6 +205,15 @@ window.saveProf = async function() {
     // 2. Сохраняем
     btn.innerText = 'Сохранение...';
     try {
+        // Валидация телефона (только цифры, +, -, пробелы, скобки)
+        const phoneVal = document.getElementById('prof-phone').value.trim();
+        if (phoneVal && !/^[+\d\s\-()]+$/.test(phoneVal)) {
+            alert('Телефон должен содержать только цифры и символы +, -, (, ).');
+            btn.innerText = origText;
+            btn.disabled = false;
+            return;
+        }
+
         const updates = {
             id: currentProfile.id,
             first_name: document.getElementById('prof-first').value,
@@ -241,10 +260,17 @@ window.handleAvatarUpload = async function(event) {
         }
     } catch (e) {
         alert('Ошибка загрузки фото: ' + e.message);
+        // Возвращаем кнопку в исходное состояние
+        const label = document.querySelector('label[for="avatar-upload"]');
+        if (label) label.innerHTML = `Изменить фото<input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="window.handleAvatarUpload(event)">`;
     }
 };
 
 window.updateHeaderAvatar = function(url) {
+    const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+    if (avatarDiv) {
+        avatarDiv.onclick = () => window.openAccountProfile();
+        if (url) {
     const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
     if (avatarDiv) {
         if (url) {
@@ -252,6 +278,14 @@ window.updateHeaderAvatar = function(url) {
         } else {
             avatarDiv.innerText = 'А';
         }
+    }
+};
+
+window.updateSkillProfessions = function(catName) {
+    const cat = SKILL_CATEGORIES.find(c => c.name === catName);
+    const profSelect = document.getElementById('skill-prof');
+    if (cat && profSelect) {
+        profSelect.innerHTML = cat.professions.map(p => `<option value="${p}">${p}</option>`).join('');
     }
 };
 
@@ -265,10 +299,12 @@ window.openAddSkillModal = function() {
     modal.innerHTML = `
         <div style="background:var(--bg2); border-radius:16px; width:100%; max-width:400px; padding:20px;">
             <h3 style="color:var(--fg); margin-top:0;">Добавить навык</h3>
-            <select id="skill-cat" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px;">
+            <select id="skill-cat" onchange="window.updateSkillProfessions(this.value)" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px;">
                 ${catOptions}
             </select>
-            <input type="text" id="skill-prof" placeholder="Профессия (например, Каменщик)" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px; box-sizing:border-box;">
+            <select id="skill-prof" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px; box-sizing:border-box;">
+                <!-- Заполнится через JS -->
+            </select>
             <div style="display:flex; gap:10px; margin-bottom:10px;">
                 <input type="text" id="skill-rank" placeholder="Разряд" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
                 <input type="number" id="skill-exp" placeholder="Опыт (лет)" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
@@ -281,11 +317,15 @@ window.openAddSkillModal = function() {
         </div>
     `;
     document.body.appendChild(modal);
+    // Заполняем профессии для первой категории
+    const firstCat = SKILL_CATEGORIES[0].name;
+    window.updateSkillProfessions(firstCat);
+
 };
 
 window.saveNewSkill = async function() {
     const cat = document.getElementById('skill-cat').value;
-    const prof = document.getElementById('skill-prof').value.trim();
+    const prof = document.getElementById('skill-prof').value;
     const rank = document.getElementById('skill-rank').value.trim();
     const exp = parseInt(document.getElementById('skill-exp').value) || 0;
     const doc = document.getElementById('skill-doc').value.trim();

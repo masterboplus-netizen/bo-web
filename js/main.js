@@ -133,6 +133,7 @@ async function startApp() {
             const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
             if (avatarDiv) {
                 avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+                avatarDiv.onclick = () => window.openAccountProfile();
             }
         }
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
