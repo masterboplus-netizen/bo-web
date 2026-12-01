@@ -1,7 +1,9 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill } from './profile_api.js';
+import { SKILL_CATEGORIES } from './profile_constants.js';
 import { POSITIONS } from './profile_constants.js';
 
 let currentProfile = null;
+let currentSkills = [];
 
 export async function openAccountProfile() {
     const container = document.getElementById('app-content');
@@ -9,6 +11,7 @@ export async function openAccountProfile() {
 
     try {
         currentProfile = await fetchProfile();
+        currentSkills = await fetchSkills(currentProfile.id);
         
         if (!currentProfile.username) {
             currentProfile.username = generateUsername(currentProfile.first_name, currentProfile.id);
@@ -98,6 +101,25 @@ function renderProfile(container, p) {
                     <textarea id="prof-bio" rows="3" placeholder="Расскажите о своем опыте..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
                 </div>
 
+                <!-- Блок навыков -->
+                <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:15px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки и квалификация</h3>
+                        <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
+                    </div>
+                    <div id="skills-list-container">
+                        ${currentSkills.map(sk => `
+                            <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
+                                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
+                                </div>
+                                <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
+                            </div>
+                        `).join('') || '<div style="color:var(--fg-dim); font-size:13px; text-align:center; padding:10px;">Навыки не добавлены</div>'}
+                    </div>
+                </div>
+
                 <button id="prof-save-btn" onclick="window.saveProf()" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
                     Сохранить
                 </button>
@@ -169,6 +191,66 @@ window.updateHeaderAvatar = function(url) {
         } else {
             avatarDiv.innerText = 'А';
         }
+    }
+};
+
+window.openAddSkillModal = function() {
+    // Строим опции категорий
+    let catOptions = SKILL_CATEGORIES.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+
+    const modal = document.createElement('div');
+    modal.id = 'add-skill-modal';
+    modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:200000; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;';
+    modal.innerHTML = `
+        <div style="background:var(--bg2); border-radius:16px; width:100%; max-width:400px; padding:20px;">
+            <h3 style="color:var(--fg); margin-top:0;">Добавить навык</h3>
+            <select id="skill-cat" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px;">
+                ${catOptions}
+            </select>
+            <input type="text" id="skill-prof" placeholder="Профессия (например, Каменщик)" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px; box-sizing:border-box;">
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <input type="text" id="skill-rank" placeholder="Разряд" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
+                <input type="text" id="skill-doc" placeholder="Документ" style="flex:2; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="document.getElementById('add-skill-modal').remove()" style="flex:1; padding:12px; background:var(--bg3); border:none; color:var(--fg); border-radius:8px; cursor:pointer;">Отмена</button>
+                <button onclick="window.saveNewSkill()" style="flex:1; padding:12px; background:var(--accent); border:none; color:white; border-radius:8px; cursor:pointer;">Добавить</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.saveNewSkill = async function() {
+    const cat = document.getElementById('skill-cat').value;
+    const prof = document.getElementById('skill-prof').value.trim();
+    const rank = document.getElementById('skill-rank').value.trim();
+    const doc = document.getElementById('skill-doc').value.trim();
+
+    if (!prof) return alert('Введите профессию');
+
+    try {
+        await addSkill({
+            profile_id: currentProfile.id,
+            category: cat,
+            profession: prof,
+            rank: rank,
+            document: doc
+        });
+        document.getElementById('add-skill-modal').remove();
+        window.openAccountProfile(); // Перезагружаем профиль
+    } catch (e) {
+        alert('Ошибка: ' + e.message);
+    }
+};
+
+window.removeSkill = async function(id) {
+    if (!confirm('Удалить этот навык?')) return;
+    try {
+        await deleteSkill(id);
+        window.openAccountProfile();
+    } catch (e) {
+        alert('Ошибка удаления: ' + e.message);
     }
 };
 

@@ -64,3 +64,22 @@ export function compressImage(file, maxWidth = 400, quality = 0.8) {
         };
     });
 }
+
+// === НАВЫКИ ===
+export async function fetchSkills(profileId) {
+    const { data, error } = await db.from('profile_skills').select('*').eq('profile_id', profileId).order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+}
+
+export async function addSkill(skill) {
+    const { data, error } = await db.from('profile_skills').insert([skill]).select();
+    if (error) throw error;
+    return data[0];
+}
+
+export async function deleteSkill(id) {
+    const { error } = await db.from('profile_skills').delete().eq('id', id);
+    if (error) throw error;
+    return true;
+}
