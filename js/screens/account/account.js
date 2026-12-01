@@ -1,3 +1,4 @@
+import { openAccountProfile } from './profile.js';
 export const ACCOUNT_SECTIONS = [
     { id: 'profile',       icon: '', title: 'Профиль',              desc: 'Имя, фото, должность, контакты' },
     { id: 'menu',          icon: '', title: 'Настройки меню',       desc: 'Настройка кнопок навигации' },
@@ -56,8 +57,8 @@ export function openAccount() {
 export function openAccountSection(id) {
     const map = {
         menu:          'window.openMenuSettings',
-        profile:       'window.openAccountProfile',
-        profile:       'window.openAccountProfile',
+        profile:       openAccountProfile,
+        profile:       openAccountProfile,
         security:      'window.openAccountSecurity',
         notifications: 'window.openAccountNotifications',
         subscription:  'window.openAccountSubscription',
@@ -65,7 +66,9 @@ export function openAccountSection(id) {
         danger:        'window.openAccountDanger',
     };
     const fn = map[id];
-    if (fn && typeof window[fn.replace('window.','')] === 'function') {
+    if (typeof fn === 'function') {
+        fn();
+    } else if (fn && typeof window[fn.replace('window.','')] === 'function') {
         window[fn.replace('window.','')]();
     } else {
         console.warn('Раздел не найден:', id);
