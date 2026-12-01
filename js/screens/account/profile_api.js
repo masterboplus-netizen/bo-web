@@ -22,3 +22,21 @@ export function generateUsername(firstName, userId) {
     const suffix = String(userId || Math.floor(1000 + Math.random() * 9000)).slice(-4);
     return `${base}_${suffix}`;
 }
+
+// Загрузка аватарки в Storage
+export async function uploadAvatar(file) {
+    const user = await getCurrentUser();
+    if (!user) throw new Error('Пользователь не найден');
+
+    const fileExt = file.name.split('.').pop();
+    const filePath = `${user.id}/avatar.${fileExt}`;
+
+    const { error: uploadError } = await db.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = db.storage.from('avatars').getPublicUrl(filePath);
+    return data.publicUrl;
+}

@@ -1,4 +1,4 @@
-import { fetchProfile, saveProfile, generateUsername } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar } from './profile_api.js';
 import { POSITIONS } from './profile_constants.js';
 
 let currentProfile = null;
@@ -37,7 +37,7 @@ function renderProfile(container, p) {
                 <div style="width:100px; height:100px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--accent); margin-bottom:10px;">
                     ${p.avatar_url ? `<img src="${p.avatar_url}" style="width:100%; height:100%; object-fit:cover;">` : '<span style="font-size:40px; color:var(--fg-dim);">👤</span>'}
                 </div>
-                <button style="background:var(--bg3); border:1px solid var(--border); color:var(--fg); padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer;">Изменить фото</button>
+                <label style="background:var(--bg3); border:1px solid var(--border); color:var(--fg); padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; display:inline-block;">Изменить фото<input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="window.handleAvatarUpload(event)"></label>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:15px;">
@@ -137,6 +137,23 @@ window.saveProf = async function() {
         alert('Ошибка: ' + e.message);
         btn.innerText = 'Сохранить';
         btn.disabled = false;
+    }
+};
+
+window.handleAvatarUpload = async function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const url = await uploadAvatar(file);
+        if (url) {
+            await saveProfile({ id: currentProfile.id, avatar_url: url });
+            currentProfile.avatar_url = url;
+            // Перерисовываем профиль
+            window.openAccountProfile();
+        }
+    } catch (e) {
+        alert('Ошибка загрузки фото: ' + e.message);
     }
 };
 
