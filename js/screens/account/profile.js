@@ -1,4 +1,4 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable } from './profile_api.js';
 import { SKILL_CATEGORIES } from './profile_constants.js';
 import { POSITIONS } from './profile_constants.js';
 
@@ -169,9 +169,31 @@ window.genUsername = () => {
 
 window.saveProf = async function() {
     const btn = document.getElementById('prof-save-btn');
-    btn.innerText = 'Сохранение...';
-    btn.disabled = true;
+    const origText = btn.innerText;
+    
+    // 1. Проверяем никнейм перед сохранением
+    const newUsername = document.getElementById('prof-username').value.trim();
+    if (newUsername) {
+        btn.innerText = 'Проверка ника...';
+        btn.disabled = true;
+        try {
+            const isAvailable = await isUsernameAvailable(newUsername, currentProfile.id);
+            if (!isAvailable) {
+                alert('Этот никнейм уже занят. Пожалуйста, выберите другой или нажмите "Сгенерировать".');
+                btn.innerText = origText;
+                btn.disabled = false;
+                return;
+            }
+        } catch (e) {
+            alert('Ошибка проверки ника: ' + e.message);
+            btn.innerText = origText;
+            btn.disabled = false;
+            return;
+        }
+    }
 
+    // 2. Сохраняем
+    btn.innerText = 'Сохранение...';
     try {
         const updates = {
             id: currentProfile.id,

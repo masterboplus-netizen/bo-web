@@ -83,3 +83,20 @@ export async function deleteSkill(id) {
     if (error) throw error;
     return true;
 }
+
+// Проверка, свободен ли никнейм
+export async function isUsernameAvailable(username, currentUserId) {
+    // Если ник не изменился — он доступен
+    if (!username) return true;
+    
+    const { data, error } = await db
+        .from('profiles')
+        .select('id')
+        .eq('username', username)
+        .neq('id', currentUserId); // Исключаем самого себя
+
+    if (error) throw error;
+    
+    // Если массив пустой — ник свободен
+    return data.length === 0;
+}
