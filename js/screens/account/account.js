@@ -30,8 +30,7 @@ export function openAccount() {
     let cards = '';
     ACCOUNT_SECTIONS.forEach(s => {
         cards += `
-            <div onclick="window.openAccountSection('${s.id}')" style="display:flex; align-items:center; gap:12px; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:14px; margin-bottom:10px; cursor:pointer;">
-                <div style="font-size:22px; width:32px; text-align:center;">${s.icon}</div>
+            <div onclick="window.openAccountSection('${s.id}')" style="display:flex; align-items:center; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:14px; margin-bottom:10px; cursor:pointer;">
                 <div style="flex:1;">
                     <div style="color:var(--fg); font-size:15px; font-weight:600;">${s.title}</div>
                     <div style="color:var(--fg-dim); font-size:12px;">${s.desc}</div>
