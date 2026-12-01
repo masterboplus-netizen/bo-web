@@ -5,11 +5,11 @@ export function openAddMenu() {
 
   const overlay = document.createElement('div');
   overlay.id = 'add-menu-overlay';
-  overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 100001; opacity: 0; transition: opacity 0.3s ease;';
+  overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 200001; opacity: 0; transition: opacity 0.3s ease;';
 
   const sheet = document.createElement('div');
   sheet.id = 'add-menu-sheet';
-  sheet.style.cssText = 'position: fixed; bottom: 0; left: 0; width: 100%; max-height: 80vh; overflow-y: auto; background: var(--bg2); border-radius: 24px 24px 0 0; z-index: 100002; padding: 24px 16px 32px 16px; box-sizing: border-box; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--border);';
+  sheet.style.cssText = 'position: fixed; bottom: 0; left: 0; width: 100%; max-height: 80vh; overflow-y: auto; background: var(--bg2); border-radius: 24px 24px 0 0; z-index: 200002; padding: 24px 16px 32px 16px; box-sizing: border-box; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--border);';
 
   const grid = document.createElement('div');
   grid.style.cssText = 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;';
