@@ -1,3 +1,4 @@
+import { db } from './api/supabase.js';
 import { renderDiary } from './screens/diary.js';
 import './modals/diary_edit.js';
 import { renderNotepad } from './screens/notepad.js';
@@ -124,6 +125,18 @@ async function startApp() {
     const header = document.getElementById('app-header');
     if (header) header.style.display = 'flex';
     document.body.classList.remove('login-mode');
+    
+    // Загружаем аватарку в шапку при старте
+    try {
+        const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
+        if (prof && prof.avatar_url) {
+            const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+            if (avatarDiv) {
+                avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+            }
+        }
+    } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
+
     window.renderMainMenu();
     initAudioButton();
     setTimeout(() => initFloatingMenu(), 100);
