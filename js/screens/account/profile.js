@@ -101,6 +101,24 @@ function renderView(container) {
                 ${p.social_links ? `<div style="color:var(--accent); font-size:14px;">${p.social_links}</div>` : ''}
             </div>
 
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Дата рождения</div>
+                    <div style="color:var(--fg); font-size:14px;">${p.birthday ? (p.hide_birthday_year ? p.birthday.slice(5) : p.birthday) : 'Не указана'}</div>
+                </div>
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио</div>
+                    <div style="color:var(--accent); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.portfolio_url || 'Не указано'}</div>
+                </div>
+            </div>
+
+            <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:15px; margin-bottom:15px;">
+                <div style="color:var(--fg-dim); font-size:11px; margin-bottom:5px;">Контакты</div>
+                <div style="color:var(--fg); font-size:14px; margin-bottom:5px;">${p.email || ''}</div>
+                ${p.phone_public && p.phone ? `<div style="color:var(--fg); font-size:14px; margin-bottom:5px;">${p.phone}</div>` : ''}
+                ${p.social_links ? `<div style="color:var(--accent); font-size:14px;">${p.social_links}</div>` : ''}
+            </div>
+
             <!-- Навыки -->
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; margin-bottom:10px;">
                 <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки и квалификация</h3>
@@ -398,6 +416,7 @@ window.saveProf = async function() {
             social_links: document.getElementById('prof-social').value,
             portfolio_url: document.getElementById('prof-portfolio').value,
             birthday: document.getElementById('prof-birthday').value,
+            portfolio_url: document.getElementById('prof-portfolio') ? document.getElementById('prof-portfolio').value : '',
             hide_birthday_year: document.getElementById('prof-hide-year').checked,
             looking_for_job: document.getElementById('prof-looking').checked,
             bio: document.getElementById('prof-bio').value,
