@@ -1,6 +1,5 @@
 import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany } from './profile_api.js';
-import { SKILL_CATEGORIES } from './profile_constants.js';
-import { POSITIONS } from './profile_constants.js';
+import { POSITIONS, SKILL_CATEGORIES } from './profile_constants.js';
 
 let currentProfile = null;
 let currentSkills = [];
@@ -14,27 +13,12 @@ export async function openAccountProfile() {
         currentProfile = await fetchProfile();
         currentSkills = await fetchSkills(currentProfile.id);
         currentCompanies = await fetchCompanies();
-        
+
         if (!currentProfile.username) {
             currentProfile.username = generateUsername(currentProfile.first_name, currentProfile.id);
         }
 
         renderProfile(container, currentProfile);
-        // Обработчик выбора "Добавить новую компанию"
-        setTimeout(() => {
-            const sel = document.getElementById('prof-company');
-            const inp = document.getElementById('prof-new-company');
-            if (sel && inp) {
-                sel.onchange = () => {
-                    if (sel.value === 'new') {
-                        inp.style.display = 'block';
-                        inp.focus();
-                    } else {
-                        inp.style.display = 'none';
-                    }
-                };
-            }
-        }, 100);
         if (window.updateHeaderAvatar) window.updateHeaderAvatar(currentProfile.avatar_url);
     } catch (e) {
         container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
@@ -44,6 +28,22 @@ export async function openAccountProfile() {
 function renderProfile(container, p) {
     const posOptions = POSITIONS.map(pos => 
         `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
+    ).join('');
+
+    const skillsHtml = currentSkills.length === 0 
+        ? '<div style="color:var(--fg-dim); font-size:13px; text-align:center; padding:10px;">Навыки не добавлены</div>'
+        : currentSkills.map(sk => `
+            <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
+                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}${sk.experience_years ? ' • Опыт: ' + sk.experience_years + ' лет' : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
+                </div>
+                <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
+            </div>
+        `).join('');
+
+    const companyOptions = currentCompanies.map(c => 
+        `<option value="${c.id}" ${p.company_id === c.id ? 'selected' : ''}>${c.name}</option>`
     ).join('');
 
     container.innerHTML = `
@@ -58,7 +58,10 @@ function renderProfile(container, p) {
                 <div style="width:100px; height:100px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--accent); margin-bottom:10px;">
                     ${p.avatar_url ? `<img src="${p.avatar_url}" style="width:100%; height:100%; object-fit:cover;">` : '<span style="font-size:40px; color:var(--fg-dim);">👤</span>'}
                 </div>
-                <label style="background:var(--bg3); border:1px solid var(--border); color:var(--fg); padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; display:inline-block;">Изменить фото<input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="window.handleAvatarUpload(event)"></label>
+                <label style="background:var(--bg3); border:1px solid var(--border); color:var(--fg); padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; display:inline-block;">
+                    Изменить фото
+                    <input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="window.handleAvatarUpload(event)">
+                </label>
             </div>
 
             <div style="display:flex; flex-direction:column; gap:15px;">
@@ -96,7 +99,7 @@ function renderProfile(container, p) {
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Компания</div>
                     <select id="prof-company" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                         <option value="">Не выбрана</option>
-                        ${currentCompanies.map(c => `<option value="${c.id}" ${p.company_id === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                        ${companyOptions}
                         <option value="new">+ Добавить новую...</option>
                     </select>
                     <input type="text" id="prof-new-company" placeholder="Название новой компании" style="display:none; width:100%; margin-top:8px; padding:8px; background:var(--bg3); border:1px solid var(--border); border-radius:6px; color:var(--fg); font-size:14px; box-sizing:border-box;">
@@ -107,6 +110,15 @@ function renderProfile(container, p) {
                     <select id="prof-position" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                         <option value="">Выберите</option>
                         ${posOptions}
+                    </select>
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Роль в системе</div>
+                    <select id="prof-role" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                        <option value="master" ${p.role === 'master' ? 'selected' : ''}>Мастер / Прораб</option>
+                        <option value="customer" ${p.role === 'customer' ? 'selected' : ''}>Заказчик</option>
+                        <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>Менеджер</option>
                     </select>
                 </div>
 
@@ -123,58 +135,11 @@ function renderProfile(container, p) {
                     <textarea id="prof-bio" rows="3" placeholder="Расскажите о своем опыте..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
                 </div>
 
-                <!-- Роль -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Роль в системе</div>
-                    <select id="prof-role" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                        <option value="master" ${p.role === 'master' ? 'selected' : ''}>Мастер / Прораб</option>
-                        <option value="customer" ${p.role === 'customer' ? 'selected' : ''}>Заказчик</option>
-                        <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>Менеджер</option>
-                    </select>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                    <h3 style="color:var(--fg); margin:0; font-size:16px;">Мои навыки</h3>
+                    <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
                 </div>
-
-                <!-- Страна -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Страна</div>
-                    <input type="text" id="prof-country" value="${p.country || ''}" placeholder="Россия" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
-
-                <!-- Город -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Город</div>
-                    <input type="text" id="prof-city" value="${p.city || ''}" placeholder="Москва" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
-
-                <!-- Общий опыт -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Общий опыт работы (лет)</div>
-                    <input type="number" id="prof-experience" value="${p.experience_years || 0}" placeholder="5" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
-
-                <!-- Соцсети -->
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Ссылки на соцсети (Telegram, VK)</div>
-                    <input type="text" id="prof-social" value="${p.social_links || ''}" placeholder="@username или ссылка" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
-
-                <!-- Блок навыков -->
-                <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:15px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки и квалификация</h3>
-                        <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
-                    </div>
-                    <div id="skills-list-container">
-                        ${currentSkills.map(sk => `
-                            <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                                <div>
-                                    <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
-                                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}${sk.experience_years ? ' • Опыт: ' + sk.experience_years + ' лет' : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
-                                </div>
-                                <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
-                            </div>
-                        `).join('') || '<div style="color:var(--fg-dim); font-size:13px; text-align:center; padding:10px;">Навыки не добавлены</div>'}
-                    </div>
-                </div>
+                <div>${skillsHtml}</div>
 
                 <button id="prof-save-btn" onclick="window.saveProf()" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
                     Сохранить
@@ -182,7 +147,52 @@ function renderProfile(container, p) {
             </div>
         </div>
     `;
+
+    // Обработчик "Добавить новую компанию"
+    setTimeout(() => {
+        const sel = document.getElementById('prof-company');
+        const inp = document.getElementById('prof-new-company');
+        if (sel && inp) {
+            sel.onchange = () => {
+                if (sel.value === 'new') {
+                    inp.style.display = 'block';
+                    inp.focus();
+                } else {
+                    inp.style.display = 'none';
+                }
+            };
+        }
+    }, 100);
 }
+
+window.updateHeaderAvatar = function(url) {
+    const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+    if (avatarDiv) {
+        avatarDiv.onclick = () => window.openAccountProfile();
+        if (url) {
+            avatarDiv.innerHTML = `<img src="${url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+        } else {
+            avatarDiv.innerText = 'А';
+        }
+    }
+};
+
+window.handleAvatarUpload = async function(event) {
+    let file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        file = await compressImage(file, 400, 0.8);
+        const url = await uploadAvatar(file);
+        if (url) {
+            await saveProfile({ id: currentProfile.id, avatar_url: url });
+            currentProfile.avatar_url = url;
+            window.openAccountProfile();
+        }
+    } catch (e) {
+        alert('Ошибка загрузки фото: ' + e.message);
+    }
+};
 
 window.genUsername = async () => {
     let attempts = 0;
@@ -196,14 +206,14 @@ window.genUsername = async () => {
         }
         attempts++;
     }
-    alert('Не удалось сгенерировать свободный ник, попробуйте вручную.');
+    alert('Не удалось сгенерировать свободный ник.');
 };
 
 window.saveProf = async function() {
     const btn = document.getElementById('prof-save-btn');
     const origText = btn.innerText;
     
-    // 1. Проверяем никнейм перед сохранением
+    // Проверка ника
     const newUsername = document.getElementById('prof-username').value.trim();
     if (newUsername) {
         btn.innerText = 'Проверка ника...';
@@ -211,7 +221,7 @@ window.saveProf = async function() {
         try {
             const isAvailable = await isUsernameAvailable(newUsername, currentProfile.id);
             if (!isAvailable) {
-                alert('Этот никнейм уже занят. Пожалуйста, выберите другой или нажмите "Сгенерировать".');
+                alert('Этот никнейм уже занят.');
                 btn.innerText = origText;
                 btn.disabled = false;
                 return;
@@ -224,19 +234,17 @@ window.saveProf = async function() {
         }
     }
 
-    // 2. Сохраняем
+    // Валидация телефона
+    const phoneVal = document.getElementById('prof-phone').value.trim();
+    if (phoneVal && !/^[+\d\s\-()]+$/.test(phoneVal)) {
+        alert('Телефон должен содержать только цифры и символы +, -, (, ).');
+        btn.innerText = origText;
+        btn.disabled = false;
+        return;
+    }
+
     btn.innerText = 'Сохранение...';
     try {
-        // Валидация телефона (только цифры, +, -, пробелы, скобки)
-        const phoneVal = document.getElementById('prof-phone').value.trim();
-        if (phoneVal && !/^[+\d\s\-()]+$/.test(phoneVal)) {
-            alert('Телефон должен содержать только цифры и символы +, -, (, ).');
-            btn.innerText = origText;
-            btn.disabled = false;
-            return;
-        }
-
-        // Обработка компании
         let companyId = document.getElementById('prof-company').value;
         if (companyId === 'new') {
             const newCompanyName = document.getElementById('prof-new-company').value.trim();
@@ -254,16 +262,12 @@ window.saveProf = async function() {
             id: currentProfile.id,
             first_name: document.getElementById('prof-first').value,
             last_name: document.getElementById('prof-last').value,
-            username: document.getElementById('prof-username').value,
-            phone: document.getElementById('prof-phone').value,
+            username: newUsername,
+            phone: phoneVal,
             phone_public: document.getElementById('prof-phone-public').checked,
             company_id: companyId || null,
             position: document.getElementById('prof-position').value,
             role: document.getElementById('prof-role').value,
-            country: document.getElementById('prof-country').value,
-            city: document.getElementById('prof-city').value,
-            experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
-            social_links: document.getElementById('prof-social').value,
             looking_for_job: document.getElementById('prof-looking').checked,
             bio: document.getElementById('prof-bio').value,
             updated_at: new Date().toISOString()
@@ -271,62 +275,15 @@ window.saveProf = async function() {
         
         await saveProfile(updates);
         btn.innerText = '✅ Сохранено';
-        setTimeout(() => { btn.innerText = 'Сохранить'; btn.disabled = false; }, 2000);
+        setTimeout(() => { btn.innerText = origText; btn.disabled = false; }, 2000);
     } catch (e) {
         alert('Ошибка: ' + e.message);
-        btn.innerText = 'Сохранить';
+        btn.innerText = origText;
         btn.disabled = false;
     }
 };
 
-window.handleAvatarUpload = async function(event) {
-    let file = event.target.files[0];
-    if (!file) return;
-
-    try {
-        // Сжимаем перед загрузкой
-        file = await compressImage(file, 400, 0.8);
-        const url = await uploadAvatar(file);
-        if (url) {
-            await saveProfile({ id: currentProfile.id, avatar_url: url });
-            currentProfile.avatar_url = url;
-            if (window.updateHeaderAvatar) window.updateHeaderAvatar(url);
-            // Перерисовываем профиль
-            window.openAccountProfile();
-        }
-    } catch (e) {
-        alert('Ошибка загрузки фото: ' + e.message);
-        // Возвращаем кнопку в исходное состояние
-        const label = document.querySelector('label[for="avatar-upload"]');
-        if (label) label.innerHTML = `Изменить фото<input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="window.handleAvatarUpload(event)">`;
-    }
-};
-
-window.updateHeaderAvatar = function(url) {
-    const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
-    if (avatarDiv) {
-        avatarDiv.onclick = () => window.openAccountProfile();
-        if (url) {
-    const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
-    if (avatarDiv) {
-        if (url) {
-            avatarDiv.innerHTML = `<img src="${url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
-        } else {
-            avatarDiv.innerText = 'А';
-        }
-    }
-};
-
-window.updateSkillProfessions = function(catName) {
-    const cat = SKILL_CATEGORIES.find(c => c.name === catName);
-    const profSelect = document.getElementById('skill-prof');
-    if (cat && profSelect) {
-        profSelect.innerHTML = cat.professions.map(p => `<option value="${p}">${p}</option>`).join('');
-    }
-};
-
 window.openAddSkillModal = function() {
-    // Строим опции категорий
     let catOptions = SKILL_CATEGORIES.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
 
     const modal = document.createElement('div');
@@ -338,9 +295,7 @@ window.openAddSkillModal = function() {
             <select id="skill-cat" onchange="window.updateSkillProfessions(this.value)" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px;">
                 ${catOptions}
             </select>
-            <select id="skill-prof" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px; box-sizing:border-box;">
-                <!-- Заполнится через JS -->
-            </select>
+            <select id="skill-prof" style="width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px; margin-bottom:10px;"></select>
             <div style="display:flex; gap:10px; margin-bottom:10px;">
                 <input type="text" id="skill-rank" placeholder="Разряд" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
                 <input type="number" id="skill-exp" placeholder="Опыт (лет)" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); color:var(--fg); border-radius:8px;">
@@ -353,20 +308,25 @@ window.openAddSkillModal = function() {
         </div>
     `;
     document.body.appendChild(modal);
-    // Заполняем профессии для первой категории
-    const firstCat = SKILL_CATEGORIES[0].name;
-    window.updateSkillProfessions(firstCat);
+    window.updateSkillProfessions(SKILL_CATEGORIES[0].name);
+};
 
+window.updateSkillProfessions = function(catName) {
+    const cat = SKILL_CATEGORIES.find(c => c.name === catName);
+    const profSelect = document.getElementById('skill-prof');
+    if (cat && profSelect) {
+        profSelect.innerHTML = cat.professions.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
 };
 
 window.saveNewSkill = async function() {
-    const cat = document.getElementById('skill-cat').value;
     const prof = document.getElementById('skill-prof').value;
+    const cat = document.getElementById('skill-cat').value;
     const rank = document.getElementById('skill-rank').value.trim();
     const exp = parseInt(document.getElementById('skill-exp').value) || 0;
     const doc = document.getElementById('skill-doc').value.trim();
 
-    if (!prof) return alert('Введите профессию');
+    if (!prof) return alert('Выберите профессию');
 
     try {
         await addSkill({
@@ -378,7 +338,7 @@ window.saveNewSkill = async function() {
             document: doc
         });
         document.getElementById('add-skill-modal').remove();
-        window.openAccountProfile(); // Перезагружаем профиль
+        window.openAccountProfile();
     } catch (e) {
         alert('Ошибка: ' + e.message);
     }
