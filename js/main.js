@@ -61,7 +61,7 @@ window.renderMainMenu = function() {
     const content = document.getElementById('app-content');
     if (!content) return;
     content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">
-        <h3 style="color: var(--fg);">Добро пожаловать в MasterBoss!</h3>
+        <h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3>
         <p>Выберите раздел в меню внизу.</p>
     </div>`;
     setNavActive('main');
