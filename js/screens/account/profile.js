@@ -65,6 +65,7 @@ function renderView(container) {
                 </div>
                 <h3 style="color:var(--fg); margin:0 0 5px; font-size:20px;">${p.first_name || 'Имя'} ${p.last_name || 'Фамилия'}</h3>
                 <div style="color:var(--accent); font-size:14px; font-weight:500;">@${p.username}</div>
+                <div style="color:var(--fg-dim); font-size:12px; margin-top:4px;">ID: ${p.display_id || '—'}</div>
                 ${p.looking_for_job ? `<div style="display:inline-block; background:rgba(0,122,255,0.15); color:var(--accent); padding:4px 12px; border-radius:12px; font-size:12px; margin-top:8px;">🔍 Ищу работу</div>` : ''}
             </div>
 
