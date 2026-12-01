@@ -1,4 +1,4 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage } from './profile_api.js';
 import { POSITIONS } from './profile_constants.js';
 
 let currentProfile = null;
@@ -15,6 +15,7 @@ export async function openAccountProfile() {
         }
 
         renderProfile(container, currentProfile);
+        if (window.updateHeaderAvatar) window.updateHeaderAvatar(currentProfile.avatar_url);
     } catch (e) {
         container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
     }
@@ -141,19 +142,33 @@ window.saveProf = async function() {
 };
 
 window.handleAvatarUpload = async function(event) {
-    const file = event.target.files[0];
+    let file = event.target.files[0];
     if (!file) return;
 
     try {
+        // Сжимаем перед загрузкой
+        file = await compressImage(file, 400, 0.8);
         const url = await uploadAvatar(file);
         if (url) {
             await saveProfile({ id: currentProfile.id, avatar_url: url });
             currentProfile.avatar_url = url;
+            if (window.updateHeaderAvatar) window.updateHeaderAvatar(url);
             // Перерисовываем профиль
             window.openAccountProfile();
         }
     } catch (e) {
         alert('Ошибка загрузки фото: ' + e.message);
+    }
+};
+
+window.updateHeaderAvatar = function(url) {
+    const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+    if (avatarDiv) {
+        if (url) {
+            avatarDiv.innerHTML = `<img src="${url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+        } else {
+            avatarDiv.innerText = 'А';
+        }
     }
 };
 
