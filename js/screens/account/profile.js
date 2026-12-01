@@ -4,6 +4,7 @@ import { POSITIONS, SKILL_CATEGORIES } from './profile_constants.js';
 let currentProfile = null;
 let currentSkills = [];
 let currentCompanies = [];
+let isEditMode = false;
 
 export async function openAccountProfile() {
     const container = document.getElementById('app-content');
@@ -18,33 +19,32 @@ export async function openAccountProfile() {
             currentProfile.username = generateUsername(currentProfile.first_name, currentProfile.id);
         }
 
-        renderProfile(container, currentProfile);
-        if (window.updateHeaderAvatar) window.updateHeaderAvatar(currentProfile.avatar_url);
+        renderView(container);
     } catch (e) {
         container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
     }
 }
 
-function renderProfile(container, p) {
-    const posOptions = POSITIONS.map(pos => 
-        `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
-    ).join('');
+// ==========================================
+// РЕЖИМ ПРОСМОТРА
+// ==========================================
+function renderView(container) {
+    isEditMode = false;
+    const p = currentProfile;
+
+    const companyName = p.company_id ? (currentCompanies.find(c => c.id === p.company_id)?.name || 'Не найдена') : 'Не указана';
 
     const skillsHtml = currentSkills.length === 0 
         ? '<div style="color:var(--fg-dim); font-size:13px; text-align:center; padding:10px;">Навыки не добавлены</div>'
         : currentSkills.map(sk => `
-            <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                <div>
-                    <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
-                    <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}${sk.experience_years ? ' • Опыт: ' + sk.experience_years + ' лет' : ''} ${sk.document ? '(' + sk.document + ')' : ''}</div>
+            <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px;">
+                <div style="color:var(--fg); font-weight:600; font-size:15px;">${sk.profession}</div>
+                <div style="color:var(--fg-dim); font-size:12px; margin-top:4px;">
+                    ${sk.category}${sk.rank ? ' • ' + sk.rank + ' разряд' : ''}${sk.experience_years ? ' • Опыт: ' + sk.experience_years + ' лет' : ''}
+                    ${sk.document ? '<br>📄 ' + sk.document : ''}
                 </div>
-                <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
             </div>
         `).join('');
-
-    const companyOptions = currentCompanies.map(c => 
-        `<option value="${c.id}" ${p.company_id === c.id ? 'selected' : ''}>${c.name}</option>`
-    ).join('');
 
     container.innerHTML = `
         <div style="padding:20px; max-width:600px; margin:0 auto; padding-bottom:100px;">
@@ -52,7 +52,95 @@ function renderProfile(container, p) {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
                 Назад в личный кабинет
             </button>
-            <h2 style="color:var(--fg); margin-bottom:20px;">Профиль</h2>
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="color:var(--fg); margin:0;">Профиль</h2>
+                <button onclick="window.toggleEdit()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer;">Редактировать</button>
+            </div>
+
+            <!-- Аватарка и основное -->
+            <div style="text-align:center; margin-bottom:20px;">
+                <div style="width:100px; height:100px; border-radius:50%; background:var(--bg3); margin:0 auto 10px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--accent);">
+                    ${p.avatar_url ? `<img src="${p.avatar_url}" style="width:100%; height:100%; object-fit:cover;">` : '<span style="font-size:40px; color:var(--fg-dim);">👤</span>'}
+                </div>
+                <h3 style="color:var(--fg); margin:0 0 5px; font-size:20px;">${p.first_name || 'Имя'} ${p.last_name || 'Фамилия'}</h3>
+                <div style="color:var(--accent); font-size:14px; font-weight:500;">@${p.username}</div>
+                ${p.looking_for_job ? `<div style="display:inline-block; background:rgba(0,122,255,0.15); color:var(--accent); padding:4px 12px; border-radius:12px; font-size:12px; margin-top:8px;">🔍 Ищу работу</div>` : ''}
+            </div>
+
+            <!-- Инфо-карточки -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Компания</div>
+                    <div style="color:var(--fg); font-size:14px;">${companyName}</div>
+                </div>
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Должность</div>
+                    <div style="color:var(--fg); font-size:14px;">${p.position || 'Не указана'}</div>
+                </div>
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Локация</div>
+                    <div style="color:var(--fg); font-size:14px;">${p.city || 'Не указан'}${p.country ? ', ' + p.country : ''}</div>
+                </div>
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Опыт</div>
+                    <div style="color:var(--fg); font-size:14px;">${p.experience_years ? p.experience_years + ' лет' : 'Не указан'}</div>
+                </div>
+            </div>
+
+            ${p.bio ? `
+            <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:15px; margin-bottom:15px;">
+                <div style="color:var(--fg-dim); font-size:11px; margin-bottom:5px;">О себе</div>
+                <div style="color:var(--fg); font-size:14px; line-height:1.4;">${p.bio}</div>
+            </div>` : ''}
+
+            <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:15px; margin-bottom:15px;">
+                <div style="color:var(--fg-dim); font-size:11px; margin-bottom:5px;">Контакты</div>
+                <div style="color:var(--fg); font-size:14px; margin-bottom:5px;">${p.email || ''}</div>
+                ${p.phone_public && p.phone ? `<div style="color:var(--fg); font-size:14px; margin-bottom:5px;">${p.phone}</div>` : ''}
+                ${p.social_links ? `<div style="color:var(--accent); font-size:14px;">${p.social_links}</div>` : ''}
+            </div>
+
+            <!-- Навыки -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; margin-bottom:10px;">
+                <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки и квалификация</h3>
+            </div>
+            ${skillsHtml}
+        </div>
+    `;
+}
+
+// ==========================================
+// РЕЖИМ РЕДАКТИРОВАНИЯ
+// ==========================================
+window.toggleEdit = function() {
+    isEditMode = !isEditMode;
+    if (isEditMode) {
+        renderEdit(document.getElementById('app-content'));
+    } else {
+        renderView(document.getElementById('app-content'));
+    }
+};
+
+function renderEdit(container) {
+    const p = currentProfile;
+    const posOptions = POSITIONS.map(pos => 
+        `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
+    ).join('');
+
+    const companyOptions = currentCompanies.map(c => 
+        `<option value="${c.id}" ${p.company_id === c.id ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+
+    container.innerHTML = `
+        <div style="padding:20px; max-width:600px; margin:0 auto; padding-bottom:100px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="color:var(--fg); margin:0;">Редактирование</h2>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="window.toggleEdit()" style="background:var(--bg3); color:var(--fg); border:none; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer;">Отмена</button>
+                    <button onclick="window.saveProf()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:8px 16px; font-size:14px; cursor:pointer;">Сохранить</button>
+                </div>
+            </div>
 
             <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:20px;">
                 <div style="width:100px; height:100px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px solid var(--accent); margin-bottom:10px;">
@@ -122,6 +210,35 @@ function renderProfile(container, p) {
                     </select>
                 </div>
 
+                <div style="display:flex; gap:10px;">
+                    <div style="flex:1; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                        <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Страна</div>
+                        <input type="text" id="prof-country" value="${p.country || 'Россия'}" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                    </div>
+                    <div style="flex:1; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                        <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Город</div>
+                        <input type="text" id="prof-city" value="${p.city || ''}" placeholder="Москва" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                    </div>
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Общий опыт (лет)</div>
+                    <input type="number" id="prof-experience" value="${p.experience_years || 0}" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Соцсети (Telegram, VK)</div>
+                    <input type="text" id="prof-social" value="${p.social_links || ''}" placeholder="@username" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Дата рождения</div>
+                    <input type="date" id="prof-birthday" value="${p.birthday || ''}" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                    <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--fg-dim);">
+                        <input type="checkbox" id="prof-hide-year" ${p.hide_birthday_year ? 'checked' : ''} style="accent-color:var(--accent);"> Скрыть год
+                    </label>
+                </div>
+
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
                     <div>
                         <div style="color:var(--fg); font-size:14px; font-weight:600;">Ищу работу</div>
@@ -132,18 +249,24 @@ function renderProfile(container, p) {
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">О себе</div>
-                    <textarea id="prof-bio" rows="3" placeholder="Расскажите о своем опыте..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
+                    <textarea id="prof-bio" rows="3" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-                    <h3 style="color:var(--fg); margin:0; font-size:16px;">Мои навыки</h3>
+                    <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки</h3>
                     <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
                 </div>
-                <div>${skillsHtml}</div>
-
-                <button id="prof-save-btn" onclick="window.saveProf()" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
-                    Сохранить
-                </button>
+                <div id="skills-list-edit">
+                    ${currentSkills.map(sk => `
+                        <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
+                                <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}</div>
+                            </div>
+                            <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
+                        </div>
+                    `).join('')}
+                </div>
             </div>
         </div>
     `;
@@ -164,6 +287,9 @@ function renderProfile(container, p) {
     }, 100);
 }
 
+// ==========================================
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// ==========================================
 window.updateHeaderAvatar = function(url) {
     const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
     if (avatarDiv) {
@@ -209,7 +335,7 @@ window.genUsername = async () => {
 };
 
 window.saveProf = async function() {
-    const btn = document.getElementById('prof-save-btn');
+    const btn = event.target;
     const origText = btn.innerText;
     
     const newUsername = document.getElementById('prof-username').value.trim();
@@ -253,6 +379,7 @@ window.saveProf = async function() {
             }
             const newCompany = await createCompany(newCompanyName);
             companyId = newCompany.id;
+            currentCompanies = await fetchCompanies();
         }
 
         const updates = {
@@ -278,8 +405,8 @@ window.saveProf = async function() {
         };
         
         await saveProfile(updates);
-        btn.innerText = '✅ Сохранено';
-        setTimeout(() => { btn.innerText = origText; btn.disabled = false; }, 2000);
+        currentProfile = await fetchProfile();
+        renderView(document.getElementById('app-content'));
     } catch (e) {
         alert('Ошибка: ' + e.message);
         btn.innerText = origText;
@@ -342,7 +469,8 @@ window.saveNewSkill = async function() {
             document: doc
         });
         document.getElementById('add-skill-modal').remove();
-        window.openAccountProfile();
+        currentSkills = await fetchSkills(currentProfile.id);
+        renderEdit(document.getElementById('app-content'));
     } catch (e) {
         alert('Ошибка: ' + e.message);
     }
@@ -352,7 +480,8 @@ window.removeSkill = async function(id) {
     if (!confirm('Удалить этот навык?')) return;
     try {
         await deleteSkill(id);
-        window.openAccountProfile();
+        currentSkills = await fetchSkills(currentProfile.id);
+        renderEdit(document.getElementById('app-content'));
     } catch (e) {
         alert('Ошибка удаления: ' + e.message);
     }
