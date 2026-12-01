@@ -101,6 +101,40 @@ function renderProfile(container, p) {
                     <textarea id="prof-bio" rows="3" placeholder="Расскажите о своем опыте..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
                 </div>
 
+                <!-- Роль -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Роль в системе</div>
+                    <select id="prof-role" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                        <option value="master" ${p.role === 'master' ? 'selected' : ''}>Мастер / Прораб</option>
+                        <option value="customer" ${p.role === 'customer' ? 'selected' : ''}>Заказчик</option>
+                        <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>Менеджер</option>
+                    </select>
+                </div>
+
+                <!-- Город -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Город</div>
+                    <input type="text" id="prof-city" value="${p.city || ''}" placeholder="Москва" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <!-- Опыт работы -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Опыт работы (лет)</div>
+                    <input type="number" id="prof-experience" value="${p.experience_years || 0}" placeholder="5" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <!-- Портфолио -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Ссылка на портфолио</div>
+                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <!-- Email (только чтение) -->
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Email (из системы)</div>
+                    <input type="email" readonly value="${p.email || ''}" style="width:100%; background:transparent; border:none; color:var(--fg-dim); font-size:15px; outline:none;">
+                </div>
+
                 <!-- Блок навыков -->
                 <div style="margin-top:10px; border-top:1px solid var(--border); padding-top:15px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -148,6 +182,10 @@ window.saveProf = async function() {
             phone_public: document.getElementById('prof-phone-public').checked,
             company_name: document.getElementById('prof-company').value,
             position: document.getElementById('prof-position').value,
+            role: document.getElementById('prof-role').value,
+            city: document.getElementById('prof-city').value,
+            experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
+            portfolio_url: document.getElementById('prof-portfolio').value,
             looking_for_job: document.getElementById('prof-looking').checked,
             bio: document.getElementById('prof-bio').value,
             updated_at: new Date().toISOString()
