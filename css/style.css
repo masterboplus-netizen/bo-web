@@ -1,5 +1,5 @@
 :root { --bg: #0d1117; --bg2: #161b22; --bg3: #21262d; --fg: #c9d1d9; --fg-dim: #8b949e; --accent: #007aff; }
-        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg); color: var(--fg); margin: 0; padding: 0; height: 100vh; width: 100%; position: fixed; overflow: hidden; display: flex; flex-direction: column; }
 
         .header { display: flex; align-items: center; margin-bottom: 25px; gap: 15px; }
         .header h2 { margin: 0; font-size: 22px; }
@@ -85,8 +85,9 @@ body.login-mode #assistant-capsule {
 }
 
 
-/* Отключение свайпа/оттягивания страницы (overscroll) */
-html, body {
+/* Жесткий запрет свайпа для iOS */
+html {
     overscroll-behavior: none;
-    overscroll-behavior-y: none;
+    height: 100%;
+    overflow: hidden;
 }
