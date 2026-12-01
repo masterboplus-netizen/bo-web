@@ -29,7 +29,7 @@ export async function initAssistantCapsule() {
         border: 1px solid var(--border);
         border-radius: 0 20px 20px 0;
         box-shadow: 4px 0 24px rgba(0,0,0,0.6);
-        z-index: 100000;
+        z-index: 200000;
         display: flex;
         flex-direction: column;
         transform: translateX(-100%);

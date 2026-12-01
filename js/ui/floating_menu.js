@@ -152,7 +152,7 @@ export function initFloatingMenu() {
   let currentTop = wrapper.getBoundingClientRect().top;
   let isCollapsed = false;
 
-  wrapper.addEventListener('touchstart', (e) => {
+  capsule.addEventListener('touchstart', (e) => {
     if (capsule.classList.contains('capsule-shaking')) return;
     if (e.target.closest('.nav-item')) return;
     if (e.target.closest('#toggle-capsule')) return;
@@ -162,7 +162,7 @@ export function initFloatingMenu() {
     wrapper.style.transition = 'none';
   }, { passive: false });
 
-  wrapper.addEventListener('touchmove', (e) => {
+  capsule.addEventListener('touchmove', (e) => {
     if (!isDragging || capsule.classList.contains('capsule-shaking')) return;
     e.preventDefault();
     const deltaY = e.touches[0].clientY - startY;
@@ -173,14 +173,14 @@ export function initFloatingMenu() {
     }
   }, { passive: false });
 
-  wrapper.addEventListener('touchend', () => {
+  capsule.addEventListener('touchend', () => {
     if (isDragging) {
       isDragging = false;
       wrapper.style.transition = 'transform 0.3s ease';
     }
   });
 
-  wrapper.addEventListener('mousedown', (e) => {
+  capsule.addEventListener('mousedown', (e) => {
     if (capsule.classList.contains('capsule-shaking')) return;
     if (e.target.closest('.nav-item')) return;
     if (e.target.closest('#toggle-capsule')) return;
