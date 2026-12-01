@@ -83,3 +83,10 @@ body.login-mode #floating-capsule-wrapper,
 body.login-mode #assistant-capsule {
     display: none !important;
 }
+
+
+/* Отключение свайпа/оттягивания страницы (overscroll) */
+html, body {
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
+}
