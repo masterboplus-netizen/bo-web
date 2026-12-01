@@ -100,3 +100,22 @@ export async function isUsernameAvailable(username, currentUserId) {
     // Если массив пустой — ник свободен
     return data.length === 0;
 }
+
+// === КОМПАНИИ ===
+export async function fetchCompanies() {
+    const { data, error } = await db.from('companies').select('*').order('name');
+    if (error) throw error;
+    return data || [];
+}
+
+export async function createCompany(name) {
+    const { data, error } = await db.from('companies').insert([{ name }]).select();
+    if (error) {
+        if (error.code === '23505') { // Unique violation
+            const { data: existing } = await db.from('companies').select('*').eq('name', name).single();
+            return existing;
+        }
+        throw error;
+    }
+    return data[0];
+}

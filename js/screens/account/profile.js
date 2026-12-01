@@ -1,9 +1,10 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany } from './profile_api.js';
 import { SKILL_CATEGORIES } from './profile_constants.js';
 import { POSITIONS } from './profile_constants.js';
 
 let currentProfile = null;
 let currentSkills = [];
+let currentCompanies = [];
 
 export async function openAccountProfile() {
     const container = document.getElementById('app-content');
@@ -12,12 +13,28 @@ export async function openAccountProfile() {
     try {
         currentProfile = await fetchProfile();
         currentSkills = await fetchSkills(currentProfile.id);
+        currentCompanies = await fetchCompanies();
         
         if (!currentProfile.username) {
             currentProfile.username = generateUsername(currentProfile.first_name, currentProfile.id);
         }
 
         renderProfile(container, currentProfile);
+        // Обработчик выбора "Добавить новую компанию"
+        setTimeout(() => {
+            const sel = document.getElementById('prof-company');
+            const inp = document.getElementById('prof-new-company');
+            if (sel && inp) {
+                sel.onchange = () => {
+                    if (sel.value === 'new') {
+                        inp.style.display = 'block';
+                        inp.focus();
+                    } else {
+                        inp.style.display = 'none';
+                    }
+                };
+            }
+        }, 100);
         if (window.updateHeaderAvatar) window.updateHeaderAvatar(currentProfile.avatar_url);
     } catch (e) {
         container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
@@ -77,7 +94,12 @@ function renderProfile(container, p) {
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Компания</div>
-                    <input type="text" id="prof-company" value="${p.company_name || ''}" placeholder="Название компании" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                    <select id="prof-company" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                        <option value="">Не выбрана</option>
+                        ${currentCompanies.map(c => `<option value="${c.id}" ${p.company_id === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+                        <option value="new">+ Добавить новую...</option>
+                    </select>
+                    <input type="text" id="prof-new-company" placeholder="Название новой компании" style="display:none; width:100%; margin-top:8px; padding:8px; background:var(--bg3); border:1px solid var(--border); border-radius:6px; color:var(--fg); font-size:14px; box-sizing:border-box;">
                 </div>
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
@@ -214,6 +236,20 @@ window.saveProf = async function() {
             return;
         }
 
+        // Обработка компании
+        let companyId = document.getElementById('prof-company').value;
+        if (companyId === 'new') {
+            const newCompanyName = document.getElementById('prof-new-company').value.trim();
+            if (!newCompanyName) {
+                alert('Введите название новой компании');
+                btn.innerText = origText;
+                btn.disabled = false;
+                return;
+            }
+            const newCompany = await createCompany(newCompanyName);
+            companyId = newCompany.id;
+        }
+
         const updates = {
             id: currentProfile.id,
             first_name: document.getElementById('prof-first').value,
@@ -221,7 +257,7 @@ window.saveProf = async function() {
             username: document.getElementById('prof-username').value,
             phone: document.getElementById('prof-phone').value,
             phone_public: document.getElementById('prof-phone-public').checked,
-            company_name: document.getElementById('prof-company').value,
+            company_id: companyId || null,
             position: document.getElementById('prof-position').value,
             role: document.getElementById('prof-role').value,
             country: document.getElementById('prof-country').value,
