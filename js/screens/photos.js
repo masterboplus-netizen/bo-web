@@ -1,3 +1,4 @@
+import { getPublicUrl } from '../api/photos.js';
 import { renderAlbumsTab, createNewAlbum, openAlbum, removePhotoFromAlbum, deleteAlbum } from './albums.js';
 import { renderFoldersTab, createNewFolder, openFolder } from './folders.js';
 import { db } from '../api/supabase.js';
