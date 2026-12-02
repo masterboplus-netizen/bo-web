@@ -3,7 +3,7 @@ import { renderAlbumsTab } from './albums.js';
 import { renderFoldersTab } from './folders.js';
 // import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
 import { openPhotoLinkModal } from '../modals/photo_link_modal.js';
-// import { openPhotoSearch } from '../modals/photo_search.js';
+import { openPhotoSearch } from '../modals/photo_search.js';
 
 export async function renderPhotos() {
     if (window._galleryTab === 'albums') return renderAlbumsTab();
