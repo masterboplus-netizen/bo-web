@@ -320,7 +320,7 @@ window.saveProf = async function(btn) {
             city: document.getElementById('prof-city').value,
             experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
             social_links: document.getElementById('prof-social').value,
-            birthday: document.getElementById('prof-birthday').value,
+            birthday: document.getElementById('prof-birthday').value || null,
             portfolio_url: document.getElementById('prof-portfolio') ? document.getElementById('prof-portfolio').value : '',
             hide_birthday_year: document.getElementById('prof-hide-year').checked,
             looking_for_job: document.getElementById('prof-looking').checked,
