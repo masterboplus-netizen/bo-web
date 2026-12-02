@@ -7,6 +7,7 @@ window._galleryPhotos = [];
 window._galleryIndex = 0;
 
 export async function renderPhotos() {
+    window._galleryTab = 'photos'; // Принудительно открываем Фото
     const currentTab = window._galleryTab || 'photos';
     if (currentTab === 'albums') return renderAlbumsTab();
     if (currentTab === 'folders') return renderFoldersTab();
