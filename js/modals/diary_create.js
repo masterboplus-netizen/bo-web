@@ -2,14 +2,12 @@ import { supabase } from '../api/supabase.js';
 import { getCurrentUser } from '../api/auth.js';
 
 export async function openDiaryCreate() {
-    // Создаем модальное окно
-    const overlay = document.createElement('div');
-    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;';
+    const container = document.getElementById('app-content');
     
-    const modal = document.createElement('div');
-    modal.style.cssText = 'background: var(--bg2); border-radius: 16px; padding: 20px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border);';
+    // Сразу показываем лоадер, пока грузим объекты и задачи
+    container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка формы...</div>';
 
-    // Получаем список объектов для выпадающего списка
+    // Получаем список объектов
     const { data: objects } = await supabase.from('objects').select('id, name');
     let objectOptions = '<option value="">Выберите объект...</option>';
     if (objects) {
@@ -18,36 +16,43 @@ export async function openDiaryCreate() {
         });
     }
 
-    modal.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h3 style="color: var(--fg); margin: 0;">Новая запись</h3>
-            <button id="close-diary-modal" style="background: transparent; border: none; color: var(--fg-dim); font-size: 24px; cursor: pointer;">&times;</button>
+    // Рисуем полноценный экран
+    container.innerHTML = `
+        <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
+            <button onclick="window.renderDiary()" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; margin-bottom: 15px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Назад в Дневник
+            </button>
+            
+            <h2 style="color: var(--fg); margin-bottom: 20px;">Новая запись в Дневник</h2>
+
+            <div style="background: var(--bg2); border-radius: 12px; padding: 20px; border: 1px solid var(--bg3);">
+                
+                <label style="color: var(--fg-dim); font-size: 13px; margin-bottom: 5px; display: block;">Объект</label>
+                <select id="diary-object" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 15px;">
+                    ${objectOptions}
+                </select>
+
+                <label style="color: var(--fg-dim); font-size: 13px; margin-bottom: 5px; display: block;">Что сделано (текст или голос)</label>
+                <textarea id="diary-text" placeholder="Опишите выполненную работу..." style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 15px; min-height: 120px; resize: vertical;"></textarea>
+
+                <label style="color: var(--fg-dim); font-size: 13px; margin-bottom: 5px; display: block;">Затраченное время (часы)</label>
+                <input id="diary-hours" type="number" step="0.5" placeholder="Например: 5" style="width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 15px;">
+
+                <!-- Заглушки для будущих полей (Фото, Бригада, Задачи) -->
+                <div style="margin-bottom: 20px; padding: 15px; border: 1px dashed var(--bg3); border-radius: 8px; text-align: center;">
+                    <p style="color: var(--fg-dim); font-size: 13px; margin-bottom: 10px;">📸 Фотофиксация и Бригада</p>
+                    <button onclick="alert('Добавление фото и выбор мастеров появятся на следующем шаге!')" style="background: var(--bg3); color: var(--fg); border: none; padding: 10px 15px; border-radius: 8px; font-size: 14px; cursor: pointer;">Добавить фото / Выбрать мастеров</button>
+                </div>
+
+                <div id="diary-error" style="color: #ff453a; font-size: 14px; margin-bottom: 15px; text-align: center; display: none;"></div>
+
+                <button id="save-diary-btn" style="width: 100%; padding: 15px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;">Сохранить запись</button>
+            </div>
         </div>
-
-        <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Объект</label>
-        <select id="diary-object" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 14px;">
-            ${objectOptions}
-        </select>
-
-        <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Что сделано</label>
-        <textarea id="diary-text" placeholder="Опишите выполненную работу..." style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 14px; min-height: 100px; resize: vertical;"></textarea>
-
-        <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Затраченное время (часы)</label>
-        <input id="diary-hours" type="number" step="0.5" placeholder="Например: 5" style="width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); font-size: 14px;">
-
-        <div id="diary-error" style="color: #ff453a; font-size: 14px; margin-bottom: 15px; text-align: center; display: none;"></div>
-
-        <button id="save-diary-btn" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer;">Сохранить запись</button>
     `;
 
-    overlay.appendChild(modal);
-    document.body.appendChild(overlay);
-
-    // Закрытие по крестику
-    document.getElementById('close-diary-modal').onclick = () => overlay.remove();
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
-
-    // Обработка сохранения
+    // Логика сохранения
     document.getElementById('save-diary-btn').onclick = async () => {
         const objectId = document.getElementById('diary-object').value;
         const text = document.getElementById('diary-text').value.trim();
@@ -89,8 +94,7 @@ export async function openDiaryCreate() {
                 worker_id: user.id
             }]);
 
-            // Закрываем модалку и обновляем ленту
-            overlay.remove();
+            // Возвращаемся в ленту Дневника
             if (window.renderDiary) window.renderDiary();
 
         } catch (err) {
