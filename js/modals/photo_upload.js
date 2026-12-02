@@ -85,7 +85,7 @@ window.openSmartCategoryPicker = function(files, taskId) {
                 // Привязываем к задаче
                 if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
                 console.log('Фото успешно загружено:', newPhoto.id);
-            } catch (err) { alert('Ошибка загрузки ' + file.name + ': ' + err.message); }
+            } catch (err) { alert('ОШИБКА: ' + err.message); }
         }
         if (window.openTaskDetail && taskId) window.openTaskDetail(taskId);
     };
