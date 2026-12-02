@@ -140,6 +140,8 @@ function renderProfile(container) {
                     <input type="text" id="prof-social" value="${p.social_links || ''}" placeholder="@username" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
+                
+
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио (ссылка)</div>
                     <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
@@ -166,15 +168,9 @@ function renderProfile(container) {
                     <textarea id="prof-bio" rows="3" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none; resize:none;">${p.bio || ''}</textarea>
                 </div>
 
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио (ссылка)</div>
-                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
+                
 
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио (ссылка)</div>
-                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                </div>
+                
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
                     <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки</h3>
@@ -192,7 +188,7 @@ function renderProfile(container) {
                     `).join('')}
                 </div>
 
-                <button id="prof-save-btn" onclick="window.saveProf()" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
+                <button id="prof-save-btn" onclick="window.saveProf(this)" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
                     Сохранить
                 </button>
             </div>
@@ -262,8 +258,8 @@ window.genUsername = async () => {
     alert('Не удалось сгенерировать свободный ник.');
 };
 
-window.saveProf = async function() {
-    const btn = event.target;
+window.saveProf = async function(btn) {
+    if (!btn) btn = document.getElementById('prof-save-btn');
     const origText = btn.innerText;
     
     const newUsername = document.getElementById('prof-username').value.trim();

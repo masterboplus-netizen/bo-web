@@ -129,11 +129,24 @@ async function startApp() {
     // Загружаем аватарку в шапку при старте
     try {
         const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
-        if (prof && prof.avatar_url) {
-            const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
-            if (avatarDiv) {
+        const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+        
+        if (avatarDiv) {
+            // Всегда назначаем обработчик клика (с динамическим импортом)
+            avatarDiv.onclick = async () => {
+                try {
+                    const mod = await import('./screens/account/profile.js');
+                    if (mod && mod.openAccountProfile) mod.openAccountProfile();
+                } catch (e) {
+                    console.error('Ошибка загрузки профиля:', e);
+                }
+            };
+
+            // Показываем аватарку или заглушку
+            if (prof && prof.avatar_url) {
                 avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
-                avatarDiv.onclick = () => window.openAccountProfile();
+            } else {
+                avatarDiv.innerText = 'А';
             }
         }
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
