@@ -255,7 +255,7 @@ window.saveProf = async function(btn) {
         try {
             const isAvailable = await isUsernameAvailable(newUsername, currentProfile.id);
             if (!isAvailable) {
-                alert('Этот никнейм уже занят.');
+                window.showToast('Этот никнейм уже занят.');
                 btn.innerText = origText;
                 btn.disabled = false;
                 return;
@@ -270,7 +270,7 @@ window.saveProf = async function(btn) {
 
     const phoneVal = document.getElementById('prof-phone').value.trim();
     if (phoneVal && !/^[+\d\s\-()]+$/.test(phoneVal)) {
-        alert('Телефон должен содержать только цифры и символы +, -, (, ).');
+        window.showToast('Телефон должен содержать только цифры и символы +, -, (, ).');
         btn.innerText = origText;
         btn.disabled = false;
         return;
@@ -282,7 +282,7 @@ window.saveProf = async function(btn) {
         if (companyId === 'new') {
             const newCompanyName = document.getElementById('prof-new-company').value.trim();
             if (!newCompanyName) {
-                alert('Введите название новой компании');
+                window.showToast('Введите название новой компании');
                 btn.innerText = origText;
                 btn.disabled = false;
                 return;
@@ -319,7 +319,7 @@ window.saveProf = async function(btn) {
         window.showToast('✅ Профиль сохранен');
         setTimeout(() => renderProfile(document.getElementById('app-content')), 500);
     } catch (e) {
-        alert('Ошибка: ' + e.message);
+        window.showToast('Ошибка: ' + e.message);
         btn.innerText = origText;
         btn.disabled = false;
     }
@@ -368,7 +368,7 @@ window.saveNewSkill = async function() {
     const exp = parseInt(document.getElementById('skill-exp').value) || 0;
     const doc = document.getElementById('skill-doc').value.trim();
 
-    if (!prof) return alert('Выберите профессию');
+    if (!prof) return window.showToast('Выберите профессию');
 
     try {
         await addSkill({
@@ -383,7 +383,7 @@ window.saveNewSkill = async function() {
         currentSkills = await fetchSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
-        alert('Ошибка: ' + e.message);
+        window.showToast('Ошибка: ' + e.message);
     }
 };
 
@@ -394,7 +394,7 @@ window.removeSkill = async function(id) {
         currentSkills = await fetchSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
-        alert('Ошибка удаления: ' + e.message);
+        window.showToast('Ошибка удаления: ' + e.message);
     }
 };
 
@@ -409,6 +409,34 @@ window.showToast = function(message) {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
     }, 2000);
+};
+
+
+window.openPositionSelector = function(currentValue) {
+    const positions = ['Прораб', 'Менеджер', 'Инженер-строитель', 'Другая...'];
+    let listHtml = positions.map(pos => `
+        <div onclick="window.selectPosition('${pos}')" style="padding:16px; border-bottom:1px solid var(--bg3); color:var(--fg); font-size:16px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+            <span>${pos}</span>
+            ${currentValue === pos ? '<span style="color:var(--accent);">✓</span>' : ''}
+        </div>
+    `).join('');
+
+    const modal = document.createElement('div');
+    modal.id = 'position-selector';
+    modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:200000; display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;';
+    modal.innerHTML = `
+        <div style="background:var(--bg2); border-radius:16px; width:100%; max-width:400px; overflow:hidden;">
+            <div style="padding:16px; border-bottom:1px solid var(--bg3); color:var(--fg-dim); text-align:center; font-weight:600;">Выберите должность</div>
+            ${listHtml}
+            <div onclick="document.getElementById('position-selector').remove()" style="padding:16px; text-align:center; color:var(--accent); cursor:pointer; font-weight:600;">Отмена</div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+window.selectPosition = function(pos) {
+    document.getElementById('prof-position').value = pos;
+    document.getElementById('position-selector').remove();
 };
 
 window.openAccountProfile = openAccountProfile;
