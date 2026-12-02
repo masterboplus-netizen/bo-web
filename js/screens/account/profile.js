@@ -171,6 +171,11 @@ function renderProfile(container) {
                     <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио (ссылка)</div>
+                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
                     <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки</h3>
                     <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
