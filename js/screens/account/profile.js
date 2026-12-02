@@ -332,7 +332,8 @@ window.saveProf = async function(btn) {
         
         await saveProfile(updates);
         currentProfile = await fetchProfile();
-        renderProfile(document.getElementById('app-content'));
+        window.showToast('✅ Профиль сохранен');
+        setTimeout(() => renderProfile(document.getElementById('app-content')), 500);
     } catch (e) {
         alert('Ошибка: ' + e.message);
         btn.innerText = origText;
@@ -411,6 +412,19 @@ window.removeSkill = async function(id) {
     } catch (e) {
         alert('Ошибка удаления: ' + e.message);
     }
+};
+
+
+window.showToast = function(message) {
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(40,40,40,0.95); color:white; padding:12px 24px; border-radius:30px; font-size:14px; z-index:999999; box-shadow:0 4px 12px rgba(0,0,0,0.5); transition:opacity 0.3s;';
+    toast.innerText = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
 };
 
 window.openAccountProfile = openAccountProfile;
