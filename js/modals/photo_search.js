@@ -1,4 +1,5 @@
 import { db } from '../api/supabase.js';
+import { getPublicUrl } from '../api/photos.js';
 
 export function openPhotoSearch() {
     const overlay = document.createElement('div');
@@ -10,7 +11,7 @@ export function openPhotoSearch() {
             <button id="close-search" style="background: transparent; border: none; color: var(--fg); cursor: pointer; padding: 10px;">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             </button>
-            <input type="text" id="search-input" placeholder="Поиск фото..." style="flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 16px; outline: none;">
+            <input type="text" id="search-input" placeholder="Поиск фото по названию..." style="flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 16px; outline: none;">
         </div>
         <div id="search-results" style="flex: 1; overflow-y: auto;">
             <div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Введите название для поиска</div>
@@ -49,7 +50,8 @@ export function openPhotoSearch() {
 
             let html = '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">';
             photos.forEach(p => {
-                html += `<div onclick="window.openPhotoFromSearch('${p.photo_url}')" style="aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer;"><img src="${p.photo_url}" style="width: 100%; height: 100%; object-fit: cover;"></div>`;
+                const url = getPublicUrl(p.storage_path);
+                html += `<div onclick="window.openPhotoFromSearch('${url}')" style="aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer;"><img src="${url}" style="width: 100%; height: 100%; object-fit: cover;"></div>`;
             });
             html += '</div>';
             results.innerHTML = html;
