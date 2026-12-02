@@ -74,12 +74,9 @@ function renderProfile(container) {
                     </div>
                 </div>
 
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
-                    <div style="flex:1;">
-                        <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Никнейм</div>
-                        <input type="text" id="prof-username" value="${p.username || ''}" placeholder="@username" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                    </div>
-                    <button onclick="window.genUsername()" style="background:transparent; border:none; color:var(--accent); font-size:12px; cursor:pointer;">Сгенерировать</button>
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Никнейм</div>
+                    <input type="text" id="prof-username" value="${p.username || ''}" placeholder="@username" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                 </div>
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
@@ -245,20 +242,7 @@ window.handleAvatarUpload = async function(event) {
     }
 };
 
-window.genUsername = async () => {
-    let attempts = 0;
-    while (attempts < 10) {
-        const num = Math.floor(1000 + Math.random() * 9000);
-        const candidate = `user_${num}`;
-        const available = await isUsernameAvailable(candidate, currentProfile.id);
-        if (available) {
-            document.getElementById('prof-username').value = candidate;
-            return;
-        }
-        attempts++;
-    }
-    alert('Не удалось сгенерировать свободный ник.');
-};
+
 
 window.saveProf = async function(btn) {
     if (!btn) btn = document.getElementById('prof-save-btn');
