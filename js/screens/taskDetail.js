@@ -18,7 +18,7 @@ export async function openTaskDetail(id) {
 
         // 1. Загружаем связи фото
         const { data: photosData, error: photosError } = await db.from('photo_links')
-            .select('photo_id, task_photos(*)')
+            .select('photo_id, photos(*)')
             .eq('link_type', 'task')
             .eq('link_id', id)
             .order('created_at', { ascending: false });
@@ -26,7 +26,7 @@ export async function openTaskDetail(id) {
         if (photosError) throw photosError;
 
         // 2. Разворачиваем массив в плоский список фото
-        const photos = (photosData || []).map(l => l.task_photos).filter(Boolean);
+        const photos = (photosData || []).map(l => l.photos).filter(Boolean);
 
         let statusColor = task.status === 'done' ? 'var(--fg-dim)' : 'var(--accent)';
         let statusText = task.status === 'done' ? 'Выполнена' : 'В работе';
