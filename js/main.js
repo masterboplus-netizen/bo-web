@@ -1,3 +1,5 @@
+import { openPhotoLinkModal } from './modals/photo_link_modal.js';
+window.openPhotoLinkModal = openPhotoLinkModal;
 import { getPublicUrl } from './api/photos.js';
 window.getPublicUrl = getPublicUrl;
 import { db } from './api/supabase.js';

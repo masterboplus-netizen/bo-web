@@ -1,7 +1,6 @@
 import { db } from '../api/supabase.js';
-import { getPublicUrl } from '../api/photos.js';
-window.getPublicUrl = getPublicUrl;
 import { fetchAlbums, fetchAlbumPreview, fetchAlbumPhotos, createAlbum } from '../api/albums_folders.js';
+import { getPublicUrl } from '../api/photos.js';
 
 export async function renderAlbumsTab() {
     const container = document.getElementById('app-content');
@@ -10,6 +9,7 @@ export async function renderAlbumsTab() {
         const albums = await fetchAlbums();
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
         html += `<button onclick="window.createNewAlbum()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px;">+ Создать альбом</button>`;
+        
         if (!albums || albums.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">Альбомов пока нет.</div>';
         } else {
@@ -24,7 +24,7 @@ export async function renderAlbumsTab() {
                     mosaic = '<div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: 100%; gap: 2px;">';
                     for (let i = 0; i < 4; i++) {
                         if (p[i]) {
-                            mosaic += `<img src="${window.getPublicUrl(p[i])}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+                            mosaic += `<img src="${getPublicUrl(p[i])}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
                         } else {
                             mosaic += `<div style="background: var(--bg3);"></div>`;
                         }
@@ -39,21 +39,6 @@ export async function renderAlbumsTab() {
             html += '</div>';
         }
         html += '</div>';
-        
-        // Капсула внизу
-        html += `
-            <div style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; box-sizing: border-box; z-index: 10002; pointer-events: none;">
-                <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
-                    <button onclick="window.switchGalleryTab('photos')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Фото</button>
-                    <button onclick="window.switchGalleryTab('albums')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: var(--accent); color: white; font-size: 13px; font-weight: bold; cursor: pointer;">Альбомы</button>
-                    <button onclick="window.switchGalleryTab('folders')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
-                </div>
-                <button style="width: 50px; height: 50px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--bg3); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;" onclick="alert('Поиск в разработке')">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                </button>
-            </div>
-        `;
-        
         container.innerHTML = html;
     } catch (err) {
         container.innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${err.message}</div>`;
@@ -84,7 +69,7 @@ export async function openAlbum(id) {
             html += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">';
             photos.forEach(ph => {
                 html += `<div style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000;">
-                    <img src="${window.getPublicUrl(ph.storage_path)}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    <img src="${getPublicUrl(ph.storage_path)}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                     <button onclick="window.removePhotoFromAlbum(${id}, ${ph.id})" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">×</button>
                 </div>`;
             });
@@ -103,9 +88,7 @@ export async function removePhotoFromAlbum(albumId, photoId) {
         const { error } = await db.from('photo_links').delete().eq('link_type', 'album').eq('link_id', albumId).eq('photo_id', photoId);
         if (error) throw error;
         window.openAlbum(albumId);
-    } catch (err) {
-        alert('Ошибка: ' + err.message);
-    }
+    } catch (err) { alert('Ошибка: ' + err.message); }
 }
 
 export async function deleteAlbum(id) {
@@ -114,9 +97,7 @@ export async function deleteAlbum(id) {
         const { error } = await db.from('photo_albums').delete().eq('id', id);
         if (error) throw error;
         window.switchGalleryTab('albums');
-    } catch (err) {
-        alert('Ошибка: ' + err.message);
-    }
+    } catch (err) { alert('Ошибка: ' + err.message); }
 }
 
 window.renderAlbumsTab = renderAlbumsTab;
