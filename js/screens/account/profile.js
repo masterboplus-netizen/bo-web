@@ -237,6 +237,7 @@ window.handleAvatarUpload = async function(event) {
         if (url) {
             await saveProfile({ id: currentProfile.id, avatar_url: url });
             currentProfile.avatar_url = url;
+            if (window.updateHeaderAvatar) window.updateHeaderAvatar(url);
             window.openAccountProfile();
         }
     } catch (e) {
