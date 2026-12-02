@@ -97,13 +97,13 @@ function renderOverlay() {
         </div>
 
         <div style="flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-            <img src="${currentPhoto.photo_url}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+            <img src="${window.getPublicUrl(currentPhoto.storage_path)}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
         </div>
 
         <div style="padding: 10px 20px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;">
             ${galleryState.photos.map((p, idx) => `
                 <div onclick="window.galleryJumpTo(${idx})" style="flex-shrink: 0; width: 50px; height: 50px; border-radius: 6px; overflow: hidden; cursor: pointer; border: 2px solid ${idx === galleryState.currentIndex ? 'white' : 'transparent'}; opacity: ${idx === galleryState.currentIndex ? '1' : '0.5'}; transition: all 0.2s;">
-                    <img src="${p.photo_url}" style="width: 100%; height: 100%; object-fit: cover;">
+                    <img src="${window.getPublicUrl(p.storage_path)}" style="width: 100%; height: 100%; object-fit: cover;">
                 </div>
             `).join('')}
         </div>

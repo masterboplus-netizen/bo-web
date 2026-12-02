@@ -1,3 +1,5 @@
+import { getPublicUrl } from './api/photos.js';
+window.getPublicUrl = getPublicUrl;
 import { db } from './api/supabase.js';
 import { renderDiary } from './screens/diary.js';
 import { openDiaryCreate } from './modals/diary_create.js';

@@ -82,7 +82,7 @@ export function openCameraModal() {
     try {
       const res = await fetch(photoData);
       const blob = await res.blob();
-      const fileName = `photo_${Date.now()}.jpg`;
+      const fileName = `gallery/cam_${Date.now()}.jpg`;
 
       const { data, error } = await db.storage.from('photos').upload(fileName, blob, { contentType: 'image/jpeg' });
       if (error) throw error;
@@ -90,8 +90,10 @@ export function openCameraModal() {
       const { data: urlData } = db.storage.from('photos').getPublicUrl(fileName);
       
       // 1. Всегда создаем фото в базе
-      const { data: newPhoto, error: photoErr } = await db.from('task_photos').insert([{
-        photo_url: urlData.publicUrl,
+      const { data: newPhoto, error: photoErr } = await db.from('photos').insert([{
+        storage_path: fileName,
+        mime_type: 'image/jpeg',
+        size_bytes: blob.size,
         title: 'Фото от ' + new Date().toLocaleDateString('ru-RU'),
         category: 'none'
       }]).select().single();
