@@ -141,6 +141,11 @@ function renderProfile(container) {
                 </div>
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Портфолио (ссылка)</div>
+                    <input type="url" id="prof-portfolio" value="${p.portfolio_url || ''}" placeholder="https://..." style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Дата рождения</div>
                     <input type="date" id="prof-birthday" value="${p.birthday || ''}" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                     <label style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--fg-dim);">
@@ -309,7 +314,6 @@ window.saveProf = async function() {
             city: document.getElementById('prof-city').value,
             experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
             social_links: document.getElementById('prof-social').value,
-            portfolio_url: document.getElementById('prof-portfolio').value,
             birthday: document.getElementById('prof-birthday').value,
             portfolio_url: document.getElementById('prof-portfolio') ? document.getElementById('prof-portfolio').value : '',
             hide_birthday_year: document.getElementById('prof-hide-year').checked,
