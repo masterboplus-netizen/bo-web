@@ -1,5 +1,6 @@
 import { db } from './api/supabase.js';
 import { renderDiary } from './screens/diary.js';
+import { openDiaryCreate } from './modals/diary_create.js';
 import './modals/diary_edit.js';
 import { renderNotepad } from './screens/notepad.js';
 import { renderSocialScreen } from './social/index.js';
@@ -189,3 +190,5 @@ window.addEventListener('unhandledrejection', function(e) {
 });
 
 
+
+window.openDiaryCreate = openDiaryCreate;
