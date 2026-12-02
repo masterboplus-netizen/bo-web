@@ -36,7 +36,7 @@ window.uploadFromMenu = function() {
                 const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
                 if (uploadError) throw uploadError;
                 const { data: urlData } = db.storage.from('photos').getPublicUrl(fileName);
-                const { error: dbError } = await db.from('task_photos').insert([{
+                const { error: dbError } = await db.from('photos').insert([{
                     photo_url: urlData.publicUrl,
                     title: null,
                     category: 'none'

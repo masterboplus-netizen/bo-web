@@ -138,7 +138,7 @@ export async function openDiaryCreate() {
                 
                 const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
                 
-                await supabase.from('diary_photos').insert([{
+                await supabase.from('photos').insert([{
                     diary_id: entry.id,
                     photo_url: urlData.publicUrl
                 }]);

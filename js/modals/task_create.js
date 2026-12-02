@@ -169,7 +169,7 @@ export async function saveNewTask() {
 
         // 3. Если фото было, создаем его в базе и привязываем к задаче
         if (photoUrl && newTask) {
-            const { data: photoData, error: photoErr } = await db.from('task_photos').insert([{
+            const { data: photoData, error: photoErr } = await db.from('photos').insert([{
                 photo_url: photoUrl,
                 category: 'none'
             }]).select().single();

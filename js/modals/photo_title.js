@@ -42,7 +42,7 @@ export async function savePhotoTitle(photoId) {
     const title = document.getElementById('photo-title-input').value.trim();
 
     try {
-        const { error } = await db.from('task_photos').update({ title: title || null }).eq('id', photoId);
+        const { error } = await db.from('photos').update({ title: title || null }).eq('id', photoId);
         if (error) throw error;
 
         const overlay = document.querySelector('div[style*="z-index: 100000"]');

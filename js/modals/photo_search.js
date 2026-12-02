@@ -39,7 +39,7 @@ export function openPhotoSearch() {
         }
 
         try {
-            const { data: photos, error } = await db.from('task_photos').select('*').ilike('title', '%' + query + '%').limit(50);
+            const { data: photos, error } = await db.from('photos').select('*').ilike('title', '%' + query + '%').limit(50);
             if (error) throw error;
 
             if (!photos || photos.length === 0) {
