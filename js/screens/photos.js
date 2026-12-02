@@ -1,18 +1,8 @@
-import { getPublicUrl } from '../api/photos.js';
-import { renderAlbumsTab, createNewAlbum, openAlbum, removePhotoFromAlbum, deleteAlbum } from './albums.js';
-import { renderFoldersTab, createNewFolder, openFolder } from './folders.js';
-import { db } from '../api/supabase.js';
-import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
+import { renderAlbumsTab } from './albums.js';
+import { renderFoldersTab } from './folders.js';
+import { fetchAllPhotos, getPublicUrl, deletePhotoPermanently } from '../api/photos.js';
 import { openPhotoLinkModal } from '../modals/photo_link_modal.js';
 import { openPhotoSearch } from '../modals/photo_search.js';
-
-window.safePhotoId = function(id, source) {
-    if (id === null || id === undefined || id === 'null' || id === 'undefined' || isNaN(Number(id))) {
-        console.error('❌ NULL PHOTO ID from: ' + source + ' | value: ' + id);
-        return null;
-    }
-    return Number(id);
-};
 
 window._galleryFilter = 'all';
 window._galleryPhotos = [];
@@ -36,23 +26,17 @@ export async function renderPhotos() {
         if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
 
         let html = `
-            <div id="gallery-top-overlay" style="position: fixed; top: 110px; left: 0; width: 100%; z-index: 100; padding: 10px 15px; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; pointer-events: none; background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);">
-                <div style="flex: 1; text-align: center; pointer-events: none;">
-                    <span id="gallery-current-month" style="color: var(--fg); font-size: 16px; font-weight: bold; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 12px;">${new Date().toLocaleString('ru-RU', { month: 'long' }).replace(/^./, c => c.toUpperCase())}</span>
-                </div>
-                <button onclick="window.showGallerySettings()" style="background: rgba(255,255,255,0.15); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; pointer-events: auto;">⋮</button>
-            </div>
-            <div style="padding: 10px; max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
+            <div style="padding: 80px 10px 100px 10px; max-width: 800px; margin: 0 auto;">`;
 
         if (filtered.length === 0) {
             html += `<div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Фото пока нет.</div>`;
         } else {
-            html += '<div id="photo-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; user-select: none;">';
+            html += '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; user-select: none;">';
             filtered.forEach((p) => {
                 if (!p) return;
                 const globalIdx = window._galleryPhotos.findIndex(ph => ph.id === p.id);
                 const url = getPublicUrl(p.storage_path);
-                html += `<div class="photo-cell" data-photo-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx})" style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000;">
+                html += `<div onclick="window.openFullGallery(${globalIdx})" style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000;">
                     <img src="${url}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                 </div>`;
             });
@@ -60,6 +44,7 @@ export async function renderPhotos() {
         }
 
         html += '</div>';
+        
         html += `
             <div style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; box-sizing: border-box; z-index: 10002; pointer-events: none;">
                 <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
@@ -80,9 +65,11 @@ export async function renderPhotos() {
     }
 }
 
-window.openPhotos = function() {
-    if (window.saveCurrentScreen) window.saveCurrentScreen('photos');
-    renderPhotos();
+window.openPhotos = function() { window.renderPhotos(); };
+
+window.switchGalleryTab = function(tab) {
+    window._galleryTab = tab;
+    if (window.renderPhotos) window.renderPhotos();
 };
 
 window.openFullGallery = function(index) {
@@ -96,7 +83,6 @@ function renderFullGallery() {
     const photo = photos[window._galleryIndex];
 
     if (!photo) {
-        window._galleryIndex = 0;
         window.openPhotos();
         return;
     }
@@ -120,7 +106,3 @@ function renderFullGallery() {
         </div>
     `;
 }
-
-window.handlePhotoClick = function(idx) {
-    window.openFullGallery(idx);
-};
