@@ -1,4 +1,6 @@
 import { db } from '../api/supabase.js';
+import { getPublicUrl } from '../api/photos.js';
+window.getPublicUrl = getPublicUrl;
 import { fetchAlbums, fetchAlbumPreview, fetchAlbumPhotos, createAlbum } from '../api/albums_folders.js';
 
 export async function renderAlbumsTab() {
@@ -22,7 +24,7 @@ export async function renderAlbumsTab() {
                     mosaic = '<div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: 100%; gap: 2px;">';
                     for (let i = 0; i < 4; i++) {
                         if (p[i]) {
-                            mosaic += `<img src="${p[i]}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
+                            mosaic += `<img src="${window.getPublicUrl(p[i])}" style="width: 100%; height: 100%; object-fit: cover; display: block;">`;
                         } else {
                             mosaic += `<div style="background: var(--bg3);"></div>`;
                         }
@@ -82,7 +84,7 @@ export async function openAlbum(id) {
             html += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;">';
             photos.forEach(ph => {
                 html += `<div style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000;">
-                    <img src="${ph.photo_url}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    <img src="${window.getPublicUrl(ph.storage_path)}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                     <button onclick="window.removePhotoFromAlbum(${id}, ${ph.id})" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">×</button>
                 </div>`;
             });
@@ -98,7 +100,7 @@ export async function openAlbum(id) {
 export async function removePhotoFromAlbum(albumId, photoId) {
     if (!confirm('Удалить фото из альбома?')) return;
     try {
-        const { error } = await db.from('album_photos').delete().eq('album_id', albumId).eq('photo_id', photoId);
+        const { error } = await db.from('photo_links').delete().eq('link_type', 'album').eq('link_id', albumId).eq('photo_id', photoId);
         if (error) throw error;
         window.openAlbum(albumId);
     } catch (err) {

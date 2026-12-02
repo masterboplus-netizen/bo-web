@@ -1,4 +1,5 @@
 import { db } from './supabase.js';
+import { linkPhoto, unlinkPhoto } from './photos.js';
 
 // === ПАПКИ ===
 export async function fetchFolders() {
@@ -16,9 +17,7 @@ export async function createFolder(name) {
 // === АЛЬБОМЫ ===
 export async function fetchAlbums(folderId = null) {
     let query = db.from('photo_albums').select('*').order('created_at', { ascending: false });
-    if (folderId !== null) {
-        query = query.eq('folder_id', folderId);
-    }
+    if (folderId !== null) query = query.eq('folder_id', folderId);
     const { data, error } = await query;
     if (error) throw error;
     return data;
@@ -30,32 +29,36 @@ export async function createAlbum(name, folderId = null) {
     return data[0];
 }
 
-// === ФОТО В АЛЬБОМЕ ===
+// === ФОТО В АЛЬБОМЕ (через photo_links) ===
 export async function fetchAlbumPhotos(albumId) {
-    const { data, error } = await db.from('album_photos').select('photo_id, task_photos(*)').eq('album_id', albumId);
+    const { data, error } = await db.from('photo_links')
+        .select('photos(*)')
+        .eq('link_type', 'album')
+        .eq('link_id', albumId);
     if (error) throw error;
-    return (data || []).map(l => l.task_photos).filter(Boolean);
+    return (data || []).map(l => l.photos).filter(Boolean);
 }
 
 export async function addPhotoToAlbum(albumId, photoId) {
-    const { error } = await db.from('album_photos').insert([{ album_id: albumId, photo_id: photoId }]);
-    if (error) throw error;
-}
-
-// === ФОТО В ПАПКЕ ===
-export async function fetchFolderPhotos(folderId) {
-    const { data, error } = await db.from('folder_photos').select('photo_id, task_photos(*)').eq('folder_id', folderId);
-    if (error) throw error;
-    return (data || []).map(l => l.task_photos).filter(Boolean);
-}
-
-export async function addPhotoToFolder(folderId, photoId) {
-    const { error } = await db.from('folder_photos').insert([{ folder_id: folderId, photo_id: photoId }]);
-    if (error) throw error;
+    await linkPhoto(photoId, 'album', albumId);
 }
 
 export async function fetchAlbumPreview(albumId) {
-    const { data, error } = await db.from('album_photos').select('photo_id, task_photos(photo_url)').eq('album_id', albumId).limit(4);
+    const { data, error } = await db.from('photo_links')
+        .select('photos(storage_path)')
+        .eq('link_type', 'album')
+        .eq('link_id', albumId)
+        .limit(4);
     if (error) throw error;
-    return (data || []).map(l => l.task_photos?.photo_url).filter(Boolean);
+    return (data || []).map(l => l.photos?.storage_path).filter(Boolean);
+}
+
+// === ФОТО В ПАПКЕ (через photo_links) ===
+export async function fetchFolderPhotos(folderId) {
+    const { data, error } = await db.from('photo_links')
+        .select('photos(*)')
+        .eq('link_type', 'folder')
+        .eq('link_id', folderId);
+    if (error) throw error;
+    return (data || []).map(l => l.photos).filter(Boolean);
 }
