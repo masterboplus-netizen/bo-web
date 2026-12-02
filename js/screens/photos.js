@@ -1,6 +1,7 @@
 import { renderAlbumsTab, createNewAlbum, openAlbum, removePhotoFromAlbum, deleteAlbum } from './albums.js';
 import { renderFoldersTab, createNewFolder, openFolder } from './folders.js';
 import { db } from '../api/supabase.js';
+import { openPhotoLinkModal } from '../modals/photo_link_modal.js';
 import { fetchAllPhotos } from '../api/photos.js';
 import { fetchAlbums, fetchFolders, createAlbum, createFolder, fetchAlbumPreview, fetchAlbumPhotos } from '../api/albums_folders.js';
 

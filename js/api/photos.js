@@ -50,3 +50,10 @@ export function getPublicUrl(storagePath) {
     const { data } = db.storage.from('photos').getPublicUrl(storagePath);
     return data.publicUrl;
 }
+
+// 7. Получить все связи конкретного фото
+export async function fetchPhotoLinks(photoId) {
+    const { data, error } = await db.from('photo_links').select('link_type, link_id').eq('photo_id', photoId);
+    if (error) throw error;
+    return data || [];
+}
