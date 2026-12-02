@@ -9,7 +9,7 @@ let isEditMode = false;
 export async function openAccountProfile() {
     if (window.setNavActive) window.setNavActive('');
     const container = document.getElementById('app-content');
-    container.innerHTML = '<div style="padding:20px; text-align:center; color:var(--fg-dim);">Загрузка профиля...</div>';
+
 
     try {
         currentProfile = await fetchProfile();
