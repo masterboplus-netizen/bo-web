@@ -88,10 +88,13 @@ export function initFloatingMenu() {
 
   if (typeof Sortable !== 'undefined') {
     new Sortable(container, {
+        draggable: '.nav-item',
       animation: 200,
       delay: 1500,
       delayOnTouchOnly: true,
-      ghostClass: 'sortable-ghost',
+      draggable: '.nav-item',
+        forceFallback: true,
+        ghostClass: 'sortable-ghost',
       dragClass: 'sortable-drag',
       
       onChoose: function(evt) {
