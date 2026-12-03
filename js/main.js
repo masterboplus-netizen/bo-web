@@ -14,7 +14,6 @@ import { showStub } from './ui/stub.js';
 import { showConfirm } from './ui/confirm.js';
 import { openMenuSettings, openWidgetSettings } from './screens/settings.js';
 import { renderCalendar } from './screens/calendar.js';
-import { renderPhotos } from './screens/photos.js';
 import { renderObjects } from './screens/objects.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js';
@@ -32,9 +31,6 @@ import './screens/taskEdit.js';
 import './modals/task_actions.js';
 import './modals/task_field_edit.js';
 import './ui/calendar_modal.js';
-import './modals/photo_title.js';
-import './modals/photo_upload.js';
-import './modals/photo_link_modal.js';
 import './screens/task_gallery.js';
 console.log('🚀 main.js успешно загружен!');
 
@@ -170,7 +166,7 @@ else {
 }
 
 window.openCalendar = function() { saveCurrentScreen('calendar'); renderCalendar(); };
-window.openPhotos = function() { saveCurrentScreen('photos'); renderPhotos(); };
+window.openPhotos = function() { alert('Галерея временно отключена для теста'); };
 window.openDiary = function() { saveCurrentScreen('diary'); renderDiary(); };
 window.openSocial = function() { saveCurrentScreen('social'); setNavActive(''); renderSocialScreen(); };
 window.openNotepad = function() { saveCurrentScreen('notepad'); renderNotepad(); };
