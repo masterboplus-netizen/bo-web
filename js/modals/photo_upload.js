@@ -68,41 +68,23 @@ window.openSmartCategoryPicker = function(files, taskId) {
     modal.querySelector('#smart-picker-save').onclick = async () => {
         overlay.remove();
         const selects = listContainer.querySelectorAll('select');
-        
-        const errorDiv = document.createElement('div');
-        errorDiv.style.cssText = 'position: fixed; top: 10px; left: 10px; right: 10px; background: #222; color: white; padding: 15px; border-radius: 8px; z-index: 999999; font-size: 14px; white-space: pre-wrap; border: 2px solid red;';
-        errorDiv.textContent = '⏳ Начинаю...';
-        document.body.appendChild(errorDiv);
-
-        const file = currentFiles[0]; // Берем только первое фото для теста
-
-        try {
-            const ext = file.name.split('.').pop() || 'jpg';
-            const fileName = ;
-
-            errorDiv.textContent += '
-1. Проверяю авторизацию...';
-            const { data: { user }, error: authError } = await db.auth.getUser();
-
-            errorDiv.textContent += '
-2. Гружу в Storage (' + fileName + ')...';
-            const { error: uploadError, data: uploadData } = await db.storage.from('photos').upload(fileName, file);
-            
-            if (uploadError) throw new Error('ОШИБКА STORAGE: ' + uploadError.message);
-            
-            errorDiv.textContent += '
-3. Загружено! Путь: ' + uploadData.path;
-            
-            errorDiv.style.borderColor = 'lime';
-            errorDiv.textContent += '
-✅ УСПЕХ (файл в Storage)!';
-
-        } catch (err) {
-            errorDiv.style.borderColor = 'red';
-            errorDiv.textContent += '
-❌ ПАДЕНИЕ: ' + err.message;
-            console.error(err);
+        for (let i = 0; i < currentFiles.length; i++) {
+            const file = currentFiles[i];
+            const category = selects[i] ? selects[i].value : 'none';
+            try {
+                const ext = file.name.split('.').pop() || 'jpg';
+                const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+                const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
+                if (uploadError) throw new Error('Storage: ' + uploadError.message);
+                const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size, category });
+                if (!newPhoto) throw new Error('DB: createPhoto вернул пусто');
+                if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
+            } catch (err) {
+                alert('❌ ОШИБКА: ' + err.message);
+            }
         }
+        if (window.openTaskDetail && taskId) window.openTaskDetail(taskId);
+        if (window.openPhotos) window.openPhotos();
     };
 };
 
