@@ -15,8 +15,8 @@ import { showConfirm } from './ui/confirm.js';
 import { openMenuSettings, openWidgetSettings } from './screens/settings.js';
 import { renderCalendar } from './screens/calendar.js';
 import { renderObjects } from './screens/objects.js';
-import { initFloatingMenu } from './ui/floating_menu.js';
-import { initAssistantCapsule } from './ui/assistant_capsule.js';
+// import { initFloatingMenu } from './ui/floating_menu.js';
+// import { initAssistantCapsule } from './ui/assistant_capsule.js';
 import { fetchObjects } from './api/objects.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
@@ -151,8 +151,8 @@ async function startApp() {
 
     window.renderMainMenu();
     initAudioButton();
-    setTimeout(() => initFloatingMenu(), 100);
-    if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
+    // setTimeout(() => initFloatingMenu(), 100);
+    // if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
