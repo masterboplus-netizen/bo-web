@@ -18,23 +18,6 @@ export async function renderPhotos() {
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
     try {
-        let testMsg = '';
-        try {
-            const { data, error } = await db.from('photos').select('id').limit(1);
-            if (error) {
-                testMsg = 'ОШИБКА RLS/БАЗЫ: ' + error.message;
-            } else {
-                testMsg = 'БАЗА ОТВЕЧАЕТ. Записей: ' + (data ? data.length : 0);
-            }
-        } catch (e) {
-            testMsg = 'СИСТЕМНАЯ ОШИБКА: ' + e.message;
-        }
-        
-        container.innerHTML = '<div style="color: lime; padding: 20px; font-size: 18px;">' + testMsg + '</div>';
-        
-        // Ждём 3 секунды, чтобы прочитать, и грузим дальше
-        await new Promise(r => setTimeout(r, 3000));
-        
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
 
