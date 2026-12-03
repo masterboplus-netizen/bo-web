@@ -18,6 +18,10 @@ export async function renderPhotos() {
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
     try {
+        const { data: { session } } = await db.auth.getSession();
+        const authStatus = session ? 'АВТОРИЗОВАН' : 'НЕ АВТОРИЗОВАН (сессии нет)';
+        container.innerHTML = '<div style="color: red; padding: 20px;">AUTH TEST: ' + authStatus + '</div>';
+        
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
 
