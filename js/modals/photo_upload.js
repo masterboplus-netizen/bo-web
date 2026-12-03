@@ -82,18 +82,23 @@ window.openSmartCategoryPicker = function(files, taskId) {
                 // ШАГ 2: Загрузка в Storage
                 const ext = file.name.split('.').pop() || 'jpg';
                 const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-                
+
                 const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
-                if (uploadError) throw new Error('Storage: ' + uploadError.message);
+                if (uploadError) throw new Error('STORAGE ERROR: ' + uploadError.message);
 
                 // ШАГ 3: Создание записи в БД
                 const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size, category });
 
                 // ШАГ 4: Привязка к задаче (если есть)
-                if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
-                
+                if (taskId) {
+                    const linkRes = await linkPhoto(newPhoto.id, 'task', taskId);
+                    if (linkRes && linkRes.error) throw new Error('LINK ERROR: ' + linkRes.error.message);
+                }
+
+                alert('✅ УСПЕХ! Фото загружено. ID: ' + newPhoto.id);
+
             } catch (err) {
-                alert('❌ ОШИБКА: ' + err.message);
+                alert('❌ ОШИБКА ЗАГРУЗКИ: ' + err.message);
                 console.error('FULL ERROR:', err);
             }
         }
