@@ -70,23 +70,34 @@ window.openSmartCategoryPicker = function(files, taskId) {
     modal.querySelector('#smart-picker-save').onclick = async () => {
         overlay.remove();
         const selects = listContainer.querySelectorAll('select');
+
         for (let i = 0; i < currentFiles.length; i++) {
             const file = currentFiles[i];
             const category = selects[i] ? selects[i].value : 'none';
+
             try {
+                // ШАГ 1: Проверка авторизации
+                const { data: { user }, error: authError } = await db.auth.getUser();
+
+                // ШАГ 2: Загрузка в Storage
                 const ext = file.name.split('.').pop() || 'jpg';
                 const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+                
                 const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
-                if (uploadError) throw uploadError;
-                
-                // Создаем фото с PATH
+                if (uploadError) throw new Error('Storage: ' + uploadError.message);
+
+                // ШАГ 3: Создание записи в БД
                 const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size, category });
-                
-                // Привязываем к задаче
+
+                // ШАГ 4: Привязка к задаче (если есть)
                 if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
-                console.log('Фото успешно загружено:', newPhoto.id);
-            } catch (err) { alert('ОШИБКА: ' + err.message); }
+                
+            } catch (err) {
+                alert('❌ ОШИБКА: ' + err.message);
+                console.error('FULL ERROR:', err);
+            }
         }
+
         if (window.openTaskDetail && taskId) window.openTaskDetail(taskId);
     };
 };
