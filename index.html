@@ -84,11 +84,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     <script>
+<script>
 window.addEventListener("error", function(e) {
-    document.body.innerHTML = "<div style="color:red; padding:20px; font-family:monospace; font-size:14px; background:#000; min-height:100vh;"><b>ОШИБКА:</b> " + e.message + "<br><br><b>Файл:</b> " + e.filename + "<br><b>Строка:</b> " + e.lineno + "</div>";
+    document.body.innerHTML = '<div style="color:red; padding:20px; font-family:monospace; font-size:14px; background:#000; min-height:100vh;"><b>ОШИБКА:</b> ' + e.message + '<br><br><b>Файл:</b> ' + e.filename + '<br><b>Строка:</b> ' + e.lineno + '</div>';
 });
 </script>
-<script type="module" src="js/main.js?v=10007"></script>
+<script type="module" src="js/main.js?v=10008"></script>
     <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register_dummy("sw.js?v=149").catch((e) => console.log('SW error:', e));
