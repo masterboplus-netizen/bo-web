@@ -83,3 +83,4 @@ function renderFullGallery() {
         </div>
     `;
 }
+window.renderPhotos = renderPhotos;
