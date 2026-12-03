@@ -5,8 +5,8 @@ import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
-// ВОТ ОН, ПРАВИЛЬНЫЙ ПУТЬ К БО:
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
+import './brain/index.js'; // <--- ВОТ ОН, НАШ МОЗГ!
 
 console.log('🚀 main.js успешно загружен!');
 
