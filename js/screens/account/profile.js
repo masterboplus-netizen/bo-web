@@ -48,8 +48,9 @@ function renderProfile(container) {
 
     container.innerHTML = `
         <div style="padding:20px; max-width:600px; margin:0 auto; padding-bottom:100px; padding-top:10px;">
-            <div style="display:flex; flex-direction:column; align-items:flex-start; margin-bottom:20px;"><div onclick="window.goBackToAccount()" style="cursor:pointer; color:var(--fg-dim); display:flex; align-items:center; font-size:16px; margin-bottom:15px;"><span style="font-size:20px; margin-right:5px;">←</span> Назад в личный кабинет</div></div>
-                <h2 style="color:var(--fg); margin:0; margin-top:10px;">Профиль</h2>
+            <div style="margin-bottom:20px;">
+                <div onclick="window.goBackToAccount()" style="cursor:pointer; color:var(--fg-dim); display:flex; align-items:center; font-size:16px; margin-bottom:15px;"><span style="font-size:20px; margin-right:5px;">←</span> Назад в личный кабинет</div>
+                <h2 style="color:var(--fg); margin:0;">Профиль</h2>
             </div>
 
             <div style="display:flex; flex-direction:column; align-items:center; margin-top:10px; margin-bottom:20px;">
