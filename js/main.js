@@ -1,12 +1,128 @@
-console.log('✅ ТЕСТОВЫЙ MAIN.JS ЗАГРУЖЕН');
-window.hideSplash = () => {
-    const splash = document.getElementById('splash-screen');
-    if (splash) {
-        splash.style.opacity = '0';
-        setTimeout(() => splash.style.display = 'none', 600);
+import { db } from './api/supabase.js';
+import { getCurrentUser, onAuthStateChange } from './api/auth.js';
+import { renderLogin } from './screens/login.js';
+import { openMenu } from './screens/menu.js';
+
+console.log('🚀 main.js успешно загружен!');
+
+window.openAccount = async () => {
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccount) mod.openAccount();
+    } catch (e) {
+        console.error('Ошибка ЛК:', e);
+        alert('Ошибка ЛК: ' + e.message);
     }
 };
-document.addEventListener('DOMContentLoaded', () => {
+window.openAccountSection = async (id) => {
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccountSection) mod.openAccountSection(id);
+    } catch (e) {
+        console.error('Ошибка раздела:', e);
+        alert('Ошибка раздела: ' + e.message);
+    }
+};
+
+function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
+
+window.renderMainMenu = function() {
+    const content = document.getElementById('app-content');
+    if (!content) return;
+    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">
+        <h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3>
+        <p>Выберите раздел в меню внизу.</p>
+    </div>`;
+    setNavActive('main');
+};
+
+export function setNavActive(tabId) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+    const el = document.getElementById('nav-' + tabId);
+    if (el) el.classList.add('active');
+}
+
+window.hideSplash = () => {
+    const splash = document.getElementById('splash-screen');
+    const logo = document.getElementById('splash-logo');
+    if (splash && logo) {
+        logo.style.width = '120px';
+        logo.style.height = '120px';
+        logo.style.borderRadius = '28px';
+        logo.style.transform = 'translateY(-15vh)';
+        setTimeout(() => {
+            splash.style.opacity = '0';
+            setTimeout(() => splash.style.display = 'none', 600);
+        }, 400);
+    }
+};
+
+async function startApp() {
+    console.log('🔥 startApp() начал выполняться');
+    const user = await getCurrentUser();
+    
+    if (!user) {
+        document.querySelector('nav').style.display = 'none';
+        const header = document.getElementById('app-header');
+        if (header) header.style.display = 'none';
+        document.body.classList.add('login-mode');
+        renderLogin(document.getElementById('app-content'));
+        return;
+    }
+    
+    document.querySelector('nav').style.display = 'flex';
+    const header = document.getElementById('app-header');
+    if (header) header.style.display = 'flex';
+    document.body.classList.remove('login-mode');
+    
+    try {
+        const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
+        const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+        
+        if (avatarDiv) {
+            avatarDiv.onclick = async () => {
+                try {
+                    const mod = await import('./screens/account/profile.js');
+                    if (mod && mod.openAccountProfile) mod.openAccountProfile();
+                } catch (e) {
+                    console.error('Ошибка загрузки профиля:', e);
+                }
+            };
+
+            if (prof && prof.avatar_url) {
+                avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+            } else {
+                avatarDiv.innerText = 'А';
+            }
+        }
+    } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
+
+    window.renderMainMenu();
+    onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
+    startApp();
     setTimeout(() => window.hideSplash(), 300);
-    document.getElementById('app-content').innerHTML = '<h2 style="color:white;text-align:center;margin-top:100px;">ТЕСТ: БАЗОВЫЙ MAIN.JS РАБОТАЕТ!</h2>';
+});
+else {
+    startApp();
+    setTimeout(() => window.hideSplash(), 300);
+}
+
+window.openCalendar = function() { saveCurrentScreen('calendar'); };
+window.openPhotos = function() { alert('Галерея временно отключена'); };
+window.openDiary = function() { saveCurrentScreen('diary'); };
+window.openSocial = function() { saveCurrentScreen('social'); setNavActive(''); };
+window.openNotepad = function() { saveCurrentScreen('notepad'); };
+window.openFinance = function() { saveCurrentScreen('finance'); };
+window.setNavActive = setNavActive;
+window.saveCurrentScreen = saveCurrentScreen;
+
+window.addEventListener('error', function(e) {
+    console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
+});
+window.addEventListener('unhandledrejection', function(e) {
+    console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason);
 });
