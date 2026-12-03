@@ -68,29 +68,41 @@ window.openSmartCategoryPicker = function(files, taskId) {
     modal.querySelector('#smart-picker-save').onclick = async () => {
         overlay.remove();
         const selects = listContainer.querySelectorAll('select');
+        
+        // Создаем блок для вывода ошибок
+        const errorDiv = document.createElement('div');
+        errorDiv.style.cssText = 'position: fixed; top: 20px; left: 20px; right: 20px; background: red; color: white; padding: 15px; border-radius: 8px; z-index: 999999; font-size: 14px; display: none;';
+        document.body.appendChild(errorDiv);
 
         for (let i = 0; i < currentFiles.length; i++) {
             const file = currentFiles[i];
             const category = selects[i] ? selects[i].value : 'none';
 
             try {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Начинаю загрузку файла...';
+
                 const ext = file.name.split('.').pop() || 'jpg';
-                const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+                const fileName = ;
 
                 const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
-                if (uploadError) throw new Error('Storage: ' + uploadError.message);
+                if (uploadError) throw new Error('STORAGE: ' + uploadError.message);
 
+                errorDiv.textContent = 'Файл загружен в Storage. Создаю запись в базе...';
                 const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size, category });
-                if (!newPhoto) throw new Error('DB: createPhoto вернул пусто');
 
                 if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
+                
+                errorDiv.textContent = '✅ Фото успешно сохранено!';
+                errorDiv.style.background = 'green';
+                setTimeout(() => { errorDiv.style.display = 'none'; }, 3000);
+
             } catch (err) {
-                alert('❌ ОШИБКА: ' + err.message);
+                errorDiv.textContent = '❌ ОШИБКА: ' + err.message;
+                console.error('FULL ERROR:', err);
+                return; // Останавливаем цикл
             }
         }
-
-        if (window.openTaskDetail && taskId) window.openTaskDetail(taskId);
-        if (window.openPhotos) window.openPhotos();
     };
 };
 
