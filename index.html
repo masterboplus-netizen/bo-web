@@ -84,7 +84,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
     
-<script type="module" src="js/main.js?v=10009"></script>
+<script>
+window.onload = function() {
+    document.getElementById("splash-screen").style.display = "none";
+    document.getElementById("app-content").innerHTML = "<h2 style=\"color:white;text-align:center;margin-top:100px;\">ТЕСТ ПРОЙДЕН! МОДУЛИ ОТКЛЮЧЕНЫ.</h2>";
+};
+</script>
     
 </body>
 </html>
