@@ -142,3 +142,55 @@ window.goBackToAccount = async () => {
         if (mod && mod.openAccount) mod.openAccount();
     } catch(e) { console.error('Ошибка возврата в ЛК:', e); }
 };
+
+// --- ДОЛГИЙ ТАП ДЛЯ ПЕРЕСТАНОВКИ КНОПОК В КАПСУЛЕ ---
+document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('capsule-dynamic-items');
+    if (!container) return;
+
+    let pressTimer = null;
+    let isDragging = false;
+    let draggedItem = null;
+
+    container.addEventListener('touchstart', (e) => {
+        const item = e.target.closest('.nav-item');
+        if (!item) return;
+
+        pressTimer = setTimeout(() => {
+            isDragging = true;
+            draggedItem = item;
+            item.style.opacity = '0.5';
+            item.style.transform = 'scale(1.05)';
+            if (navigator.vibrate) navigator.vibrate(50);
+        }, 1500);
+    }, { passive: true });
+
+    container.addEventListener('touchend', (e) => {
+        if (pressTimer) clearTimeout(pressTimer);
+        if (isDragging && draggedItem) {
+            draggedItem.style.opacity = '1';
+            draggedItem.style.transform = 'scale(1)';
+            draggedItem = null;
+            isDragging = false;
+        }
+    });
+
+    container.addEventListener('touchmove', (e) => {
+        if (!isDragging || !draggedItem) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const element = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (!element) return;
+        const targetItem = element.closest('.nav-item');
+        if (targetItem && targetItem !== draggedItem) {
+            const items = Array.from(container.children);
+            const draggedIndex = items.indexOf(draggedItem);
+            const targetIndex = items.indexOf(targetItem);
+            if (draggedIndex < targetIndex) {
+                container.insertBefore(draggedItem, targetItem.nextSibling);
+            } else {
+                container.insertBefore(draggedItem, targetItem);
+            }
+        }
+    }, { passive: false });
+});

@@ -91,9 +91,7 @@ export function initFloatingMenu() {
       animation: 200,
       delay: 1500,
       delayOnTouchOnly: true,
-      draggable: '.nav-item',
-        forceFallback: true,
-        ghostClass: 'sortable-ghost',
+      ghostClass: 'sortable-ghost',
       dragClass: 'sortable-drag',
       
       onChoose: function(evt) {
