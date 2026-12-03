@@ -17,6 +17,9 @@ export async function renderPhotos() {
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
     try {
+        const { data: { user }, error: authError } = await db.auth.getUser();
+        console.log('=== AUTH DEBUG ===', user ? user.email : 'НЕТ ПОЛЬЗОВАТЕЛЯ', authError);
+        
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
 
