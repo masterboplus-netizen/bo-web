@@ -13,12 +13,7 @@ export async function fetchAllPhotos() {
 export async function createPhoto({ storagePath, mime = 'image/jpeg', size = 0, title = null, category = 'none' }) {
     const { data: { user } } = await db.auth.getUser();
     
-    // Получаем публичный URL из Storage
-    const { data: urlData } = db.storage.from('photos').getPublicUrl(storagePath);
-    const photoUrl = urlData ? urlData.publicUrl : storagePath;
-
     const { data, error } = await db.from('photos').insert([{
-        photo_url: photoUrl,        // Сохраняем ГОТОВЫЙ URL
         storage_path: storagePath,
         mime_type: mime,
         size_bytes: size,
@@ -26,7 +21,8 @@ export async function createPhoto({ storagePath, mime = 'image/jpeg', size = 0, 
         category: category,
         uploaded_by: user ? user.id : null
     }]).select().single();
-    if (error) throw error;
+    
+    if (error) throw new Error('Ошибка базы: ' + error.message);
     return data;
 }
 
