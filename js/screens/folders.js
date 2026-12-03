@@ -55,3 +55,5 @@ export function openFolder(id) {
 }
 window.renderFoldersTab = renderFoldersTab;
 window.createNewFolder = createNewFolder;
+
+window.openFolder = openFolder;
