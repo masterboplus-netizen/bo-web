@@ -6,41 +6,14 @@ import { initFloatingMenu } from './ui/floating_menu.js';
 
 console.log('🚀 main.js успешно загружен!');
 
-window.openAccount = async () => {
-    try {
-        const mod = await import('./screens/account/account.js');
-        if (mod && mod.openAccount) mod.openAccount();
-    } catch (e) {
-        console.error('Ошибка ЛК:', e);
-    }
-};
-window.openAccountSection = async (id) => {
-    try {
-        const mod = await import('./screens/account/account.js');
-        if (mod && mod.openAccountSection) mod.openAccountSection(id);
-    } catch (e) {
-        console.error('Ошибка раздела:', e);
-    }
-};
-
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
 
-window.renderMainMenu = function() {
-    const content = document.getElementById('app-content');
-    if (!content) return;
-    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">
-        <h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3>
-        <p>Выберите раздел в меню внизу.</p>
-    </div>`;
-    setNavActive('main');
-};
-
-export function setNavActive(tabId) {
+window.setNavActive = function(tabId) {
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
     const el = document.getElementById('nav-' + tabId);
     if (el) el.classList.add('active');
-}
+};
 
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
@@ -55,6 +28,81 @@ window.hideSplash = () => {
             setTimeout(() => splash.style.display = 'none', 600);
         }, 400);
     }
+};
+
+window.renderMainMenu = function() {
+    const content = document.getElementById('app-content');
+    if (!content) return;
+    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">
+        <h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3>
+        <p>Выберите раздел в меню внизу.</p>
+    </div>`;
+    window.setNavActive('main');
+};
+
+// --- Подключение экранов (динамический импорт) ---
+window.openFinance = async function() { 
+    saveCurrentScreen('finance'); 
+    try {
+        const mod = await import('./screens/finance.js');
+        if (mod && mod.renderFinance) mod.renderFinance();
+    } catch(e) { alert('Ошибка Финансы: ' + e.message); }
+};
+
+window.openDiary = async function() { 
+    saveCurrentScreen('diary'); 
+    try {
+        const mod = await import('./screens/diary.js');
+        if (mod && mod.renderDiary) mod.renderDiary();
+    } catch(e) { alert('Ошибка Дневник: ' + e.message); }
+};
+
+window.openCalendar = async function() { 
+    saveCurrentScreen('calendar'); 
+    try {
+        const mod = await import('./screens/calendar.js');
+        if (mod && mod.renderCalendar) mod.renderCalendar();
+    } catch(e) { alert('Ошибка Календарь: ' + e.message); }
+};
+
+window.openTasks = async function() { 
+    saveCurrentScreen('tasks'); 
+    try {
+        const mod = await import('./screens/tasks.js');
+        if (mod && mod.renderTasks) mod.renderTasks();
+    } catch(e) { alert('Ошибка Задачи: ' + e.message); }
+};
+
+window.openNotepad = async function() { 
+    saveCurrentScreen('notepad'); 
+    try {
+        const mod = await import('./screens/notepad.js');
+        if (mod && mod.renderNotepad) mod.renderNotepad();
+    } catch(e) { alert('Ошибка Блокнот: ' + e.message); }
+};
+
+window.openSocial = async function() { 
+    saveCurrentScreen('social'); 
+    try {
+        const mod = await import('./social/index.js');
+        if (mod && mod.renderSocialScreen) mod.renderSocialScreen();
+    } catch(e) { alert('Ошибка CRM: ' + e.message); }
+};
+
+window.openPhotos = function() { alert('Галерея временно отключена'); };
+
+// --- Аккаунт ---
+window.openAccount = async () => {
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccount) mod.openAccount();
+    } catch (e) { console.error('Ошибка ЛК:', e); }
+};
+window.openAccountSection = async (id) => {
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccountSection) mod.openAccountSection(id);
+    } catch (e) { console.error('Ошибка раздела:', e); }
 };
 
 async function startApp() {
@@ -110,18 +158,5 @@ else {
     setTimeout(() => window.hideSplash(), 300);
 }
 
-window.openCalendar = function() { saveCurrentScreen('calendar'); };
-window.openPhotos = function() { alert('Галерея временно отключена'); };
-window.openDiary = function() { saveCurrentScreen('diary'); };
-window.openSocial = function() { saveCurrentScreen('social'); setNavActive(''); };
-window.openNotepad = function() { saveCurrentScreen('notepad'); };
-window.openFinance = function() { saveCurrentScreen('finance'); };
-window.setNavActive = setNavActive;
-window.saveCurrentScreen = saveCurrentScreen;
-
-window.addEventListener('error', function(e) {
-    console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message);
-});
-window.addEventListener('unhandledrejection', function(e) {
-    console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason);
-});
+window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
+window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
