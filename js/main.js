@@ -34,6 +34,8 @@ import './modals/task_field_edit.js';
 import './ui/calendar_modal.js';
 import './modals/photo_title.js';
 import './modals/photo_upload.js';
+import './modals/photo_search.js';
+import './modals/photo_link_modal.js';
 import './screens/task_gallery.js';
 console.log('🚀 main.js успешно загружен!');
 
