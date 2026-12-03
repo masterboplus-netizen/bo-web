@@ -1,6 +1,7 @@
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
+import { openMenuSettings, openWidgetSettings } from './screens/settings.js';
 import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
@@ -129,3 +130,15 @@ else {
 
 window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
 window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
+
+// --- ВОЗВРАЩАЕМ НАСТРОЙКИ МЕНЮ И ВИДЖЕТОВ ---
+window.openMenuSettings = openMenuSettings;
+window.openWidgetSettings = openWidgetSettings;
+
+// --- КНОПКА НАЗАД ДЛЯ ПРОФИЛЯ (если её вызывает account.js) ---
+window.goBackToAccount = async () => {
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccount) mod.openAccount();
+    } catch(e) { console.error('Ошибка возврата в ЛК:', e); }
+};
