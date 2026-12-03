@@ -36,7 +36,6 @@ export function renderLogin(container) {
     `;
 
     let isLoginMode = true;
-    const title = document.getElementById('login-title');
     const nameWrapper = document.getElementById('login-name-wrapper');
     const toggleText = document.getElementById('login-toggle-text');
     const toggleLink = document.getElementById('login-toggle-link');
@@ -46,7 +45,7 @@ export function renderLogin(container) {
     toggleLink.addEventListener('click', (e) => {
         e.preventDefault();
         isLoginMode = !isLoginMode;
-        if (title) title.textContent = isLoginMode ? 'Вход в систему' : 'Регистрация';
+        
         nameWrapper.style.display = isLoginMode ? 'none' : 'block';
         toggleText.textContent = isLoginMode ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
@@ -87,7 +86,7 @@ export function renderLogin(container) {
                     
                     // Умный редирект: переключаем на вход и сохраняем email
                     isLoginMode = true;
-                    if (title) title.textContent = 'Вход в систему';
+                    
                     nameWrapper.style.display = 'none';
                     toggleText.textContent = 'Нет аккаунта?';
                     toggleLink.textContent = 'Зарегистрироваться';
