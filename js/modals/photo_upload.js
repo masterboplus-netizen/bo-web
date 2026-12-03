@@ -44,7 +44,6 @@ export async function deleteTaskPhoto(photoId, taskId) {
 }
 
 window.openSmartCategoryPicker = function(files, taskId) {
-    alert('🚀 ТЕСТ 2: openSmartCategoryPicker ВЫЗВАН! Файлов: ' + files.length);
     const categories = [{ id: 'works', label: 'Работы' }, { id: 'docs', label: 'Документы' }, { id: 'questions', label: 'Вопросы' }, { id: 'drawings', label: 'Чертежи' }, { id: 'hidden', label: 'Скрытые работы' }, { id: 'none', label: 'Без категории' }];
     let currentFiles = [...files];
     const overlay = document.createElement('div');
