@@ -96,8 +96,8 @@ async function startApp() {
         if (avatarDiv) {
             avatarDiv.onclick = async () => {
                 try {
-                    const mod = await import('./screens/account/profile.js');
-                    if (mod && mod.openAccountProfile) mod.openAccountProfile();
+                    const mod = await import('./screens/account/account.js');
+ if (mod && mod.openAccount) mod.openAccount();
                 } catch (e) { console.error('Ошибка загрузки профиля:', e); }
             };
             if (prof && prof.avatar_url) {
