@@ -20,30 +20,32 @@ window.uploadFromMenu = function() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.multiple = true; // РАЗРЕШАЕМ НЕСКОЛЬКО ФАЙЛОВ
+    input.multiple = true;
     input.onchange = async (e) => {
         const files = e.target.files;
-        if (!files || files.length === 0) return;
 
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
-            if (file.size > 5 * 1024 * 1024) {
-                alert('Файл ' + file.name + ' слишком большой (макс 5 МБ), пропускаем');
-                continue;
-            }
             try {
-                const fileName = `gallery_${Date.now()}_${i}_${file.name.replace(/\s/g, '_')}`;
+                const ext = file.name.split('.').pop() || 'jpg';
+                const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+
+                // 1. Грузим в Storage
                 const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
-                if (uploadError) throw uploadError;
-                const { data: urlData } = db.storage.from('photos').getPublicUrl(fileName);
+                if (uploadError) throw new Error('Storage: ' + uploadError.message);
+
+                // 2. Создаем запись в БД с ПРАВИЛЬНЫМИ колонками (storage_path, а не photo_url)
                 const { error: dbError } = await db.from('photos').insert([{
-                    photo_url: urlData.publicUrl,
+                    storage_path: fileName,
+                    mime_type: file.type,
+                    size_bytes: file.size,
                     title: null,
                     category: 'none'
                 }]);
-                if (dbError) throw dbError;
+                if (dbError) throw new Error('БД: ' + dbError.message);
+
             } catch (err) {
-                console.error('Ошибка загрузки ' + file.name + ': ' + err.message);
+                alert('❌ ОШИБКА: ' + err.message);
             }
         }
         window.openPhotos();
