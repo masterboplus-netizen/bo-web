@@ -36,7 +36,7 @@ export async function renderPhotos() {
                 const globalIdx = window._galleryPhotos.findIndex(ph => ph.id === p.id);
                 const url = getPublicUrl(p.storage_path);
                 html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000; transition: all 0.2s;">
-                    <img src="${url}" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
+                    <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
                     <div class="checkmark" style="display: none; position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; background: var(--accent); border-radius: 50%; align-items: center; justify-content: center; color: white;">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
