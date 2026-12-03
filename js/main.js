@@ -2,6 +2,7 @@ import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
 import { openMenu } from './screens/menu.js';
+import { initFloatingMenu } from './ui/floating_menu.js';
 
 console.log('🚀 main.js успешно загружен!');
 
@@ -11,7 +12,6 @@ window.openAccount = async () => {
         if (mod && mod.openAccount) mod.openAccount();
     } catch (e) {
         console.error('Ошибка ЛК:', e);
-        alert('Ошибка ЛК: ' + e.message);
     }
 };
 window.openAccountSection = async (id) => {
@@ -20,7 +20,6 @@ window.openAccountSection = async (id) => {
         if (mod && mod.openAccountSection) mod.openAccountSection(id);
     } catch (e) {
         console.error('Ошибка раздела:', e);
-        alert('Ошибка раздела: ' + e.message);
     }
 };
 
@@ -89,7 +88,6 @@ async function startApp() {
                     console.error('Ошибка загрузки профиля:', e);
                 }
             };
-
             if (prof && prof.avatar_url) {
                 avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
             } else {
@@ -99,6 +97,7 @@ async function startApp() {
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
+    setTimeout(() => initFloatingMenu(), 100);
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
