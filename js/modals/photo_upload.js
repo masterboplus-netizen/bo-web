@@ -68,7 +68,6 @@ window.openSmartCategoryPicker = function(files, taskId) {
     renderList();
     modal.querySelector('#smart-picker-cancel').onclick = () => overlay.remove();
     modal.querySelector('#smart-picker-save').onclick = async () => {
-        alert('🚀 ТЕСТ: Кнопка Сохранить нажата! Файлов: ' + currentFiles.length);
         overlay.remove();
         const selects = listContainer.querySelectorAll('select');
 
