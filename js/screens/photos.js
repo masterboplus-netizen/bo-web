@@ -84,3 +84,4 @@ function renderFullGallery() {
     `;
 }
 window.renderPhotos = renderPhotos;
+window.renderPhotos = renderPhotos;
