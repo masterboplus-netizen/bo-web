@@ -85,3 +85,13 @@ function renderFullGallery() {
 }
 window.renderPhotos = renderPhotos;
 window.renderPhotos = renderPhotos;
+
+window.openPhotoSearchSafe = async function() {
+    try {
+        // Загружаем поиск только в момент клика
+        const mod = await import('../modals/photo_search.js');
+        if (mod && mod.openPhotoSearch) mod.openPhotoSearch();
+    } catch (e) {
+        alert('Ошибка загрузки поиска: ' + e.message);
+    }
+};
