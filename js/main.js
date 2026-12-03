@@ -3,6 +3,8 @@ import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
 import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
+import { initAudioButton } from './modals/audio_modal.js';
+import { openAddMenu } from './modals/add_menu.js';
 
 console.log('🚀 main.js успешно загружен!');
 
@@ -40,70 +42,43 @@ window.renderMainMenu = function() {
     window.setNavActive('main');
 };
 
-// --- Подключение экранов (динамический импорт) ---
-window.openFinance = async function() { 
-    saveCurrentScreen('finance'); 
+// --- Камера, Плюс, Микрофон ---
+window.openCameraModal = async function() { 
     try {
-        const mod = await import('./screens/finance.js');
-        if (mod && mod.renderFinance) mod.renderFinance();
-    } catch(e) { alert('Ошибка Финансы: ' + e.message); }
+        const mod = await import('./modals/camera_modal.js');
+        if (mod && mod.openCameraModal) mod.openCameraModal();
+        else if (mod && mod.default) mod.default();
+    } catch(e) { console.error('Ошибка камеры:', e); alert('Ошибка камеры: ' + e.message); }
 };
 
-window.openDiary = async function() { 
-    saveCurrentScreen('diary'); 
+window.openAddMenu = function() {
     try {
-        const mod = await import('./screens/diary.js');
-        if (mod && mod.renderDiary) mod.renderDiary();
-    } catch(e) { alert('Ошибка Дневник: ' + e.message); }
+        openAddMenu();
+    } catch(e) { alert('Ошибка меню плюс: ' + e.message); }
 };
 
-window.openCalendar = async function() { 
-    saveCurrentScreen('calendar'); 
+// --- Ассистент (Бо) ---
+window.openAssistant = async function() {
     try {
-        const mod = await import('./screens/calendar.js');
-        if (mod && mod.renderCalendar) mod.renderCalendar();
-    } catch(e) { alert('Ошибка Календарь: ' + e.message); }
+        const mod = await import('./modals/assistant.js');
+        if (mod && mod.openAssistant) mod.openAssistant();
+        else if (mod && mod.default) mod.default();
+    } catch(e) { console.error('Ошибка ассистента:', e); alert('Ошибка ассистента: ' + e.message); }
 };
 
-window.openTasks = async function() { 
-    saveCurrentScreen('tasks'); 
-    try {
-        const mod = await import('./screens/tasks.js');
-        if (mod && mod.renderTasks) mod.renderTasks();
-    } catch(e) { alert('Ошибка Задачи: ' + e.message); }
-};
-
-window.openNotepad = async function() { 
-    saveCurrentScreen('notepad'); 
-    try {
-        const mod = await import('./screens/notepad.js');
-        if (mod && mod.renderNotepad) mod.renderNotepad();
-    } catch(e) { alert('Ошибка Блокнот: ' + e.message); }
-};
-
-window.openSocial = async function() { 
-    saveCurrentScreen('social'); 
-    try {
-        const mod = await import('./social/index.js');
-        if (mod && mod.renderSocialScreen) mod.renderSocialScreen();
-    } catch(e) { alert('Ошибка CRM: ' + e.message); }
-};
-
+// --- Подключение экранов ---
+window.openFinance = async function() { saveCurrentScreen('finance'); try { const mod = await import('./screens/finance.js'); if (mod && mod.renderFinance) mod.renderFinance(); } catch(e) { alert('Ошибка Финансы: ' + e.message); } };
+window.openDiary = async function() { saveCurrentScreen('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
+window.openCalendar = async function() { saveCurrentScreen('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
+window.openTasks = async function() { saveCurrentScreen('tasks'); try { const mod = await import('./screens/tasks.js'); if (mod && mod.renderTasks) mod.renderTasks(); } catch(e) { alert('Ошибка Задачи: ' + e.message); } };
+window.openNotepad = async function() { saveCurrentScreen('notepad'); try { const mod = await import('./screens/notepad.js'); if (mod && mod.renderNotepad) mod.renderNotepad(); } catch(e) { alert('Ошибка Блокнот: ' + e.message); } };
+window.openSocial = async function() { saveCurrentScreen('social'); try { const mod = await import('./social/index.js'); if (mod && mod.renderSocialScreen) mod.renderSocialScreen(); } catch(e) { alert('Ошибка CRM: ' + e.message); } };
+window.openObjects = async function() { saveCurrentScreen('objects'); try { const mod = await import('./screens/objects.js'); if (mod && mod.renderObjects) mod.renderObjects(); } catch(e) { alert('Ошибка Объекты: ' + e.message); } };
 window.openPhotos = function() { alert('Галерея временно отключена'); };
 
 // --- Аккаунт ---
-window.openAccount = async () => {
-    try {
-        const mod = await import('./screens/account/account.js');
-        if (mod && mod.openAccount) mod.openAccount();
-    } catch (e) { console.error('Ошибка ЛК:', e); }
-};
-window.openAccountSection = async (id) => {
-    try {
-        const mod = await import('./screens/account/account.js');
-        if (mod && mod.openAccountSection) mod.openAccountSection(id);
-    } catch (e) { console.error('Ошибка раздела:', e); }
-};
+window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
+window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
     console.log('🔥 startApp() начал выполняться');
@@ -132,9 +107,7 @@ async function startApp() {
                 try {
                     const mod = await import('./screens/account/profile.js');
                     if (mod && mod.openAccountProfile) mod.openAccountProfile();
-                } catch (e) {
-                    console.error('Ошибка загрузки профиля:', e);
-                }
+                } catch (e) { console.error('Ошибка загрузки профиля:', e); }
             };
             if (prof && prof.avatar_url) {
                 avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
@@ -145,7 +118,11 @@ async function startApp() {
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
+    
+    // Подключаем виджет и микрофон
     setTimeout(() => initFloatingMenu(), 100);
+    if (typeof initAudioButton === 'function') initAudioButton();
+    
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
