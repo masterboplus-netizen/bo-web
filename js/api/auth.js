@@ -22,8 +22,22 @@ export async function signOut() {
 }
 
 export async function getCurrentUser() {
-    const { data: { user } } = await db.auth.getUser();
-    return user;
+    try {
+        // Добавляем таймаут 4 секунды, чтобы не висеть вечно
+        const timeoutPromise = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('Timeout')), 4000)
+        );
+        
+        const { data: { user } } = await Promise.race([
+            db.auth.getUser(),
+            timeoutPromise
+        ]);
+        
+        return user;
+    } catch (e) {
+        console.warn('Ошибка или таймаут при получении пользователя:', e.message);
+        return null; // Возвращаем null, чтобы приложение показало логин
+    }
 }
 
 export async function getCurrentUserId() {
