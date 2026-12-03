@@ -18,18 +18,9 @@ export async function renderPhotos() {
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
     try {
-        // Прямой запрос к БД для проверки
-        const { data: rawPhotos, error: rawError } = await db.from('photos').select('*');
-        
-        if (rawError) {
-            container.innerHTML = '<div style="color: red; padding: 20px;">БД ОШИБКА: ' + rawError.message + '</div>';
-            return;
-        }
-        
-        container.innerHTML = '<div style="color: yellow; padding: 20px;">ФОТО В БАЗЕ: ' + (rawPhotos ? rawPhotos.length : 0) + '</div>';
-        
-        // Ждём 2 секунды, чтобы ты увидел, и загружаем нормально
-        await new Promise(r => setTimeout(r, 2000));
+        const { data: { session } } = await db.auth.getSession();
+        const authStatus = session ? 'АВТОРИЗОВАН' : 'НЕ АВТОРИЗОВАН (сессии нет)';
+        container.innerHTML = '<div style="color: red; padding: 20px;">AUTH TEST: ' + authStatus + '</div>';
         
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
