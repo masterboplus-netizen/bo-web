@@ -34,11 +34,11 @@ export async function renderPhotos() {
 
         const currentMonth = filtered.length > 0 ? getMonthName(filtered[0].created_at) : 'Месяц';
 
-        let html = `<div style="padding: ${window._selectMode ? '80px' : '60px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
+        let html = `<div style="padding: ${window._selectMode ? '130px' : '110px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
 
         // ВЕРХНЯЯ ПАНЕЛЬ (видна всегда)
         html += `
-            <div id="selection-panel" style="position: fixed; top: 0; left: 0; width: 100%; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 15px 20px; z-index: 10005; display: flex; justify-content: space-between; align-items: center; color: white; box-sizing: border-box; border-bottom: 1px solid rgba(255,255,255,0.1);">
+            <div id="selection-panel" style="position: fixed; top: 60px; left: 0; width: 100%; background: rgba(20, 20, 20, 0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 15px 20px; z-index: 10010; display: flex; justify-content: space-between; align-items: center; color: white; box-sizing: border-box; border-bottom: 1px solid rgba(255,255,255,0.1);">
                 <div style="display: ${window._selectMode ? 'flex' : 'none'}; align-items: center; gap: 15px; flex: 1;">
                     <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0;">✕</button>
                     <span class="select-counter" style="font-size: 16px;">Выбрано: ${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>

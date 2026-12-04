@@ -39,6 +39,11 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
         const counter = document.querySelector('.select-counter');
         if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
 
+        // Если сняли все галочки — выходим из режима выделения
+        if (window._selectedPhotos.size === 0) {
+            window.exitSelectMode();
+        }
+
     } else {
         window.openFullGallery(globalIdx);
     }
