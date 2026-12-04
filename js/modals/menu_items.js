@@ -1,5 +1,4 @@
 import { db } from '../api/supabase.js';
-import { openCategoryPicker } from './photo_upload.js';
 
 export const menuItems = [
   { text: 'Альбом', action: () => window.createNewAlbum(), svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>' },
@@ -24,32 +23,29 @@ window.uploadFromMenu = function() {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
-        // Вместо прямой загрузки открываем выбор категории
-        openCategoryPicker(async (selectedCategory) => {
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                try {
-                    const ext = file.name.split('.').pop() || 'jpg';
-                    const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            try {
+                const ext = file.name.split('.').pop() || 'jpg';
+                const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
 
-                    const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
-                    if (uploadError) throw new Error('Storage: ' + uploadError.message);
+                const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
+                if (uploadError) throw new Error('Storage: ' + uploadError.message);
 
-                    const { error: dbError } = await db.from('photos').insert([{
-                        storage_path: fileName,
-                        mime_type: file.type,
-                        size_bytes: file.size,
-                        title: null,
-                        category: selectedCategory
-                    }]);
-                    if (dbError) throw new Error('БД: ' + dbError.message);
+                const { error: dbError } = await db.from('photos').insert([{
+                    storage_path: fileName,
+                    mime_type: file.type,
+                    size_bytes: file.size,
+                    title: null,
+                    category: 'none' // <--- Всегда none
+                }]);
+                if (dbError) throw new Error('БД: ' + dbError.message);
 
-                } catch (err) {
-                    alert('❌ ОШИБКА: ' + err.message);
-                }
+            } catch (err) {
+                alert('❌ ОШИБКА: ' + err.message);
             }
-            window.openPhotos();
-        });
+        }
+        window.openPhotos();
     };
     input.click();
 };
