@@ -25,32 +25,36 @@ export async function renderPhotos() {
         const filter = window._galleryFilter || 'all';
         if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
 
-        // Сортируем по дате создания (новые сверху)
         filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-        // Группируем по месяцам
         const months = {};
         filtered.forEach(p => {
             const date = new Date(p.created_at || Date.now());
-            const monthYear = date.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
-            if (!months[monthYear]) months[monthYear] = [];
-            months[monthYear].push(p);
+            const monthName = date.toLocaleString('ru-RU', { month: 'long' });
+            const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+            
+            if (!months[capitalizedMonth]) months[capitalizedMonth] = [];
+            months[capitalizedMonth].push(p);
         });
 
         let html = `<div style="padding: ${window._selectMode ? '80px' : '10px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
 
-        // Верхняя панель
         html += `
-            <div id="selection-panel" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 15px 20px; z-index: 10005; justify-content: space-between; align-items: center; color: white; box-sizing: border-box; pointer-events: none;">
-                <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto;">
-                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? '' : 'display: none;'}">✕</button>
-                    <span class="select-counter" style="font-size: 16px; ${window._selectMode ? '' : 'display: none;'}">Выбрано: ${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
+            <div id="selection-panel" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 12px 20px; z-index: 10005; align-items: center; color: white; box-sizing: border-box; pointer-events: none; justify-content: space-between;">
+                
+                <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
+                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">✕</button>
+                    <span class="select-counter" style="font-size: 18px; ${window._selectMode ? 'display: block;' : 'display: none;'}">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
                 </div>
-                <div id="month-indicator" style="position: absolute; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 18px; pointer-events: none;">
-                    ${Object.keys(months)[0] || ''}
+                
+                <div style="flex: 1; display: flex; justify-content: center; pointer-events: none;">
+                    <div id="month-indicator" style="background: rgba(255,255,255,0.15); padding: 6px 20px; border-radius: 20px; font-weight: 500; font-size: 16px; letter-spacing: 0.5px;">
+                        ${Object.keys(months)[0] || ''}
+                    </div>
                 </div>
-                <div style="display: flex; gap: 15px; pointer-events: auto; ${window._selectMode ? '' : 'display: none;'}">
-                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff3b30; font-size: 14px; cursor: pointer; font-weight: bold; padding: 0;">Удалить</button>
+
+                <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px;">
+                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: white; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">Удалить</button>
                     <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
                 </div>
             </div>
