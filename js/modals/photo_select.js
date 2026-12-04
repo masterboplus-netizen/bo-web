@@ -55,18 +55,8 @@ document.addEventListener('pointerdown', function(e) {
         window._selectMode = true;
         if (navigator.vibrate) navigator.vibrate(50);
         
-        // Просто показываем панель, без перерисовки сетки
-        const panel = document.getElementById('selection-panel');
-        if (panel) {
-            panel.style.display = 'flex';
-            // Включаем кружочки на всех фото
-            document.querySelectorAll('.photo-cell').forEach(c => {
-                const check = c.querySelector('.checkmark');
-                if (check) check.style.display = 'flex';
-            });
-            // Выделяем текущее фото
-            window.handlePhotoClick(null, cell, cell.dataset.id);
-        }
+        // Принудительно перерисовываем галерею (панель появится сама)
+        if (window.renderPhotos) window.renderPhotos();
     }, 800);
 }, { passive: true });
 
