@@ -14,7 +14,7 @@ window.exitSelectMode = function() {
         el.classList.remove('selected');
         const check = el.querySelector('.checkmark');
         if (check) check.style.display = 'none';
-    });
+    
 };
 
 window.togglePhotoSelection = function(photoId, el) {
@@ -51,8 +51,8 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
 };
 
 // Инициализация обработчиков для всех элементов при клике
-document.addEventListener('DOMContentLoaded', () => {
-    document.body.addEventListener('touchstart', (e) => {
+
+    document.body.addEventListener('pointerdown', (e) => {
         const cell = e.target.closest('.photo-cell');
         if (!cell || window._selectMode) return;
         
@@ -66,26 +66,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (navigator.vibrate) navigator.vibrate(50);
             }
         }, 500); // 0.5 сек
-    }, { passive: true });
+    }, { passive: true 
 
-    document.body.addEventListener('touchend', (e) => {
+    document.body.addEventListener('pointerup', (e) => {
         const cell = e.target.closest('.photo-cell');
         if (cell && cell._longPressTimer) {
             clearTimeout(cell._longPressTimer);
             cell._longPressTimer = null;
         }
-    });
+    
 
-    document.body.addEventListener('touchmove', (e) => {
+    document.body.addEventListener('pointermove', (e) => {
         const cell = e.target.closest('.photo-cell');
         if (cell && cell._longPressTimer) {
             clearTimeout(cell._longPressTimer);
             cell._longPressTimer = null;
         }
-    }, { passive: true });
+    }, { passive: true 
 
     // Отключаем контекстное меню
     document.body.addEventListener('contextmenu', (e) => {
         if (e.target.closest('.photo-cell')) e.preventDefault();
-    });
-});
+    
+
