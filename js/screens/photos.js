@@ -14,6 +14,13 @@ export async function renderPhotos() {
     if (currentTab === 'folders') return renderFoldersTab();
 
     if (window.setNavActive) window.setNavActive('photos');
+    
+    // Удаляем старую плавающую панель, если она есть
+    const oldHeader = document.getElementById('gallery-floating-header');
+    if (oldHeader) oldHeader.remove();
+    const oldRightPanel = document.getElementById('right-selection-panel');
+    if (oldRightPanel) oldRightPanel.remove();
+
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
@@ -25,8 +32,10 @@ export async function renderPhotos() {
         const filter = window._galleryFilter || 'all';
         if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
 
+        // Сортируем по дате создания (новые сверху)
         filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
+        // Группируем по месяцам
         const months = {};
         filtered.forEach(p => {
             const date = new Date(p.created_at || Date.now());
@@ -37,27 +46,7 @@ export async function renderPhotos() {
             months[capitalizedMonth].push(p);
         });
 
-        // Старая панель выделения (скрываем её, чтобы не мешала, или используем её для кнопок слева/справа)
         let html = `<div style="padding: ${window._selectMode ? '80px' : '10px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
-
-        // 1. Плавающая капсула по центру (всегда видна)
-        html += `
-            <div id="month-capsule" style="position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 8px 24px; border-radius: 24px; z-index: 10004; pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-                <span id="month-indicator" style="color: white; font-weight: bold; font-size: 16px; letter-spacing: 0.5px;">
-                    ${Object.keys(months)[0] || ''}
-                </span>
-            </div>
-        `;
-
-        // 2. Панель выделения (только для левой части с крестиком и счетчиком)
-        if (window._selectMode) {
-            html += `
-                <div id="selection-panel" style="position: fixed; top: 15px; left: 20px; z-index: 10005; display: flex; align-items: center; gap: 15px; color: white;">
-                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0;">✕</button>
-                    <span class="select-counter" style="font-size: 18px;">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
-                </div>
-            `;
-        }
 
         if (filtered.length === 0) {
             html += `<div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Фото пока нет.</div>`;
@@ -79,7 +68,7 @@ export async function renderPhotos() {
                         ? 'transform: scale(0.85); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);' 
                         : 'border-radius: 8px;';
 
-                    html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: #000; transition: all 0.2s; ${cellScale}">
+                    html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: var(--bg3); transition: all 0.2s; ${cellScale}">
                         <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
                         <div class="checkmark" style="display: ${window._selectMode ? 'flex' : 'none'}; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
                             ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
@@ -103,21 +92,37 @@ export async function renderPhotos() {
 
         container.innerHTML = html;
 
-        // Добавляем кнопку "Удалить" и "Три точки" фиксированно справа, если режим выделения
-        const oldRightPanel = document.getElementById('right-selection-panel');
-        if (oldRightPanel) oldRightPanel.remove();
+        // СОЗДАЕМ ПЛАВАЮЩУЮ ПАНЕЛЬ И ВЕШАЕМ ЕЕ ПРЯМО НА BODY
+        const headerPanel = document.createElement('div');
+        headerPanel.id = 'gallery-floating-header';
+        headerPanel.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 60px; background: rgba(13, 17, 23, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10005; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; pointer-events: none; border-bottom: 1px solid rgba(255,255,255,0.05);';
         
-        if (window._selectMode) {
-            const rightPanel = document.createElement('div');
-            rightPanel.id = 'right-selection-panel';
-            rightPanel.style.cssText = 'position: fixed; top: 15px; right: 20px; z-index: 10005; display: flex; align-items: center; gap: 15px; color: white;';
-            rightPanel.innerHTML = `
-                <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: white; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0;">Удалить</button>
-                <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
-            `;
-            document.body.appendChild(rightPanel);
-        }
+        const firstMonth = Object.keys(months)[0] || '';
 
+        headerPanel.innerHTML = `
+            <!-- Левая часть -->
+            <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
+                <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">✕</button>
+                <span class="select-counter" style="font-size: 18px; color: white; ${window._selectMode ? 'display: block;' : 'display: none;'}">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
+            </div>
+            
+            <!-- Центр (Капсула) -->
+            <div style="flex: 1; display: flex; justify-content: center; pointer-events: none;">
+                <div id="month-indicator" style="background: rgba(255,255,255,0.15); padding: 6px 20px; border-radius: 20px; font-weight: 500; font-size: 15px; color: white; letter-spacing: 0.5px;">
+                    ${firstMonth}
+                </div>
+            </div>
+
+            <!-- Правая часть -->
+            <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
+                <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff453a; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">Удалить</button>
+                <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
+            </div>
+        `;
+        
+        document.body.appendChild(headerPanel);
+
+        // Обработчик скролла
         if (filtered.length > 0) {
             window._monthHeaders = container.querySelectorAll('.month-header');
             container.removeEventListener('scroll', window.handleGalleryScroll);
@@ -137,7 +142,8 @@ window.handleGalleryScroll = function(e) {
 
     let activeMonth = '';
     const scrollTop = container.scrollTop;
-    const offset = 60;
+    // Отступ, чтобы учитывать высоту плавающей панели
+    const offset = 80; 
 
     for (let i = 0; i < window._monthHeaders.length; i++) {
         const header = window._monthHeaders[i];
@@ -146,7 +152,7 @@ window.handleGalleryScroll = function(e) {
         }
     }
 
-    if (activeMonth && indicator.textContent !== activeMonth) {
+    if (activeMonth && indicator.textContent.trim() !== activeMonth) {
         indicator.style.opacity = '0';
         setTimeout(() => {
             indicator.textContent = activeMonth;
