@@ -1,5 +1,3 @@
-import '../modals/photo_select.js';
-import { db } from '../api/supabase.js';
 import { renderAlbumsTab } from './albums.js';
 import { renderFoldersTab } from './folders.js';
 import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
@@ -7,9 +5,11 @@ import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
 window._galleryFilter = 'all';
 window._galleryPhotos = [];
 window._galleryIndex = 0;
+window._selectedPhotos = new Set();
+window._selectMode = false;
 
 export async function renderPhotos() {
-    window._galleryTab = 'photos'; // Принудительно открываем Фото
+    window._galleryTab = 'photos'; 
     const currentTab = window._galleryTab || 'photos';
     if (currentTab === 'albums') return renderAlbumsTab();
     if (currentTab === 'folders') return renderFoldersTab();
@@ -64,6 +64,46 @@ export async function renderPhotos() {
     }
 }
 
+// --- ВСТРОЕННАЯ ЛОГИКА ВЫДЕЛЕНИЯ ---
+window.handlePhotoClick = function(globalIdx, el, photoId) {
+    if (window._selectMode) {
+        const safeId = Number(photoId);
+        if (window._selectedPhotos.has(safeId)) {
+            window._selectedPhotos.delete(safeId);
+            el.style.transform = '';
+            el.style.border = 'none';
+            const check = el.querySelector('.checkmark');
+            if (check) check.style.display = 'none';
+        } else {
+            window._selectedPhotos.add(safeId);
+            el.style.transform = 'scale(0.9)';
+            el.style.border = '2px solid var(--accent)';
+            const check = el.querySelector('.checkmark');
+            if (check) check.style.display = 'flex';
+        }
+    } else {
+        window.openFullGallery(globalIdx);
+    }
+};
+
+document.addEventListener('pointerdown', function(e) {
+    const cell = e.target.closest('.photo-cell');
+    if (!cell || window._selectMode) return;
+    
+    window._longPressTimer = setTimeout(() => {
+        window._selectMode = true;
+        if (navigator.vibrate) navigator.vibrate(50);
+        window.handlePhotoClick(null, cell, cell.dataset.id);
+    }, 800);
+}, { passive: true });
+
+document.addEventListener('pointerup', function() {
+    if (window._longPressTimer) { clearTimeout(window._longPressTimer); window._longPressTimer = null; }
+});
+document.addEventListener('pointermove', function() {
+    if (window._longPressTimer) { clearTimeout(window._longPressTimer); window._longPressTimer = null; }
+});
+
 window.openPhotos = function() { window.renderPhotos(); };
 window.switchGalleryTab = function(tab) { window._galleryTab = tab; if (window.renderPhotos) window.renderPhotos(); };
 window.openFullGallery = function(index) { window._galleryIndex = index; renderFullGallery(); };
@@ -88,15 +128,5 @@ function renderFullGallery() {
         </div>
     `;
 }
-window.renderPhotos = renderPhotos;
-window.renderPhotos = renderPhotos;
 
-window.openPhotoSearchSafe = async function() {
-    try {
-        // Загружаем поиск только в момент клика
-        const mod = await import('../modals/photo_search.js');
-        if (mod && mod.openPhotoSearch) mod.openPhotoSearch();
-    } catch (e) {
-        alert('Ошибка загрузки поиска: ' + e.message);
-    }
-};
+window.renderPhotos = renderPhotos;
