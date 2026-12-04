@@ -6,8 +6,6 @@ import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
 window._galleryFilter = 'all';
 window._galleryPhotos = [];
 window._galleryIndex = 0;
-window._selectedPhotos = new Set();
-window._selectMode = false;
 
 export async function renderPhotos() {
     window._galleryTab = 'photos'; 
@@ -64,13 +62,6 @@ export async function renderPhotos() {
         container.innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${err.message}</div>`;
     }
 }
-
-
-
-
-
-
-
 
 window.openPhotos = function() { window.renderPhotos(); };
 window.switchGalleryTab = function(tab) { window._galleryTab = tab; if (window.renderPhotos) window.renderPhotos(); };
