@@ -1,3 +1,4 @@
+import '../modals/photo_select.js';
 import { db } from '../api/supabase.js';
 import { renderAlbumsTab } from './albums.js';
 import { renderFoldersTab } from './folders.js';
