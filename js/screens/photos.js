@@ -7,13 +7,6 @@ window._galleryFilter = 'all';
 window._galleryPhotos = [];
 window._galleryIndex = 0;
 
-function getMonthName(dateString) {
-    if (!dateString) return 'Месяц';
-    const date = new Date(dateString);
-    const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-    return months[date.getMonth()];
-}
-
 export async function renderPhotos() {
     window._galleryTab = 'photos'; 
     const currentTab = window._galleryTab || 'photos';
@@ -32,103 +25,117 @@ export async function renderPhotos() {
         const filter = window._galleryFilter || 'all';
         if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
 
-        const currentMonth = filtered.length > 0 ? getMonthName(filtered[0].created_at) : 'Месяц';
+        // Сортируем по дате создания (новые сверху)
+        filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-        // Основной контейнер (без лишних отступов сверху)
-        let html = `<div style="max-width: 800px; margin: 0 auto; position: relative;">`;
+        // Группируем по месяцам
+        const months = {};
+        filtered.forEach(p => {
+            const date = new Date(p.created_at || Date.now());
+            const monthYear = date.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
+            if (!months[monthYear]) months[monthYear] = [];
+            months[monthYear].push(p);
+        });
 
-        // ВЕРХНЯЯ ПАНЕЛЬ (липкая, как в Google Фото)
+        let html = `<div style="padding: ${window._selectMode ? '80px' : '10px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
+
+        // Верхняя панель
         html += `
-            <div id="selection-panel" style="position: sticky; top: 0; z-index: 100; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; color: white; border-bottom: 1px solid rgba(255,255,255,0.05);">
-                <!-- Левая часть: Крестик и счетчик (только в режиме выделения) -->
-                <div style="display: ${window._selectMode ? 'flex' : 'none'}; align-items: center; gap: 12px; flex: 1;">
-                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; display: flex; align-items: center;">✕</button>
-                    <span class="select-counter" style="font-size: 16px; font-weight: 500;">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
+            <div id="selection-panel" style="display: flex; position: fixed; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 15px 20px; z-index: 10005; justify-content: space-between; align-items: center; color: white; box-sizing: border-box; pointer-events: none;">
+                <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto;">
+                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? '' : 'display: none;'}">✕</button>
+                    <span class="select-counter" style="font-size: 16px; ${window._selectMode ? '' : 'display: none;'}">Выбрано: ${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
                 </div>
-                
-                <!-- Центр: Месяц -->
-                <div style="flex: 2; text-align: ${window._selectMode ? 'center' : 'left'}; font-weight: 500; font-size: 16px; pointer-events: none;">
-                    ${currentMonth}
+                <div id="month-indicator" style="position: absolute; left: 50%; transform: translateX(-50%); font-weight: bold; font-size: 18px; pointer-events: none;">
+                    ${Object.keys(months)[0] || ''}
                 </div>
-                
-                <!-- Правая часть: Три точки -->
-                <div style="display: flex; gap: 15px; justify-content: flex-end; flex: 1;">
-                    <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center;">⋮</button>
+                <div style="display: flex; gap: 15px; pointer-events: auto; ${window._selectMode ? '' : 'display: none;'}">
+                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff3b30; font-size: 14px; cursor: pointer; font-weight: bold; padding: 0;">Удалить</button>
+                    <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
                 </div>
             </div>
         `;
 
-        // Сетка фотографий
         if (filtered.length === 0) {
             html += `<div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Фото пока нет.</div>`;
         } else {
             const gridStyle = window._selectMode 
-                ? 'display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;' 
-                : 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 0;';
+                ? 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px;' 
+                : 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;';
 
-            html += `<div style="${gridStyle} user-select: none; transition: all 0.2s;">`;
-            filtered.forEach((p) => {
-                if (!p) return;
-                const globalIdx = window._galleryPhotos.findIndex(ph => ph.id === p.id);
-                const url = getPublicUrl(p.storage_path);
-                const isSelected = window._selectedPhotos && window._selectedPhotos.has(String(p.id));
-                
-                // В режиме выделения фото немного скругляются, в обычном — квадратные
-                const borderRadius = window._selectMode ? '8px' : '0px';
-                
-                html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, '${p.id}')" style="position: relative; aspect-ratio: 1; border-radius: ${borderRadius}; overflow: hidden; cursor: pointer; background: #1a1a1a; transition: all 0.2s;">
-                    <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; opacity: ${window._selectMode ? '0.8' : '1'};">
-                    <div class="checkmark" style="display: ${window._selectMode ? 'flex' : 'none'}; position: absolute; top: 8px; left: 8px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
-                        ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
-                    </div>
-                </div>`;
-            });
-            html += '</div>';
+            for (const [month, monthPhotos] of Object.entries(months)) {
+                html += `<div class="month-header" data-month="${month}" style="grid-column: 1 / -1; font-size: 16px; font-weight: bold; color: var(--fg); padding: 15px 5px 5px 5px;">${month}</div>`;
+                html += `<div style="${gridStyle} user-select: none; transition: all 0.3s;">`;
+                monthPhotos.forEach((p) => {
+                    if (!p) return;
+                    const globalIdx = window._galleryPhotos.findIndex(ph => ph.id === p.id);
+                    const url = getPublicUrl(p.storage_path);
+                    const isSelected = window._selectedPhotos && window._selectedPhotos.has(Number(p.id));
+                    
+                    const cellScale = window._selectMode 
+                        ? 'transform: scale(0.85); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);' 
+                        : 'border-radius: 8px;';
+
+                    html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: #000; transition: all 0.2s; ${cellScale}">
+                        <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
+                        <div class="checkmark" style="display: ${window._selectMode ? 'flex' : 'none'}; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                            ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            }
         }
-        
-        // Отступ снизу, чтобы нижние панели не перекрывали последние фото
-        html += `<div style="height: 180px;"></div>`;
         html += '</div>';
 
-        // НИЖНЯЯ ПАНЕЛЬ (только в режиме выделения)
-        if (window._selectMode) {
-            html += `
-                <div style="position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(20, 20, 20, 0.9); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 12px 10px 25px 10px; z-index: 10005; display: flex; justify-content: space-around; align-items: center; color: white; box-sizing: border-box; border-top: 1px solid rgba(255,255,255,0.1);">
-                    <button onclick="window.showStub('Поделиться', 'share')" style="background: transparent; border: none; color: white; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-size: 11px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                        Поделиться
-                    </button>
-                    <button onclick="window.showStub('В альбом', 'album')" style="background: transparent; border: none; color: white; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-size: 11px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-                        В альбом
-                    </button>
-                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff3b30; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; font-size: 11px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                        Удалить
-                    </button>
+        html += `
+            <div style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 15px; box-sizing: border-box; z-index: 10002; pointer-events: none;">
+                <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
+                    <button onclick="window.switchGalleryTab('photos')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${currentTab === 'photos' ? 'var(--accent)' : 'transparent'}; color: ${currentTab === 'photos' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; font-weight: bold; cursor: pointer;">Фото</button>
+                    <button onclick="window.switchGalleryTab('albums')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Альбомы</button>
+                    <button onclick="window.switchGalleryTab('folders')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
                 </div>
-            `;
-        }
-
-        // НИЖНЕЕ МЕНЮ (Фото, Альбомы, Папки) - СКРЫВАЕМ в режиме выделения
-        if (!window._selectMode) {
-            html += `
-                <div style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 15px; box-sizing: border-box; z-index: 10002; pointer-events: none;">
-                    <div style="display: flex; background: rgba(30, 30, 30, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 24px; padding: 4px; border: 1px solid rgba(255,255,255,0.1); width: 260px; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
-                        <button onclick="window.switchGalleryTab('photos')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${currentTab === 'photos' ? 'var(--accent)' : 'transparent'}; color: ${currentTab === 'photos' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; font-weight: bold; cursor: pointer;">Фото</button>
-                        <button onclick="window.switchGalleryTab('albums')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Альбомы</button>
-                        <button onclick="window.switchGalleryTab('folders')" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
-                    </div>
-                </div>
-            `;
-        }
+            </div>
+        `;
 
         container.innerHTML = html;
+
+        if (filtered.length > 0) {
+            window._monthHeaders = container.querySelectorAll('.month-header');
+            container.removeEventListener('scroll', window.handleGalleryScroll);
+            container.addEventListener('scroll', window.handleGalleryScroll, { passive: true });
+        }
+
     } catch (err) {
         console.error(err);
         container.innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${err.message}</div>`;
     }
 }
+
+window.handleGalleryScroll = function(e) {
+    const container = e.target;
+    const indicator = document.getElementById('month-indicator');
+    if (!indicator || !window._monthHeaders) return;
+
+    let activeMonth = '';
+    const scrollTop = container.scrollTop;
+    const offset = 60;
+
+    for (let i = 0; i < window._monthHeaders.length; i++) {
+        const header = window._monthHeaders[i];
+        if (header.offsetTop - offset <= scrollTop) {
+            activeMonth = header.dataset.month;
+        }
+    }
+
+    if (activeMonth && indicator.textContent !== activeMonth) {
+        indicator.style.opacity = '0';
+        setTimeout(() => {
+            indicator.textContent = activeMonth;
+            indicator.style.opacity = '1';
+        }, 150);
+    }
+};
 
 window.openPhotos = function() { window.renderPhotos(); };
 window.switchGalleryTab = function(tab) { window._galleryTab = tab; if (window.renderPhotos) window.renderPhotos(); };

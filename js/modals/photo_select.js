@@ -4,7 +4,10 @@ window._selectMode = false;
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
-    if (window.renderPhotos) window.renderPhotos();
+    
+    if (window.renderPhotos) {
+        window.renderPhotos();
+    }
 };
 
 window.deleteSelectedPhotos = async function() {
@@ -25,21 +28,21 @@ window.deleteSelectedPhotos = async function() {
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
     if (window._selectMode) {
+        const safeId = Number(photoId);
         const check = el.querySelector('.checkmark');
 
-        if (window._selectedPhotos.has(photoId)) {
-            window._selectedPhotos.delete(photoId);
+        if (window._selectedPhotos.has(safeId)) {
+            window._selectedPhotos.delete(safeId);
             if (check) { check.style.background = 'rgba(0,0,0,0.3)'; check.innerHTML = ''; }
         } else {
             if (window._selectedPhotos.size >= 10) { alert('Максимум 10 фото'); return; }
-            window._selectedPhotos.add(photoId);
+            window._selectedPhotos.add(safeId);
             if (check) { check.style.background = 'var(--accent)'; check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
         }
 
         const counter = document.querySelector('.select-counter');
         if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
 
-        // Если сняли все галочки — выходим из режима выделения
         if (window._selectedPhotos.size === 0) {
             window.exitSelectMode();
         }
@@ -49,48 +52,36 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     }
 };
 
-// === ДОЛГОЕ НАЖАТИЕ ===
-let _pressStartX = 0;
-let _pressStartY = 0;
-const MOVE_THRESHOLD = 10;
-
 document.addEventListener('pointerdown', function(e) {
     const cell = e.target.closest('.photo-cell');
     if (!cell || window._selectMode) return;
 
-    _pressStartX = e.clientX;
-    _pressStartY = e.clientY;
-
     window._longPressTimer = setTimeout(() => {
         window._selectMode = true;
         if (navigator.vibrate) navigator.vibrate(50);
-        
-        // Перерисовываем галерею, чтобы появились панели и кружочки
-        if (window.renderPhotos) window.renderPhotos();
-        
-        // Выделяем текущее фото (после перерисовки)
-        setTimeout(() => {
-            const newCell = document.querySelector(`.photo-cell[data-id="${cell.dataset.id}"]`);
-            if (newCell) window.handlePhotoClick(null, newCell, cell.dataset.id);
-        }, 50);
 
+        const panel = document.getElementById('selection-panel');
+        if (panel) {
+            panel.style.display = 'flex';
+            
+            const gridContainers = document.querySelectorAll('.photo-cell');
+            gridContainers.forEach(c => {
+                c.style.transform = 'scale(0.85)';
+                c.style.borderRadius = '12px';
+                c.style.boxShadow = '0 2px 8px rgba(0,0,0,0.5)';
+                
+                const check = c.querySelector('.checkmark');
+                if (check) check.style.display = 'flex';
+            });
+            
+            window.handlePhotoClick(null, cell, cell.dataset.id);
+        }
     }, 800);
 }, { passive: true });
 
 document.addEventListener('pointerup', function() {
     if (window._longPressTimer) { clearTimeout(window._longPressTimer); window._longPressTimer = null; }
 });
-
-document.addEventListener('pointercancel', function() {
+document.addEventListener('pointermove', function() {
     if (window._longPressTimer) { clearTimeout(window._longPressTimer); window._longPressTimer = null; }
-});
-
-document.addEventListener('pointermove', function(e) {
-    if (!window._longPressTimer) return;
-    const dx = Math.abs(e.clientX - _pressStartX);
-    const dy = Math.abs(e.clientY - _pressStartY);
-    if (dx > MOVE_THRESHOLD || dy > MOVE_THRESHOLD) {
-        clearTimeout(window._longPressTimer);
-        window._longPressTimer = null;
-    }
 });
