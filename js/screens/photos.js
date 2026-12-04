@@ -38,27 +38,21 @@ export async function renderPhotos() {
             months[capitalizedMonth].push(p);
         });
 
-        // Контейнер галереи
         let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
 
-        // ПАНЕЛЬ (Внутри контейнера, sticky)
         html += `
             <div id="gallery-sticky-header" style="position: sticky; top: 0; z-index: 100; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 10px; margin: 0 -10px 10px -10px; pointer-events: none;">
-                
-                <!-- Левая часть -->
                 <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
                     <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">✕</button>
                     <span class="select-counter" style="font-size: 18px; color: white; ${window._selectMode ? 'display: block;' : 'display: none;'}">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
                 </div>
                 
-                <!-- Центр (Капсула) -->
                 <div style="flex: 1; display: flex; justify-content: center; pointer-events: none;">
                     <div id="month-indicator" style="background: rgba(255,255,255,0.15); padding: 6px 20px; border-radius: 20px; font-weight: 500; font-size: 15px; color: white; letter-spacing: 0.5px; transition: opacity 0.2s;">
                         ${Object.keys(months)[0] || ''}
                     </div>
                 </div>
 
-                <!-- Правая часть -->
                 <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
                     <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff453a; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">Удалить</button>
                     <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
@@ -74,7 +68,6 @@ export async function renderPhotos() {
                 : 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;';
 
             for (const [month, monthPhotos] of Object.entries(months)) {
-                // Скрытый заголовок для отслеживания скролла
                 html += `<div class="month-header" data-month="${month}" style="display: none;">${month}</div>`;
                 html += `<div style="${gridStyle} user-select: none; transition: all 0.3s;">`;
                 monthPhotos.forEach((p) => {
@@ -87,8 +80,9 @@ export async function renderPhotos() {
                         ? 'transform: scale(0.85); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);' 
                         : 'border-radius: 8px;';
 
+                    // Добавлен decoding="async" и обработка onerror для фона
                     html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: var(--bg3); transition: all 0.2s; ${cellScale}">
-                        <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
+                        <img src="${url}" loading="lazy" decoding="async" onerror="this.style.opacity='0'" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
                         <div class="checkmark" style="display: ${window._selectMode ? 'flex' : 'none'}; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
                             ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                         </div>
@@ -135,7 +129,6 @@ window.handleGalleryScroll = function(e) {
 
     for (let i = 0; i < window._monthHeaders.length; i++) {
         const header = window._monthHeaders[i];
-        // Смотрим, какой заголовок пересек линию под шапкой
         if (header.offsetTop - headerHeight <= scrollTop) {
             activeMonth = header.dataset.month;
         }
