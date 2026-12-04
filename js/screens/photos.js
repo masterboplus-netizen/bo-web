@@ -15,12 +15,6 @@ export async function renderPhotos() {
 
     if (window.setNavActive) window.setNavActive('photos');
     
-    // Удаляем старую плавающую панель, если она есть
-    const oldHeader = document.getElementById('gallery-floating-header');
-    if (oldHeader) oldHeader.remove();
-    const oldRightPanel = document.getElementById('right-selection-panel');
-    if (oldRightPanel) oldRightPanel.remove();
-
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка галереи...</div>';
 
@@ -32,10 +26,8 @@ export async function renderPhotos() {
         const filter = window._galleryFilter || 'all';
         if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
 
-        // Сортируем по дате создания (новые сверху)
         filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
-        // Группируем по месяцам
         const months = {};
         filtered.forEach(p => {
             const date = new Date(p.created_at || Date.now());
@@ -46,7 +38,33 @@ export async function renderPhotos() {
             months[capitalizedMonth].push(p);
         });
 
-        let html = `<div style="padding: ${window._selectMode ? '80px' : '10px'} 10px 100px 10px; max-width: 800px; margin: 0 auto; transition: padding 0.3s;">`;
+        // Контейнер галереи
+        let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
+
+        // ПАНЕЛЬ (Внутри контейнера, sticky)
+        html += `
+            <div id="gallery-sticky-header" style="position: sticky; top: 0; z-index: 100; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 10px; margin: 0 -10px 10px -10px; pointer-events: none;">
+                
+                <!-- Левая часть -->
+                <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
+                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">✕</button>
+                    <span class="select-counter" style="font-size: 18px; color: white; ${window._selectMode ? 'display: block;' : 'display: none;'}">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
+                </div>
+                
+                <!-- Центр (Капсула) -->
+                <div style="flex: 1; display: flex; justify-content: center; pointer-events: none;">
+                    <div id="month-indicator" style="background: rgba(255,255,255,0.15); padding: 6px 20px; border-radius: 20px; font-weight: 500; font-size: 15px; color: white; letter-spacing: 0.5px; transition: opacity 0.2s;">
+                        ${Object.keys(months)[0] || ''}
+                    </div>
+                </div>
+
+                <!-- Правая часть -->
+                <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
+                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff453a; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">Удалить</button>
+                    <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
+                </div>
+            </div>
+        `;
 
         if (filtered.length === 0) {
             html += `<div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Фото пока нет.</div>`;
@@ -56,7 +74,8 @@ export async function renderPhotos() {
                 : 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;';
 
             for (const [month, monthPhotos] of Object.entries(months)) {
-                html += `<div class="month-header" data-month="${month}" style="grid-column: 1 / -1; font-size: 16px; font-weight: bold; color: var(--fg); padding: 15px 5px 5px 5px;">${month}</div>`;
+                // Скрытый заголовок для отслеживания скролла
+                html += `<div class="month-header" data-month="${month}" style="display: none;">${month}</div>`;
                 html += `<div style="${gridStyle} user-select: none; transition: all 0.3s;">`;
                 monthPhotos.forEach((p) => {
                     if (!p) return;
@@ -92,37 +111,6 @@ export async function renderPhotos() {
 
         container.innerHTML = html;
 
-        // СОЗДАЕМ ПЛАВАЮЩУЮ ПАНЕЛЬ И ВЕШАЕМ ЕЕ ПРЯМО НА BODY
-        const headerPanel = document.createElement('div');
-        headerPanel.id = 'gallery-floating-header';
-        headerPanel.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 60px; background: rgba(13, 17, 23, 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10005; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; pointer-events: none; border-bottom: 1px solid rgba(255,255,255,0.05);';
-        
-        const firstMonth = Object.keys(months)[0] || '';
-
-        headerPanel.innerHTML = `
-            <!-- Левая часть -->
-            <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
-                <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">✕</button>
-                <span class="select-counter" style="font-size: 18px; color: white; ${window._selectMode ? 'display: block;' : 'display: none;'}">${window._selectedPhotos ? window._selectedPhotos.size : 0}</span>
-            </div>
-            
-            <!-- Центр (Капсула) -->
-            <div style="flex: 1; display: flex; justify-content: center; pointer-events: none;">
-                <div id="month-indicator" style="background: rgba(255,255,255,0.15); padding: 6px 20px; border-radius: 20px; font-weight: 500; font-size: 15px; color: white; letter-spacing: 0.5px;">
-                    ${firstMonth}
-                </div>
-            </div>
-
-            <!-- Правая часть -->
-            <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
-                <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff453a; font-size: 15px; cursor: pointer; font-weight: bold; padding: 0; ${window._selectMode ? 'display: block;' : 'display: none;'}">Удалить</button>
-                <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
-            </div>
-        `;
-        
-        document.body.appendChild(headerPanel);
-
-        // Обработчик скролла
         if (filtered.length > 0) {
             window._monthHeaders = container.querySelectorAll('.month-header');
             container.removeEventListener('scroll', window.handleGalleryScroll);
@@ -138,16 +126,17 @@ export async function renderPhotos() {
 window.handleGalleryScroll = function(e) {
     const container = e.target;
     const indicator = document.getElementById('month-indicator');
-    if (!indicator || !window._monthHeaders) return;
+    const stickyHeader = document.getElementById('gallery-sticky-header');
+    if (!indicator || !window._monthHeaders || !stickyHeader) return;
 
     let activeMonth = '';
     const scrollTop = container.scrollTop;
-    // Отступ, чтобы учитывать высоту плавающей панели
-    const offset = 80; 
+    const headerHeight = stickyHeader.offsetHeight;
 
     for (let i = 0; i < window._monthHeaders.length; i++) {
         const header = window._monthHeaders[i];
-        if (header.offsetTop - offset <= scrollTop) {
+        // Смотрим, какой заголовок пересек линию под шапкой
+        if (header.offsetTop - headerHeight <= scrollTop) {
             activeMonth = header.dataset.month;
         }
     }
