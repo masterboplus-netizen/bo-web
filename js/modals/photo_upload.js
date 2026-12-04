@@ -41,6 +41,34 @@ export async function deleteTaskPhoto(photoId, taskId) {
     });
 }
 
+// Функция сжатия изображения перед загрузкой
+async function compressImage(file, maxWidth = 1200) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.8);
+            };
+            img.onerror = () => resolve(file); // Если не удалось сжать, отдаем оригинал
+        };
+        reader.onerror = () => resolve(file);
+    });
+}
+
 window.openSmartCategoryPicker = function(files, taskId) {
     const categories = [{ id: 'works', label: 'Работы' }, { id: 'docs', label: 'Документы' }, { id: 'questions', label: 'Вопросы' }, { id: 'drawings', label: 'Чертежи' }, { id: 'hidden', label: 'Скрытые работы' }, { id: 'none', label: 'Без категории' }];
     let currentFiles = [...files];
@@ -52,6 +80,7 @@ window.openSmartCategoryPicker = function(files, taskId) {
     overlay.appendChild(modal);
     document.body.appendChild(overlay);
     const listContainer = modal.querySelector('#smart-picker-list');
+    
     function renderList() {
         listContainer.innerHTML = '';
         currentFiles.forEach((file, index) => {
@@ -65,24 +94,47 @@ window.openSmartCategoryPicker = function(files, taskId) {
     }
     renderList();
     modal.querySelector('#smart-picker-cancel').onclick = () => overlay.remove();
+    
     modal.querySelector('#smart-picker-save').onclick = async () => {
-        overlay.remove();
+        const saveBtn = modal.querySelector('#smart-picker-save');
+        saveBtn.textContent = 'Загрузка...';
+        saveBtn.disabled = true;
+        saveBtn.style.opacity = '0.5';
+
         const selects = listContainer.querySelectorAll('select');
         for (let i = 0; i < currentFiles.length; i++) {
             const file = currentFiles[i];
             const category = selects[i] ? selects[i].value : 'none';
             try {
-                const ext = file.name.split('.').pop() || 'jpg';
+                // Сжимаем фото перед загрузкой
+                const compressedBlob = await compressImage(file);
+                
+                const ext = 'jpg';
                 const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
-                const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
+                
+                // Пытаемся загрузить до 3 раз
+                let uploadError = null;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    const { error } = await db.storage.from('photos').upload(fileName, compressedBlob, { contentType: 'image/jpeg' });
+                    uploadError = error;
+                    if (!error) break;
+                    await new Promise(r => setTimeout(r, 1000)); // Пауза перед повтором
+                }
+                
                 if (uploadError) throw new Error('Storage: ' + uploadError.message);
-                const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size, category });
+                
+                const newPhoto = await createPhoto({ storagePath: fileName, mime: 'image/jpeg', size: compressedBlob.size, category });
                 if (!newPhoto) throw new Error('DB: createPhoto вернул пусто');
                 if (taskId) await linkPhoto(newPhoto.id, 'task', taskId);
             } catch (err) {
                 alert('❌ ОШИБКА: ' + err.message);
+                saveBtn.textContent = 'Сохранить';
+                saveBtn.disabled = false;
+                saveBtn.style.opacity = '1';
+                return;
             }
         }
+        overlay.remove();
         if (window.openTaskDetail && taskId) window.openTaskDetail(taskId);
         if (window.openPhotos) window.openPhotos();
     };
