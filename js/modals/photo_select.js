@@ -11,15 +11,8 @@ window.deleteSelectedPhotos = async function() {
     if (window._selectedPhotos.size === 0) return;
     if (!confirm('Удалить выбранные фото (' + window._selectedPhotos.size + ')?')) return;
     
-    const idsToDelete = Array.from(window._selectedPhotos);
-    try {
-        for (const id of idsToDelete) {
-            await deletePhotoPermanently(id);
-        }
-        window.exitSelectMode();
-    } catch (e) {
-        alert('Ошибка удаления: ' + e.message);
-    }
+    // Здесь логика удаления (пока заглушка)
+    alert('Функция удаления в разработке');
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
@@ -35,10 +28,6 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
             window._selectedPhotos.add(safeId);
             if (check) { check.style.background = 'var(--accent)'; check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
         }
-        
-        const counter = document.querySelector('.select-counter');
-        if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
-        
     } else {
         window.openFullGallery(globalIdx);
     }
@@ -51,7 +40,7 @@ document.addEventListener('pointerdown', function(e) {
     window._longPressTimer = setTimeout(() => {
         window._selectMode = true;
         if (navigator.vibrate) navigator.vibrate(50);
-        if (window.renderPhotos) window.renderPhotos();
+        if (window.renderPhotos) window.renderPhotos(); // Перерисовываем сетку
     }, 800);
 }, { passive: true });
 
