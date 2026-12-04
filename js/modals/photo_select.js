@@ -1,21 +1,32 @@
 window._selectedPhotos = new Set();
 window._selectMode = false;
 
+window.exitSelectMode = function() {
+    window._selectMode = false;
+    window._selectedPhotos.clear();
+    if (window.renderPhotos) window.renderPhotos();
+};
+
+window.deleteSelectedPhotos = async function() {
+    if (window._selectedPhotos.size === 0) return;
+    if (!confirm('Удалить выбранные фото (' + window._selectedPhotos.size + ')?')) return;
+    
+    // Здесь логика удаления (пока заглушка)
+    alert('Функция удаления в разработке');
+};
+
 window.handlePhotoClick = function(globalIdx, el, photoId) {
     if (window._selectMode) {
         const safeId = Number(photoId);
+        const check = el.querySelector('.checkmark');
+        
         if (window._selectedPhotos.has(safeId)) {
             window._selectedPhotos.delete(safeId);
-            el.style.transform = '';
-            el.style.border = 'none';
-            const check = el.querySelector('.checkmark');
-            if (check) check.style.display = 'none';
+            if (check) { check.style.background = 'rgba(0,0,0,0.3)'; check.innerHTML = ''; }
         } else {
+            if (window._selectedPhotos.size >= 10) { alert('Максимум 10 фото'); return; }
             window._selectedPhotos.add(safeId);
-            el.style.transform = 'scale(0.9)';
-            el.style.border = '2px solid var(--accent)';
-            const check = el.querySelector('.checkmark');
-            if (check) check.style.display = 'flex';
+            if (check) { check.style.background = 'var(--accent)'; check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
         }
     } else {
         window.openFullGallery(globalIdx);
@@ -29,7 +40,7 @@ document.addEventListener('pointerdown', function(e) {
     window._longPressTimer = setTimeout(() => {
         window._selectMode = true;
         if (navigator.vibrate) navigator.vibrate(50);
-        window.handlePhotoClick(null, cell, cell.dataset.id);
+        if (window.renderPhotos) window.renderPhotos(); // Перерисовываем сетку
     }, 800);
 }, { passive: true });
 

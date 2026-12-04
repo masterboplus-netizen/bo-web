@@ -6,6 +6,8 @@ import { fetchAllPhotos, getPublicUrl } from '../api/photos.js';
 window._galleryFilter = 'all';
 window._galleryPhotos = [];
 window._galleryIndex = 0;
+window._selectedPhotos = new Set();
+window._selectMode = false;
 
 export async function renderPhotos() {
     window._galleryTab = 'photos'; 
@@ -27,18 +29,41 @@ export async function renderPhotos() {
 
         let html = `<div style="padding: 80px 10px 100px 10px; max-width: 800px; margin: 0 auto;">`;
 
+        // Верхняя панель режима выделения
+        if (window._selectMode) {
+            html += `
+                <div style="position: fixed; top: 0; left: 0; width: 100%; background: var(--bg2); padding: 10px 15px; z-index: 10005; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);">
+                    <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: var(--fg); font-size: 16px; cursor: pointer;">✕ Отмена</button>
+                    <span style="color: var(--fg); font-weight: bold;">Выбрано: ${window._selectedPhotos.size}</span>
+                    <button onclick="window.deleteSelectedPhotos()" style="background: transparent; border: none; color: #ff3b30; font-size: 16px; cursor: pointer;">Удалить</button>
+                </div>
+            `;
+        }
+
         if (filtered.length === 0) {
             html += `<div style="text-align: center; color: var(--fg-dim); margin-top: 50px;">Фото пока нет.</div>`;
         } else {
-            html += '<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; user-select: none;">';
+            // Если режим выделения включен, уменьшаем зазоры или размер (можно сделать через padding)
+            const gridStyle = window._selectMode 
+                ? 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 10px;' 
+                : 'display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;';
+                
+            html += `<div style="${gridStyle} user-select: none; transition: all 0.3s;">`;
             filtered.forEach((p) => {
                 if (!p) return;
                 const globalIdx = window._galleryPhotos.findIndex(ph => ph.id === p.id);
                 const url = getPublicUrl(p.storage_path);
-                html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000; transition: all 0.2s;">
+                const isSelected = window._selectedPhotos.has(Number(p.id));
+                
+                // Стили для ячейки (уменьшение при выделении)
+                const cellScale = window._selectMode ? 'transform: scale(0.85);' : '';
+                
+                html += `<div class="photo-cell" data-id="${p.id}" onclick="window.handlePhotoClick(${globalIdx}, this, ${p.id})" style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; cursor: pointer; background: #000; transition: all 0.2s; ${cellScale}">
                     <img src="${url}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
-                    <div class="checkmark" style="display: none; position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; background: var(--accent); border-radius: 50%; align-items: center; justify-content: center; color: white;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    
+                    <!-- Кружочек выделения (слева сверху) -->
+                    <div class="checkmark" style="display: ${window._selectMode ? 'flex' : 'none'}; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
+                        ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
                     </div>
                 </div>`;
             });
