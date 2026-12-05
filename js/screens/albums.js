@@ -1,6 +1,6 @@
 import { db } from '../api/supabase.js';
 import { fetchAlbums, fetchAlbumPreview, fetchAlbumPhotos, createAlbum } from '../api/albums_folders.js';
-import { getPublicUrl } from '../api/photos.js';
+import { getPublicUrl, createPhoto, linkPhoto } from '../api/photos.js';
 
 export async function renderAlbumsTab() {
     const container = document.getElementById('app-content');
@@ -8,8 +8,10 @@ export async function renderAlbumsTab() {
     try {
         const albums = await fetchAlbums();
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
-        html += `<button onclick="window.createNewAlbum()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px; position: relative; z-index: 10005;">+ Создать альбом</button>`;
         
+        // Красивая кнопка создания
+        html += `<button onclick="window.openCreateAlbumModal()" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; position: relative; z-index: 10005; box-shadow: 0 4px 12px rgba(0,122,255,0.4);">+ Создать альбом</button>`;
+
         if (!albums || albums.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">Альбомов пока нет.</div>';
         } else {
@@ -19,7 +21,7 @@ export async function renderAlbumsTab() {
                 const p = previews || [];
                 let mosaic = '';
                 if (p.length === 0) {
-                    mosaic = '<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); font-size: 40px;">📁</div>';
+                    mosaic = '<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); font-size: 40px; background: var(--bg3);">📁</div>';
                 } else {
                     mosaic = '<div style="display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: 100%; gap: 2px;">';
                     for (let i = 0; i < 4; i++) {
@@ -31,9 +33,9 @@ export async function renderAlbumsTab() {
                     }
                     mosaic += '</div>';
                 }
-                html += `<div onclick="window.openAlbum(${a.id})" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); cursor: pointer; overflow: hidden;">
+                html += `<div onclick="window.openAlbum(${a.id})" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); cursor: pointer; overflow: hidden; position: relative; z-index: 10;">
                     <div style="width: 100%; aspect-ratio: 1; overflow: hidden;">${mosaic}</div>
-                    <div style="padding: 10px; color: var(--fg); font-size: 14px; text-align: center;">${a.name}</div>
+                    <div style="padding: 10px; color: var(--fg); font-size: 14px; text-align: center; font-weight: 600;">${a.name}</div>
                 </div>`;
             }
             html += '</div>';
@@ -45,25 +47,33 @@ export async function renderAlbumsTab() {
     }
 }
 
-export async function createNewAlbum() {
-    const name = prompt('Введите название альбома:');
-    if (name && name.trim()) {
-        await createAlbum(name.trim(), null);
-        renderAlbumsTab();
-    }
-}
-
 export async function openAlbum(id) {
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">Загрузка альбома...</div>';
     try {
         const photos = await fetchAlbumPhotos(id);
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
+        
         html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <button onclick="window.switchGalleryTab('albums')" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; font-size: 15px;">← Назад</button>
-            <h2 style="color: var(--fg); margin: 0; font-size: 18px;">Альбом</h2>
-            <button onclick="window.deleteAlbum(${id})" style="background: transparent; border: none; color: #ff3b30; cursor: pointer; font-size: 15px;">Удалить</button>
+            <button onclick="window.switchGalleryTab('albums')" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; font-size: 15px; display: flex; align-items: center; gap: 5px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Назад
+            </button>
+            <h2 style="color: var(--fg); margin: 0; font-size: 18px;">Фото в альбоме</h2>
+            <button onclick="window.deleteAlbum(${id})" style="background: transparent; border: none; color: #ff453a; cursor: pointer; font-size: 15px;">Удалить</button>
         </div>`;
+
+        // Кнопка добавления фото в альбом
+        html += `
+            <div style="margin-bottom: 20px; text-align: center;">
+                <button onclick="document.getElementById('album-photo-input').click()" style="padding: 12px 24px; background: var(--accent); color: white; border: none; border-radius: 20px; font-size: 15px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Добавить фото
+                </button>
+                <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, ${id})">
+            </div>
+        `;
+
         if (!photos || photos.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">В альбоме пока нет фото.</div>';
         } else {
@@ -82,6 +92,88 @@ export async function openAlbum(id) {
         container.innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${err.message}</div>`;
     }
 }
+
+// === МОДАЛЬНОЕ ОКНО СОЗДАНИЯ АЛЬБОМА ===
+window.openCreateAlbumModal = function() {
+    const overlay = document.createElement('div');
+    overlay.id = 'album-create-overlay';
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; opacity: 0; transition: opacity 0.2s;';
+
+    const modal = document.createElement('div');
+    modal.style.cssText = 'width: 100%; max-width: 400px; background: var(--bg2); border-radius: 16px; padding: 24px; border: 1px solid var(--border); transform: scale(0.9); transition: transform 0.2s;';
+
+    modal.innerHTML = `
+        <h3 style="margin: 0 0 15px 0; color: var(--fg); font-size: 18px;">Новый альбом</h3>
+        <input type="text" id="new-album-name" placeholder="Введите название..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none; margin-bottom: 20px;">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.closeAlbumModal()" style="flex: 1; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 10px; font-size: 15px; cursor: pointer;">Отмена</button>
+            <button id="create-album-submit" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">Создать</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    setTimeout(() => {
+        overlay.style.opacity = '1';
+        modal.style.transform = 'scale(1)';
+        document.getElementById('new-album-name').focus();
+    }, 10);
+
+    document.getElementById('create-album-submit').onclick = async () => {
+        const name = document.getElementById('new-album-name').value.trim();
+        if (!name) return alert('Введите название');
+        
+        try {
+            const newAlbum = await createAlbum(name, null);
+            window.closeAlbumModal();
+            // Сразу переходим в созданный альбом, чтобы добавить фото!
+            openAlbum(newAlbum.id);
+        } catch (err) {
+            alert('Ошибка создания: ' + err.message);
+        }
+    };
+    
+    overlay.onclick = (e) => { if (e.target === overlay) window.closeAlbumModal(); };
+};
+
+window.closeAlbumModal = function() {
+    const overlay = document.getElementById('album-create-overlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.remove(), 200);
+    }
+};
+
+// === ЗАГРУЗКА ФОТО В АЛЬБОМ ===
+window.uploadToAlbum = async function(event, albumId) {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    
+    const btn = event.target.previousElementSibling;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = 'Загрузка...';
+    btn.disabled = true;
+
+    for (const file of files) {
+        try {
+            const ext = file.name.split('.').pop() || 'jpg';
+            const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+            
+            const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
+            if (uploadError) throw uploadError;
+
+            const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size });
+            await linkPhoto(newPhoto.id, 'album', albumId);
+        } catch (err) {
+            alert('Ошибка загрузки: ' + err.message);
+        }
+    }
+    
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+    openAlbum(albumId); // Обновляем альбом
+};
 
 export async function removePhotoFromAlbum(albumId, photoId) {
     if (!confirm('Удалить фото из альбома?')) return;
@@ -102,7 +194,6 @@ export async function deleteAlbum(id) {
 }
 
 window.renderAlbumsTab = renderAlbumsTab;
-window.createNewAlbum = createNewAlbum;
 window.openAlbum = openAlbum;
 window.removePhotoFromAlbum = removePhotoFromAlbum;
 window.deleteAlbum = deleteAlbum;
