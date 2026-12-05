@@ -1,6 +1,7 @@
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
+import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
