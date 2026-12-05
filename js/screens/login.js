@@ -3,19 +3,18 @@ import { db } from '../api/supabase.js';
 
 export function renderLogin(container) {
     container.innerHTML = `
-        <div id="login-container" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box; position: relative;">
-
-            <div style="text-align: center; margin-bottom: 15px; position: relative;">
-                <!-- Добавили id для анимации полета -->
-                <img id="login-logo" src="icon-192.png" alt="Master&Boss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; position: relative;">
+        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box; position: relative;">
+            
+            <div style="text-align: center; margin-bottom: 15px;">
+                <img src="icon-192.png" alt="Master&Boss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
             </div>
             <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-
-            <div id="login-form" style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3); transition: opacity 0.3s;">
-
+            
+            <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                
                 <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
-
+                
                 <div id="login-name-wrapper" style="display: none;">
                     <input id="login-name" type="text" placeholder="Ваше имя" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 </div>
@@ -23,7 +22,7 @@ export function renderLogin(container) {
                 <div id="login-error" style="color: #ff453a; font-size: 14px; margin-bottom: 15px; text-align: center; display: none; line-height: 1.4;"></div>
 
                 <button id="login-submit" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: opacity 0.2s;">Войти</button>
-
+                
                 <p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0;">
                     <span id="login-toggle-text">Нет аккаунта?</span> 
                     <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
@@ -46,7 +45,7 @@ export function renderLogin(container) {
     toggleLink.addEventListener('click', (e) => {
         e.preventDefault();
         isLoginMode = !isLoginMode;
-
+        
         nameWrapper.style.display = isLoginMode ? 'none' : 'block';
         toggleText.textContent = isLoginMode ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
@@ -73,6 +72,38 @@ export function renderLogin(container) {
             if (isLoginMode) {
                 await signIn(email, password);
             } else {
+                // Проверяем, не зарегистрирован ли уже такой email
+                const { data: existingUser, error: checkError } = await db.auth.signInWithPassword({ email, password: 'dummy_password_for_check' }).catch(() => ({ data: null, error: null }));
+                
+                // Если ошибка "Invalid login credentials", значит пользователь существует, но пароль неверный (или он не подтвержден)
+                // Если ошибка "Email not confirmed", значит пользователь существует, но не подтвержден
+                // Если ошибки нет (data.user есть), значит пароль случайно совпал (крайне маловероятно), но пользователь точно есть.
+                
+                if (checkError && !checkError.message.includes('Invalid login credentials') && !checkError.message.includes('Email not confirmed')) {
+                    // Какая-то другая ошибка (например, нет сети), пропускаем проверку
+                } else if (checkError || existingUser) {
+                    // Пользователь, скорее всего, уже существует
+                    
+                    // Умный редирект: переключаем на вход и сохраняем email
+                    isLoginMode = true;
+                    
+                    nameWrapper.style.display = 'none';
+                    toggleText.textContent = 'Нет аккаунта?';
+                    toggleLink.textContent = 'Зарегистрироваться';
+                    submitBtn.textContent = 'Войти';
+                    
+                    // Показываем сообщение
+                    errorDiv.style.color = '#ff453a';
+                    errorDiv.innerHTML = 'Вы уже зарегистрированы. Введите пароль для входа.';
+                    errorDiv.style.display = 'block';
+                    
+                    // Возвращаем кнопку в рабочее состояние
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    return; // Выходим из функции, не выбрасывая ошибку
+
+                }
+                
                 await signUp(email, password, name || email.split('@')[0]);
                 errorDiv.style.color = '#32d74b';
                 errorDiv.innerHTML = '✅ Успешно! Проверьте почту и нажмите «Подтвердить».';
@@ -82,39 +113,14 @@ export function renderLogin(container) {
                 submitBtn.style.opacity = '1';
                 return;
             }
-            
-            // --- ВМЕСТО RELOAD ЗАПУСКАЕМ АНИМАЦИЮ ---
-            const logo = document.getElementById('login-logo');
-            const form = document.getElementById('login-form');
-            const title = document.querySelector('h2');
-            
-            // Скрываем форму и заголовок
-            if (form) { form.style.opacity = '0'; }
-            if (title) { title.style.opacity = '0'; }
-            
-            // Логотип уменьшается, летит в правый верхний угол, получает тень как в шапке
-            if (logo) {
-                logo.style.transform = 'translate(calc(50vw - 80px), calc(-50vh + 50px)) scale(0.3)';
-                logo.style.boxShadow = 'none';
-                logo.style.borderRadius = '8px';
-            }
-
-            // Ждем завершения анимации (0.8 сек) и перерисовываем приложение
-            setTimeout(() => {
-                if (window.startAppAfterLogin) {
-                    window.startAppAfterLogin();
-                } else {
-                    window.location.reload(); // Fallback, если startAppAfterLogin не найден
-                }
-            }, 800);
-
+            window.location.reload();
         } catch (err) {
             errorDiv.style.color = '#ff453a';
-
+            
             if (err.message === 'Email not confirmed') {
                 errorDiv.innerHTML = `📧 Подтвердите почту. Проверьте письмо. <br><a href="#" id="resend-email" style="color: var(--accent); text-decoration: underline; margin-top: 5px; display: inline-block;">Отправить письмо ещё раз</a>`;
                 errorDiv.style.display = 'block';
-
+                
                 document.getElementById('resend-email')?.addEventListener('click', async (e) => {
                     e.preventDefault();
                     const { error } = await db.auth.resend({ type: 'signup', email });
@@ -134,10 +140,11 @@ export function renderLogin(container) {
                 errorDiv.textContent = err.message || 'Ошибка авторизации';
             }
             errorDiv.style.display = 'block';
-            
-            // Возвращаем кнопку в исходное состояние при ошибке
-            submitBtn.disabled = false;
-            submitBtn.style.opacity = '1';
+        } finally {
+            if (isLoginMode) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            }
         }
     });
 }

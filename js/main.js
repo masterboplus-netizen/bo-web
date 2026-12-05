@@ -7,7 +7,7 @@ import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
-import './brain/index.js'; 
+import './brain/index.js'; // <--- ВОТ ОН, НАШ МОЗГ!
 
 console.log('🚀 main.js успешно загружен!');
 
@@ -45,7 +45,7 @@ window.renderMainMenu = function() {
     window.setNavActive('main');
 };
 
-// --- Кнопки навигации ---
+// --- Кнопки навигации с принудительной подсветкой ---
 window.openFinance = async function() { saveCurrentScreen('finance'); window.setNavActive('finance'); try { const mod = await import('./screens/finance.js'); if (mod && mod.renderFinance) mod.renderFinance(); } catch(e) { alert('Ошибка Финансы: ' + e.message); } };
 window.openDiary = async function() { saveCurrentScreen('diary'); window.setNavActive('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
 window.openCalendar = async function() { saveCurrentScreen('calendar'); window.setNavActive('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
@@ -64,6 +64,7 @@ window.openPhotos = async function() {
     } 
 };
 
+// --- Камера, Плюс, Микрофон ---
 window.openCameraModal = async function() { 
     try {
         const mod = await import('./modals/camera_modal.js');
@@ -76,19 +77,14 @@ window.openAddMenu = function() {
     try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); }
 };
 
+// --- Аккаунт ---
 window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
-// --- ФУНКЦИЯ ЗАПУСКА ПРИЛОЖЕНИЯ (используется в двух местах) ---
-async function startAppLogic() {
-    console.log('🔥 startAppLogic() начал выполняться');
-    
-    // Скрываем сплэш, если он еще есть
-    const splash = document.getElementById('splash-screen');
-    if (splash) splash.style.display = 'none';
-
+async function startApp() {
+    console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
-
+    
     if (!user) {
         document.querySelector('nav').style.display = 'none';
         const header = document.getElementById('app-header');
@@ -97,25 +93,21 @@ async function startAppLogic() {
         renderLogin(document.getElementById('app-content'));
         return;
     }
-
+    
     document.querySelector('nav').style.display = 'flex';
     const header = document.getElementById('app-header');
-    if (header) {
-        header.style.display = 'flex';
-        header.style.opacity = '0'; // Скрываем шапку для плавного появления
-        header.style.transition = 'opacity 0.4s ease';
-    }
+    if (header) header.style.display = 'flex';
     document.body.classList.remove('login-mode');
-
+    
     try {
         const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
         const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
-
+        
         if (avatarDiv) {
             avatarDiv.onclick = async () => {
                 try {
                     const mod = await import('./screens/account/account.js');
-                    if (mod && mod.openAccount) mod.openAccount();
+ if (mod && mod.openAccount) mod.openAccount();
                 } catch (e) { console.error('Ошибка загрузки профиля:', e); }
             };
             if (prof && prof.avatar_url) {
@@ -127,40 +119,32 @@ async function startAppLogic() {
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
-
-    // Плавно показываем шапку после отрисовки
-    if (header) {
-        setTimeout(() => { header.style.opacity = '1'; }, 100);
-    }
-
+    
+    // Инициализация виджета, ассистента и микрофона
     setTimeout(() => initFloatingMenu(), 100);
     if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
     if (typeof initAudioButton === 'function') initAudioButton();
-
+    
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
-// Глобальная функция для вызова из логина после анимации
-window.startAppAfterLogin = () => {
-    startAppLogic();
-};
-
-// Инициализация при загрузке страницы
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
-    startAppLogic();
+    startApp();
     setTimeout(() => window.hideSplash(), 300);
 });
 else {
-    startAppLogic();
+    startApp();
     setTimeout(() => window.hideSplash(), 300);
 }
 
 window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
 window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
 
+// --- ВОЗВРАЩАЕМ НАСТРОЙКИ МЕНЮ И ВИДЖЕТОВ ---
 window.openMenuSettings = openMenuSettings;
 window.openWidgetSettings = openWidgetSettings;
 
+// --- КНОПКА НАЗАД ДЛЯ ПРОФИЛЯ (если её вызывает account.js) ---
 window.goBackToAccount = async () => {
     try {
         const mod = await import('./screens/account/account.js');
@@ -168,6 +152,7 @@ window.goBackToAccount = async () => {
     } catch(e) { console.error('Ошибка возврата в ЛК:', e); }
 };
 
+// --- ДОЛГИЙ ТАП ДЛЯ ПЕРЕСТАНОВКИ КНОПОК В КАПСУЛЕ ---
 document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('capsule-dynamic-items');
     if (!container) return;
