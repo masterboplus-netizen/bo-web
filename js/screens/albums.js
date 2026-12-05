@@ -8,7 +8,7 @@ export async function renderAlbumsTab() {
     try {
         const albums = await fetchAlbums();
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
-        html += `<button onclick="window.createNewAlbum()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px;">+ Создать альбом</button>`;
+        html += `<button onclick="window.createNewAlbum()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px; position: relative; z-index: 10005;">+ Создать альбом</button>`;
         
         if (!albums || albums.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">Альбомов пока нет.</div>';
@@ -46,10 +46,11 @@ export async function renderAlbumsTab() {
 }
 
 export async function createNewAlbum() {
-    window.showPrompt('Создать альбом', 'Введите название...', async (name) => {
-        await createAlbum(name, null);
+    const name = prompt('Введите название альбома:');
+    if (name && name.trim()) {
+        await createAlbum(name.trim(), null);
         renderAlbumsTab();
-    });
+    }
 }
 
 export async function openAlbum(id) {
