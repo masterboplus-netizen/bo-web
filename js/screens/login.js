@@ -8,7 +8,10 @@ export function renderLogin(container) {
             <div style="text-align: center; margin-bottom: 15px;">
                 <img src="icon-192.png" alt="Master&Boss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
             </div>
-            <h2 style="color: var(--fg); margin-bottom: 30px; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
+                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Экосистема строительства</div>
+            </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
 
