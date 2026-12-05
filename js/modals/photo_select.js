@@ -10,18 +10,18 @@ window.exitSelectMode = function() {
 
 window.deleteSelectedPhotos = async function() {
     if (window._selectedPhotos.size === 0) return;
-    if (!confirm('Удалить выбранные фото (' + window._selectedPhotos.size + ')?')) return;
-
-    const idsToDelete = Array.from(window._selectedPhotos);
-    try {
-        const { deletePhotoPermanently } = await import('../api/photos.js');
-        for (const id of idsToDelete) {
-            await deletePhotoPermanently(id);
+    window.showConfirm('Удалить выбранные фото (' + window._selectedPhotos.size + ')?', async () => {
+        const idsToDelete = Array.from(window._selectedPhotos);
+        try {
+            const { deletePhotoPermanently } = await import('../api/photos.js');
+            for (const id of idsToDelete) {
+                await deletePhotoPermanently(id);
+            }
+            window.exitSelectMode();
+        } catch (e) {
+            alert('Ошибка удаления: ' + e.message);
         }
-        window.exitSelectMode();
-    } catch (e) {
-        alert('Ошибка удаления: ' + e.message);
-    }
+    });
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
