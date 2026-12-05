@@ -7,7 +7,7 @@ export async function renderFoldersTab() {
     try {
         const folders = await fetchFolders();
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
-        html += `<button onclick="window.createNewFolder()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px;">+ Создать папку</button>`;
+        html += `<button onclick="window.createNewFolder()" style="width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px; position: relative; z-index: 10005;">+ Создать папку</button>`;
         if (!folders || folders.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">Папок пока нет.</div>';
         } else {
@@ -43,10 +43,52 @@ export async function renderFoldersTab() {
 }
 
 export async function createNewFolder() {
-    window.showPrompt('Создать папку', 'Введите название...', async (name) => {
-        await createFolder(name);
-        renderFoldersTab();
-    });
+    const overlay = document.createElement('div');
+    overlay.id = 'folder-create-overlay';
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; opacity: 0; transition: opacity 0.2s;';
+
+    const modal = document.createElement('div');
+    modal.style.cssText = 'width: 100%; max-width: 400px; background: var(--bg2); border-radius: 16px; padding: 24px; border: 1px solid var(--border); transform: scale(0.9); transition: transform 0.2s;';
+
+    modal.innerHTML = `
+        <h3 style="margin: 0 0 15px 0; color: var(--fg); font-size: 18px;">Новая папка</h3>
+        <input type="text" id="new-folder-name" placeholder="Введите название..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none; margin-bottom: 20px;">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.closeFolderModal()" style="flex: 1; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 10px; font-size: 15px; cursor: pointer;">Отмена</button>
+            <button id="create-folder-submit" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">Создать</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    setTimeout(() => {
+        overlay.style.opacity = '1';
+        modal.style.transform = 'scale(1)';
+        document.getElementById('new-folder-name').focus();
+    }, 10);
+
+    document.getElementById('create-folder-submit').onclick = async () => {
+        const name = document.getElementById('new-folder-name').value.trim();
+        
+        try {
+            await createFolder(name);
+            window.closeFolderModal();
+            renderFoldersTab();
+        } catch (err) {
+            alert('Ошибка создания: ' + err.message);
+        }
+    };
+    
+    overlay.onclick = (e) => { if (e.target === overlay) window.closeFolderModal(); };
+};
+
+window.closeFolderModal = function() {
+    const overlay = document.getElementById('folder-create-overlay');
+    if (overlay) {
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.remove(), 200);
+    }
 };
 
 
