@@ -51,6 +51,20 @@ window.renderMainMenu = function() {
 window.openFinance = async function() { window.hideGalleryCapsule(); saveCurrentScreen('finance'); window.setNavActive('finance'); try { const mod = await import('./screens/finance.js'); if (mod && mod.renderFinance) mod.renderFinance(); } catch(e) { alert('Ошибка Финансы: ' + e.message); } };
 window.openDiary = async function() { window.hideGalleryCapsule(); saveCurrentScreen('diary'); window.setNavActive('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
 window.openCalendar = async function() { window.hideGalleryCapsule(); saveCurrentScreen('calendar'); window.setNavActive('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
+
+window.openNewTask = async function() {
+    try {
+        const mod = await import('./modals/task_create.js');
+        if (mod && mod.openNewTask) {
+            mod.openNewTask();
+        } else {
+            alert('Ошибка: функция openNewTask не найдена');
+        }
+    } catch (e) {
+        alert('Ошибка загрузки формы задачи: ' + e.message);
+    }
+};
+
 window.openTasks = async function() { window.hideGalleryCapsule(); saveCurrentScreen('tasks'); window.setNavActive('tasks'); try { const mod = await import('./screens/tasks.js'); if (mod && mod.renderTasks) mod.renderTasks(); } catch(e) { alert('Ошибка Задачи: ' + e.message); } };
 window.openObjects = async function() { window.hideGalleryCapsule(); saveCurrentScreen('objects'); window.setNavActive('objects'); try { const mod = await import('./screens/objects.js'); if (mod && mod.renderObjects) mod.renderObjects(); } catch(e) { alert('Ошибка Объекты: ' + e.message); } };
 window.openNotepad = async function() { window.hideGalleryCapsule(); saveCurrentScreen('notepad'); window.setNavActive('notepad'); try { const mod = await import('./screens/notepad.js'); if (mod && mod.renderNotepad) mod.renderNotepad(); } catch(e) { alert('Ошибка Блокнот: ' + e.message); } };

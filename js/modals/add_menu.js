@@ -18,27 +18,18 @@ export function openAddMenu() {
     const btn = document.createElement('div');
     btn.style.cssText = 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--bg3); padding: 12px 4px; border-radius: 16px; cursor: pointer; color: var(--fg); transition: background 0.2s;';
     btn.innerHTML = item.svg + `<span style="font-size: 11px; text-align: center; line-height: 1.2;">${item.text}</span>`;
-    
+
     btn.onmouseover = () => btn.style.background = 'var(--border)';
     btn.onmouseout = () => btn.style.background = 'var(--bg3)';
-    
+
     btn.onclick = (e) => {
       e.stopPropagation();
       closeMenu();
-      
-      // Проверяем, есть ли глобальная функция для этого действия
-      else if (item.text === 'Объект' && window.openNewObject) {
-          window.openNewObject();
-      } else if (typeof item.action === 'function') {
-          item.action();
-      } else {
-          alert('Действие не найдено: ' + item.text);
-      }
+      item.action();
     };
     grid.appendChild(btn);
   });
 
-  // Шапка с крестиком (без полоски и текста)
   sheet.innerHTML = `
     <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 16px;">
       <div id="add-menu-close" style="cursor: pointer; padding: 8px; color: var(--fg-dim); background: var(--bg3); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -47,11 +38,10 @@ export function openAddMenu() {
     </div>
   `;
   sheet.appendChild(grid);
-  
+
   document.body.appendChild(overlay);
   document.body.appendChild(sheet);
 
-  // Плавная анимация выезда
   setTimeout(() => {
     overlay.style.opacity = '1';
     sheet.style.transform = 'translateY(0)';
@@ -66,7 +56,6 @@ export function openAddMenu() {
     }, 300);
   }
 
-  // Привязываем закрытие к крестику и фону
   overlay.onclick = closeMenu;
   const closeBtn = document.getElementById('add-menu-close');
   if (closeBtn) closeBtn.onclick = closeMenu;
