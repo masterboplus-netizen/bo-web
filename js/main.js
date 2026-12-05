@@ -138,11 +138,13 @@ async function startApp() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => {
     startApp();
-    setTimeout(() => window.hideSplash(), 300);
+        setTimeout(() => window.hideSplash(), 300);
+    }
 });
 else {
     startApp();
-    setTimeout(() => window.hideSplash(), 300);
+        setTimeout(() => window.hideSplash(), 300);
+    }
 }
 
 window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });

@@ -25,6 +25,17 @@
             transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
         }
     </style>
+
+    <script>
+        if (localStorage.getItem('just_logged_in')) {
+            document.addEventListener('DOMContentLoaded', () => {
+                const splash = document.getElementById('splash-screen');
+                if (splash) splash.style.display = 'none';
+                const content = document.getElementById('app-content');
+                if (content) content.innerHTML = '';
+            });
+        }
+    </script>
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
     
@@ -49,19 +60,7 @@
         </div>
     </div>
 
-    <div id="app-content" style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 120px;">
-        <div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">
-            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 60px;">
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-                <div style="aspect-ratio: 1; background: var(--bg3); border-radius: 8px; animation: pulse 1.5s infinite;"></div>
-            </div>
-        </div>
+    <div id="app-content" style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 120px;"></div>
     </div>
 
     <nav style="position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; align-items: center; padding: 10px 0; background: var(--bg2); border-top: 1px solid var(--border); z-index: 10001;">
@@ -97,7 +96,7 @@
 
     
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-<script type="module" src="js/main.js?v=106"></script>
+<script type="module" src="js/main.js?v=107"></script>
     
 
     <div id="gallery-global-capsule" style="display: none; position: fixed; bottom: 100px; left: 0; width: 100%; justify-content: center; z-index: 10002; pointer-events: none;">
