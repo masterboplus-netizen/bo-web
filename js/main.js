@@ -13,6 +13,20 @@ import './brain/index.js';
 
 console.log('🚀 main.js успешно загружен!');
 
+
+window.openNewTask = async function() {
+    try {
+        const mod = await import('./modals/task_create.js');
+        if (mod && mod.openNewTask) {
+            mod.openNewTask();
+        } else {
+            alert('Ошибка: функция openNewTask не найдена в модуле');
+        }
+    } catch (e) {
+        alert('Ошибка загрузки формы задачи: ' + e.message);
+    }
+};
+
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
 
 window.setNavActive = function(tabId) {
@@ -93,7 +107,7 @@ window.openAddMenu = function() {
 };
 
 window.openNewObject = openNewObject;
-window.openNewTask = openNewTask;
+// window.openNewTask = openNewTask;
 
 window.openAccount = async () => {
     window.hideGalleryCapsule(); try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
