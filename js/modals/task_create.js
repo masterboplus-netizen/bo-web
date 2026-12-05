@@ -207,7 +207,7 @@ export async function saveNewTask() {
     }
 }
 
-window.openNewTask = openNewTask;
+
 window.saveNewTask = saveNewTask;
 
 window.toggleNewTaskDeadlineType = function(type) {
@@ -236,3 +236,6 @@ window.setNewTaskQuickDate = function(val) {
     const el = document.getElementById('new-task-deadline-start');
     if (el) el.textContent = d.toLocaleDateString('ru-RU');
 };
+
+
+window.openNewTask = openNewTask;
