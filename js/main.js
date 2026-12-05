@@ -6,6 +6,7 @@ import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
+import { openNewObject } from './modals/object_create.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
 import './brain/index.js';
 
@@ -89,6 +90,8 @@ window.openCameraModal = async function() {
 window.openAddMenu = function() {
     try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); }
 };
+
+window.openNewObject = openNewObject;
 
 window.openAccount = async () => {
     window.hideGalleryCapsule(); try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
