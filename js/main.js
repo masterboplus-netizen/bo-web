@@ -7,7 +7,6 @@ import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { openNewObject } from './modals/object_create.js';
-import { openNewTask } from './modals/task_create.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
 import './brain/index.js';
 
@@ -95,7 +94,6 @@ window.openAddMenu = function() {
 };
 
 window.openNewObject = openNewObject;
-window.openNewTask = openNewTask;
 // 
 
 window.openAccount = async () => {
