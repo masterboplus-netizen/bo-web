@@ -104,7 +104,17 @@ window.openCreateAlbumModal = function() {
 
     modal.innerHTML = `
         <h3 style="margin: 0 0 15px 0; color: var(--fg); font-size: 18px;">Новый альбом</h3>
-        <input type="text" id="new-album-name" placeholder="Введите название..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none; margin-bottom: 20px;">
+        <input type="text" id="new-album-name" placeholder="Введите название..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none; margin-bottom: 15px;">
+        
+        <div style="margin-bottom: 20px;">
+            <button onclick="document.getElementById('new-album-files').click()" style="width: 100%; padding: 12px; background: var(--bg3); border: 1px dashed var(--fg-dim); color: var(--fg); border-radius: 10px; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Добавить фото
+            </button>
+            <input type="file" id="new-album-files" accept="image/*" multiple style="display: none;" onchange="window.handleNewAlbumFiles(event)">
+            <div id="new-album-preview" style="display: flex; gap: 5px; overflow-x: auto; margin-top: 10px;"></div>
+        </div>
+
         <div style="display: flex; gap: 10px;">
             <button onclick="window.closeAlbumModal()" style="flex: 1; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 10px; font-size: 15px; cursor: pointer;">Отмена</button>
             <button id="create-album-submit" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer;">Создать</button>
