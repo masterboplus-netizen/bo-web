@@ -2,7 +2,35 @@ import { db } from '../api/supabase.js';
 
 function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, function(m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+    });
+}
+
+// Функция сжатия фото перед загрузкой
+async function compressImage(file, maxWidth = 1200) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+            const img = new Image();
+            img.src = event.target.result;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.8);
+            };
+            img.onerror = () => resolve(file);
+        };
+        reader.onerror = () => resolve(file);
     });
 }
 
@@ -11,7 +39,7 @@ export function openNewTask() {
     const today = new Date().toISOString().split('T')[0];
 
     container.innerHTML = `
-        <div style="padding: 20px; max-width: 500px; margin: 0 auto;">
+        <div style="padding: 20px; max-width: 500px; margin: 0 auto; position: relative; z-index: 10005;">
             <div style="margin-bottom: 15px;">
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Название *</label>
                 <input type="text" id="new-task-title" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Например: Приклеить плитку">
@@ -40,7 +68,7 @@ export function openNewTask() {
                     </div>
                 </div>
                 <div id="new-deadline-single" style="display: block;">
-                    <div id="new-task-deadline-start" onclick="window.openCustomCalendar('new-task')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${today.split('-').reverse().join('.')}</div>
+                    <div id="new-task-deadline-start" onclick="alert('Календарь в разработке, используйте кнопки быстрого выбора')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${today.split('-').reverse().join('.')}</div>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px;">
                         <button onclick="window.setNewTaskQuickDate('today')" style="padding: 6px 10px; border-radius: 16px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 11px; cursor: pointer;">Сегодня</button>
                         <button onclick="window.setNewTaskQuickDate('tomorrow')" style="padding: 6px 10px; border-radius: 16px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 11px; cursor: pointer;">Завтра</button>
@@ -50,8 +78,8 @@ export function openNewTask() {
                 </div>
                 <div id="new-deadline-range" style="display: none;">
                     <div style="display: flex; gap: 10px;">
-                        <div id="new-task-deadline-start-range" onclick="window.openCustomCalendar('new-task-range')" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">Начало</div>
-                        <div id="new-task-deadline-end" onclick="window.openCustomCalendar('new-task-end')" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">Конец</div>
+                        <div id="new-task-deadline-start-range" onclick="alert('Календарь в разработке')" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">Начало</div>
+                        <div id="new-task-deadline-end" onclick="alert('Календарь в разработке')" style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">Конец</div>
                     </div>
                 </div>
             </div>
@@ -67,27 +95,17 @@ export function openNewTask() {
                 </div>
             </div>
 
-            <button onclick="window.saveNewTask()" style="width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px;">Сохранить</button>
+            <button onclick="window.saveNewTask()" style="width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; position: relative; z-index: 10005;">Сохранить</button>
             <button onclick="window.openTasks()" style="width: 100%; padding: 14px; background: transparent; color: var(--fg-dim); border: none; border-radius: 12px; font-size: 14px; cursor: pointer;">Отмена</button>
         </div>
     `;
 }
 
-window.applyQuickDate = function(val) {
-    if (!val) return;
-    const d = new Date();
-    if (val === 'tomorrow') { d.setDate(d.getDate() + 1); }
-    else if (val === 'plus3') { d.setDate(d.getDate() + 3); }
-    else if (val === 'plus7') { d.setDate(d.getDate() + 7); }
-    document.getElementById('new-task-deadline-start').value = d.toISOString().split('T')[0];
-    document.getElementById('new-task-quick-date').value = '';
-};
-
 window.handlePhotoAttach = function(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
-        if (file.size > 3 * 1024 * 1024) {
-            alert('Фото слишком большое (больше 3 МБ). Пожалуйста, выберите фото меньшего размера.');
+        if (file.size > 10 * 1024 * 1024) {
+            alert('Фото слишком большое (больше 10 МБ). Пожалуйста, выберите фото меньшего размера.');
             input.value = '';
             document.getElementById('photo-preview').style.display = 'none';
             return;
@@ -114,7 +132,7 @@ export async function saveNewTask() {
     const isSingle = single ? single.style.display !== 'none' : true;
     let dateStart = null;
     let dateEnd = null;
-    
+
     if (isSingle) {
         const el = document.getElementById('new-task-deadline-start');
         if (el && el.textContent !== 'Выберите дату') {
@@ -137,13 +155,15 @@ export async function saveNewTask() {
     let photoUrl = null;
     const photoInput = document.getElementById('new-task-photo');
 
-    // 1. Загружаем фото (если есть)
     if (photoInput && photoInput.files && photoInput.files[0]) {
         const file = photoInput.files[0];
+        
+        // Сжимаем фото
+        const compressedBlob = await compressImage(file);
         const fileName = `task_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
 
         try {
-            const { data, error } = await db.storage.from('photos').upload(fileName, file);
+            const { data, error } = await db.storage.from('photos').upload(fileName, compressedBlob, { contentType: 'image/jpeg' });
             if (error) throw error;
             const { data: urlData } = db.storage.from('photos').getPublicUrl(fileName);
             photoUrl = urlData.publicUrl;
@@ -154,7 +174,6 @@ export async function saveNewTask() {
     }
 
     try {
-        // 2. Создаем задачу
         const { data: newTask, error: taskError } = await db.from('tasks').insert([{
             title: title,
             description: desc || null,
@@ -162,12 +181,11 @@ export async function saveNewTask() {
             deadline_start: dateStart || null,
             deadline_end: dateEnd || null,
             status: 'active',
-            photo_url: photoUrl // Оставляем для совместимости
+            photo_url: photoUrl
         }]).select().single();
 
         if (taskError) throw taskError;
 
-        // 3. Если фото было, создаем его в базе и привязываем к задаче
         if (photoUrl && newTask) {
             const { data: photoData, error: photoErr } = await db.from('photos').insert([{
                 photo_url: photoUrl,
@@ -208,4 +226,13 @@ window.toggleNewTaskDeadlineType = function(type) {
         if (btnRange) { btnRange.style.background = 'var(--accent)'; btnRange.style.color = 'white'; }
         if (btnSingle) { btnSingle.style.background = 'transparent'; btnSingle.style.color = 'var(--fg-dim)'; }
     }
+};
+
+window.setNewTaskQuickDate = function(val) {
+    const d = new Date();
+    if (val === 'tomorrow') d.setDate(d.getDate() + 1);
+    if (val === 'plus3') d.setDate(d.getDate() + 3);
+    if (val === 'plus7') d.setDate(d.getDate() + 7);
+    const el = document.getElementById('new-task-deadline-start');
+    if (el) el.textContent = d.toLocaleDateString('ru-RU');
 };
