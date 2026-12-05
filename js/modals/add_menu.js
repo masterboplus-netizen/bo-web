@@ -27,9 +27,7 @@ export function openAddMenu() {
       closeMenu();
       
       // Проверяем, есть ли глобальная функция для этого действия
-      if (item.text === 'Задача' && window.openTasks) {
-          window.openTasks();
-      } else if (item.text === 'Объект' && window.openNewObject) {
+      else if (item.text === 'Объект' && window.openNewObject) {
           window.openNewObject();
       } else if (typeof item.action === 'function') {
           item.action();
