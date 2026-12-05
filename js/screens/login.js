@@ -73,13 +73,7 @@ export function renderLogin(container) {
         }, 10);
 
         // Перезагружаем через 650 мс
-        // Принудительно скрываем оверлей через 3 секунды, если что-то пошло не так
-        const safetyTimeout = setTimeout(() => {
-            const el = document.getElementById('login-transition-splash');
-            if (el) el.remove();
-        }, 3000);
-
-        // Перезагружаем страницу с флагом (чтобы не было старой анимации)
+        // Перезагружаем страницу
         setTimeout(() => {
             localStorage.setItem('just_logged_in', 'true');
             window.location.reload();
