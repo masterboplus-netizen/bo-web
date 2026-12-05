@@ -61,6 +61,7 @@ window.openPhotos = async function() {
 };
 
 // --- Ленивая загрузка модалок для кнопки Плюс ---
+window.openMenu = openMenu;
 window.openNewTask = async function() {
     try {
         const mod = await import('./modals/task_create.js');
