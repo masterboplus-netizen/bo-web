@@ -26,16 +26,7 @@
         }
     </style>
 
-    <script>
-        if (localStorage.getItem('just_logged_in')) {
-            document.addEventListener('DOMContentLoaded', () => {
-                const splash = document.getElementById('splash-screen');
-                if (splash) splash.style.display = 'none';
-                const content = document.getElementById('app-content');
-                if (content) content.innerHTML = '';
-            });
-        }
-    </script>
+    
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
     
@@ -96,7 +87,7 @@
 
     
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-<script type="module" src="js/main.js?v=109"></script>
+<script type="module" src="js/main.js?v=110"></script>
     
 
     <div id="gallery-global-capsule" style="display: none; position: fixed; bottom: 100px; left: 0; width: 100%; justify-content: center; z-index: 10002; pointer-events: none;">
