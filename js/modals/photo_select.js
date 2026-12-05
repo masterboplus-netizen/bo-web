@@ -1,5 +1,6 @@
 window._selectedPhotos = new Set();
 window._selectMode = false;
+window._isLongPress = false;
 
 window.exitSelectMode = function() {
     window._selectMode = false;
@@ -24,6 +25,12 @@ window.deleteSelectedPhotos = async function() {
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
+    // Если было долгое нажатие, игнорируем этот клик
+    if (window._isLongPress) {
+        window._isLongPress = false;
+        return;
+    }
+
     // Если режим выделения НЕ включен - открываем фото
     if (!window._selectMode) {
         window.openFullGallery(globalIdx);
@@ -64,8 +71,11 @@ document.addEventListener('pointerdown', function(e) {
     const cell = e.target.closest('.photo-cell');
     if (!cell || window._selectMode) return;
 
+    window._isLongPress = false;
     window._longPressTimer = setTimeout(() => {
+        window._isLongPress = true;
         window._selectMode = true;
+        
         if (navigator.vibrate) navigator.vibrate(50);
 
         const panel = document.getElementById('selection-panel');
@@ -84,7 +94,7 @@ document.addEventListener('pointerdown', function(e) {
             // Сразу выделяем текущее фото
             window.handlePhotoClick(null, cell, cell.dataset.id);
         }
-    }, 800); // 800 мс долгое нажатие
+    }, 600); // 600 мс долгое нажатие
 }, { passive: true });
 
 document.addEventListener('pointerup', function() {
