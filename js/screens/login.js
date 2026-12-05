@@ -74,6 +74,7 @@ export function renderLogin(container) {
 
         // Перезагружаем через 650 мс
         setTimeout(() => {
+            localStorage.setItem('just_logged_in', 'true');
             window.location.reload();
         }, 650);
     }

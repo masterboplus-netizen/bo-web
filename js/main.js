@@ -23,6 +23,14 @@ window.setNavActive = function(tabId) {
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
     const logo = document.getElementById('splash-logo');
+    
+    // Если мы только что вошли, пропускаем анимацию и сразу скрываем сплэш
+    if (localStorage.getItem('just_logged_in')) {
+        localStorage.removeItem('just_logged_in');
+        if (splash) splash.style.display = 'none';
+        return;
+    }
+
     if (splash && logo) {
         logo.style.width = '120px';
         logo.style.height = '120px';
