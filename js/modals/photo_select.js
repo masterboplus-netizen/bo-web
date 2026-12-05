@@ -5,7 +5,7 @@ window._isLongPress = false;
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
-    if (window.renderPhotos) window.renderPhotos();
+    if (window.renderPhotos) window.openPhotos();
 };
 
 window.deleteSelectedPhotos = async function() {
