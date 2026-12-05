@@ -91,3 +91,9 @@ html {
     height: 100%;
     overflow: hidden;
 }
+
+/* Фикс для клавиатуры в модальных окнах */
+#album-create-overlay, #folder-create-overlay {
+    align-items: flex-start !important;
+    padding-top: 20vh !important;
+}
