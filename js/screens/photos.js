@@ -7,28 +7,31 @@ window._galleryFilter = 'all';
 window._galleryPhotos = [];
 window._galleryIndex = 0;
 
+window.updateGalleryTabs = function(activeTab) {
+    const tabs = ['photos', 'albums', 'folders'];
+    tabs.forEach(tab => {
+        const btn = document.getElementById('tab-btn-' + tab);
+        if (btn) {
+            if (tab === activeTab) {
+                btn.style.background = 'var(--accent)';
+                btn.style.color = 'white';
+                btn.style.fontWeight = 'bold';
+            } else {
+                btn.style.background = 'transparent';
+                btn.style.color = 'var(--fg-dim)';
+                btn.style.fontWeight = 'normal';
+            }
+        }
+    });
+};
+
 export async function renderPhotos() {
     const currentTab = window._galleryTab || 'photos';
     
     // Управляем капсулой
     const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) {
-        capsule.style.display = 'flex';
-        ['photos', 'albums', 'folders'].forEach(tab => {
-            const btn = document.getElementById('tab-btn-' + tab);
-            if (btn) {
-                if (tab === currentTab) {
-                    btn.style.background = 'var(--accent)';
-                    btn.style.color = 'white';
-                    btn.style.fontWeight = 'bold';
-                } else {
-                    btn.style.background = 'transparent';
-                    btn.style.color = 'var(--fg-dim)';
-                    btn.style.fontWeight = 'normal';
-                }
-            }
-        });
-    }
+    if (capsule) capsule.style.display = 'flex';
+    window.updateGalleryTabs(currentTab);
 
     if (currentTab === 'albums') return renderAlbumsTab();
     if (currentTab === 'folders') return renderFoldersTab();
@@ -63,6 +66,7 @@ export async function renderPhotos() {
 
 window.switchGalleryTab = function(tab) { 
     window._galleryTab = tab; 
+    window.updateGalleryTabs(tab);
     if (tab === 'photos') renderPhotos(); 
     else if (tab === 'albums') renderAlbumsTab();
     else if (tab === 'folders') renderFoldersTab();
