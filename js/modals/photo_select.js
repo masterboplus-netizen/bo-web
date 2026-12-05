@@ -4,10 +4,7 @@ window._selectMode = false;
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
-    
-    if (window.renderPhotos) {
-        window.renderPhotos();
-    }
+    if (window.renderPhotos) window.renderPhotos();
 };
 
 window.deleteSelectedPhotos = async function() {
@@ -27,31 +24,42 @@ window.deleteSelectedPhotos = async function() {
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
-    if (window._selectMode) {
-        const safeId = Number(photoId);
-        const check = el.querySelector('.checkmark');
-
-        if (window._selectedPhotos.has(safeId)) {
-            window._selectedPhotos.delete(safeId);
-            if (check) { check.style.background = 'rgba(0,0,0,0.3)'; check.innerHTML = ''; }
-        } else {
-            if (window._selectedPhotos.size >= 10) { alert('Максимум 10 фото'); return; }
-            window._selectedPhotos.add(safeId);
-            if (check) { check.style.background = 'var(--accent)'; check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
-        }
-
-        const counter = document.querySelector('.select-counter');
-        if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
-
-        if (window._selectedPhotos.size === 0) {
-            window.exitSelectMode();
-        }
-
-    } else {
+    // Если режим выделения НЕ включен - открываем фото
+    if (!window._selectMode) {
         window.openFullGallery(globalIdx);
+        return;
+    }
+
+    // Режим выделения включен - ставим/снимаем галочку
+    const safeId = Number(photoId);
+    const check = el.querySelector('.checkmark');
+
+    if (window._selectedPhotos.has(safeId)) {
+        window._selectedPhotos.delete(safeId);
+        if (check) { 
+            check.style.background = 'rgba(0,0,0,0.3)'; 
+            check.innerHTML = ''; 
+        }
+    } else {
+        if (window._selectedPhotos.size >= 10) { alert('Максимум 10 фото'); return; }
+        window._selectedPhotos.add(safeId);
+        if (check) { 
+            check.style.background = 'var(--accent)'; 
+            check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; 
+        }
+    }
+
+    // Обновляем счетчик
+    const counter = document.querySelector('.select-counter');
+    if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
+
+    // Если сняли все галочки - выходим
+    if (window._selectedPhotos.size === 0) {
+        window.exitSelectMode();
     }
 };
 
+// Обработка долгого нажатия
 document.addEventListener('pointerdown', function(e) {
     const cell = e.target.closest('.photo-cell');
     if (!cell || window._selectMode) return;
@@ -64,19 +72,19 @@ document.addEventListener('pointerdown', function(e) {
         if (panel) {
             panel.style.display = 'flex';
             
-            const gridContainers = document.querySelectorAll('.photo-cell');
-            gridContainers.forEach(c => {
+            // Включаем стили выделения для всех фото
+            document.querySelectorAll('.photo-cell').forEach(c => {
                 c.style.transform = 'scale(0.85)';
                 c.style.borderRadius = '12px';
                 c.style.boxShadow = '0 2px 8px rgba(0,0,0,0.5)';
-                
                 const check = c.querySelector('.checkmark');
                 if (check) check.style.display = 'flex';
             });
             
+            // Сразу выделяем текущее фото
             window.handlePhotoClick(null, cell, cell.dataset.id);
         }
-    }, 800);
+    }, 800); // 800 мс долгое нажатие
 }, { passive: true });
 
 document.addEventListener('pointerup', function() {
