@@ -8,9 +8,7 @@ export async function signIn(email, password) {
 
 export async function signUp(email, password, name) {
     const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: { data: { name } }
+        email, password, options: { data: { name } }
     });
     if (error) throw error;
     return data.user;
@@ -23,20 +21,14 @@ export async function signOut() {
 
 export async function getCurrentUser() {
     try {
-        // Добавляем таймаут 4 секунды, чтобы не висеть вечно
         const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Timeout')), 4000)
+            setTimeout(() => reject(new Error('Timeout')), 3000)
         );
-        
-        const { data: { user } } = await Promise.race([
-            db.auth.getUser(),
-            timeoutPromise
-        ]);
-        
+        const { data: { user } } = await Promise.race([db.auth.getUser(), timeoutPromise]);
         return user;
     } catch (e) {
-        console.warn('Ошибка или таймаут при получении пользователя:', e.message);
-        return null; // Возвращаем null, чтобы приложение показало логин
+        console.warn('Ошибка или таймаут получения пользователя:', e.message);
+        return null;
     }
 }
 
@@ -46,14 +38,11 @@ export async function getCurrentUserId() {
 }
 
 export function onAuthStateChange(callback) {
-    return db.auth.onAuthStateChange((event, session) => {
-        callback(event, session);
-    });
+    return db.auth.onAuthStateChange((event, session) => { callback(event, session); });
 }
 
 export async function getProfile() {
     const user = await getCurrentUser();
-    if (!user) return null;
     const { data, error } = await db.from('profiles').select('*').eq('id', user.id).single();
     if (error) throw error;
     return data;

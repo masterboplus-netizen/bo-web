@@ -85,7 +85,7 @@ async function startApp() {
     const user = await getCurrentUser();
 
     if (!user) {
-        document.querySelector('nav').style.display = 'none';
+        // document.querySelector('nav').style.display = 'none';
         const header = document.getElementById('app-header');
         if (header) header.style.display = 'none';
         document.body.classList.add('login-mode');
