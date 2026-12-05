@@ -10,6 +10,18 @@ import { openNewObject } from './modals/object_create.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
 import './brain/index.js';
 
+// СТРАХОВКА: Если через 3 секунды сплэш все еще висит, принудительно его скрываем
+setTimeout(() => {
+    const splash = document.getElementById('splash-screen');
+    if (splash && splash.style.display !== 'none') {
+        console.warn('Принудительное скрытие сплэша (страховка)');
+        splash.style.opacity = '0';
+        setTimeout(() => splash.style.display = 'none', 600);
+    }
+}, 3000);
+
+
+
 console.log('🚀 main.js успешно загружен!');
 
 
