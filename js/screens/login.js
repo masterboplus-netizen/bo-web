@@ -73,9 +73,15 @@ export function renderLogin(container) {
         }, 10);
 
         // Перезагружаем через 650 мс
+        // Запускаем загрузку приложения в фоне одновременно с анимацией
+        if (window.startApp) {
+            window.startApp();
+        }
+
+        // По окончании анимации убираем оверлей
         setTimeout(() => {
-            localStorage.setItem('just_logged_in', 'true');
-            window.location.reload();
+            splash.style.opacity = '0';
+            setTimeout(() => splash.remove(), 300);
         }, 650);
     }
 

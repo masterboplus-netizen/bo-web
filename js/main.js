@@ -89,7 +89,7 @@ window.openAddMenu = function() {
 window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
-async function startApp() {
+window.startApp = async function() {
     console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
     
