@@ -9,8 +9,21 @@ export function renderFullGallery(container, photos, index) {
     const monthName = date.toLocaleString('ru-RU', { month: 'long' });
     const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
+    // Скрываем капсулу (сворачиваем)
     const capsule = document.getElementById('gallery-global-capsule');
     if (capsule) capsule.style.display = 'none';
+    
+    // Сворачиваем правую капсулу (меню) через язычок
+    const toggleBtn = document.getElementById('toggle-capsule');
+    if (toggleBtn) {
+        const isExpanded = toggleBtn.querySelector('svg').style.transform !== 'rotate(180deg)';
+        if (isExpanded) {
+            toggleBtn.click();
+            window._capsuleWasExpanded = true;
+        } else {
+            window._capsuleWasExpanded = false;
+        }
+    }
 
     container.innerHTML = `
         <div style="position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; background: #000; overflow: hidden;">

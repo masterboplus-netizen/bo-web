@@ -101,8 +101,18 @@ window.handleGalleryScroll = function(e) {
 
 window.openPhotos = function() { 
     window._galleryTab = 'photos'; 
+    
+    // Показываем капсулу (разворачиваем)
     const capsule = document.getElementById('gallery-global-capsule');
     if (capsule) capsule.style.display = 'flex';
+    
+    // Разворачиваем правую капсулу (меню), если она была свернута
+    const toggleBtn = document.getElementById('toggle-capsule');
+    if (toggleBtn && window._capsuleWasExpanded) {
+        toggleBtn.click();
+        window._capsuleWasExpanded = false;
+    }
+    
     window.renderPhotos(); 
 };
 
