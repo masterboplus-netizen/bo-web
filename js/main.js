@@ -106,6 +106,7 @@ window.openAddMenu = function() {
 };
 
 window.openNewObject = openNewObject;
+window.openNewTask = openNewTask;
 
 window.openNewTask = async function() {
     try {
