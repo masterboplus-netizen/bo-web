@@ -23,9 +23,19 @@ export function openAddMenu() {
     btn.onmouseout = () => btn.style.background = 'var(--bg3)';
     
     btn.onclick = (e) => {
-      e.stopPropagation(); // Останавливаем клик, чтобы он не улетал на фон
+      e.stopPropagation();
       closeMenu();
-      item.action();
+      
+      // Проверяем, есть ли глобальная функция для этого действия
+      if (item.text === 'Задача' && window.openTasks) {
+          window.openTasks();
+      } else if (item.text === 'Объект' && window.openNewObject) {
+          window.openNewObject();
+      } else if (typeof item.action === 'function') {
+          item.action();
+      } else {
+          alert('Действие не найдено: ' + item.text);
+      }
     };
     grid.appendChild(btn);
   });
