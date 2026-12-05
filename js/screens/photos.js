@@ -186,30 +186,27 @@ window.handleGalleryScroll = function(e) {
     }
 };
 
-window.openPhotos = function() { window._galleryTab = 'photos'; window.renderPhotos(); };
+window.openPhotos = function() { 
+        window._galleryTab = 'photos'; 
+        const capsule = document.getElementById('gallery-global-capsule');
+        if (capsule) capsule.style.display = 'flex';
+        window.renderPhotos(); 
+    };
 window.openFullGallery = function(index) { window._galleryIndex = index; renderFullGallery(); };
 
 function renderFullGallery() {
     const photos = window._galleryPhotos;
     const container = document.getElementById('app-content');
     const photo = photos[window._galleryIndex];
-    if (!photo) { window.openPhotos(); return; }
     const url = getPublicUrl(photo.storage_path);
 
-    // Убираем капсулу и растягиваем фото на весь экран
+    // Скрываем капсулу в режиме просмотра
     const capsule = document.getElementById('gallery-global-capsule');
     if (capsule) capsule.style.display = 'none';
 
     container.innerHTML = `
-        <div style="padding: 0; margin: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; background: #000; overflow: hidden; touch-action: pan-y;">
-            <div style="position: absolute; top: 20px; left: 20px; z-index: 10;">
-                <button onclick="window.openPhotos()" style="background: rgba(0,0,0,0.5); border: none; color: white; cursor: pointer; padding: 10px; border-radius: 50%;">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                </button>
-            </div>
-            <div style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
-                <img src="${url}" style="max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none;">
-            </div>
+        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #000; overflow: hidden;">
+            <img src="${url}" style="max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none;">
         </div>
     `;
 }
