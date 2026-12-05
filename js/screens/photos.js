@@ -8,30 +8,34 @@ window._galleryPhotos = [];
 window._galleryIndex = 0;
 
 export async function renderPhotos() {
-    window._galleryTab = 'photos'; 
     const currentTab = window._galleryTab || 'photos';
+    
+    // Если выбрана вкладка альбомов или папок — сразу передаем управление им
     if (currentTab === 'albums') return renderAlbumsTab();
     if (currentTab === 'folders') return renderFoldersTab();
 
+    window._galleryTab = 'photos'; 
     if (window.setNavActive) window.setNavActive('photos');
 
     const container = document.getElementById('app-content');
     
+    // 1. Пытаемся взять из кэша
     const cachedPhotos = localStorage.getItem('gallery_cache');
     if (cachedPhotos) {
         try {
             window._galleryPhotos = JSON.parse(cachedPhotos);
-            renderGrid(container, currentTab);
+            renderGrid(container, 'photos'); 
         } catch(e) {}
     } else {
         renderSkeleton(container);
     }
 
+    // 2. В фоне загружаем свежие данные
     try {
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
         localStorage.setItem('gallery_cache', JSON.stringify(window._galleryPhotos));
-        renderGrid(container, currentTab);
+        renderGrid(container, 'photos');
     } catch (err) {
         console.error(err);
         if (!cachedPhotos) {
@@ -40,6 +44,19 @@ export async function renderPhotos() {
     }
 }
 
+// Глобальная функция переключения вкладок
+window.switchGalleryTab = function(tab) { 
+    window._galleryTab = tab; 
+    if (tab === 'photos') {
+        renderPhotos(); 
+    } else if (tab === 'albums') {
+        renderAlbumsTab();
+    } else if (tab === 'folders') {
+        renderFoldersTab();
+    }
+};
+
+// Отрисовка скелетона (пока грузится)
 function renderSkeleton(container) {
     let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
     html += `<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 60px;">`;
@@ -58,6 +75,7 @@ function renderSkeleton(container) {
     container.innerHTML = html;
 }
 
+// Отрисовка реальной сетки
 function renderGrid(container, currentTab) {
     let filtered = window._galleryPhotos;
     const filter = window._galleryFilter || 'all';
@@ -170,8 +188,7 @@ window.handleGalleryScroll = function(e) {
     }
 };
 
-window.openPhotos = function() { window.renderPhotos(); };
-window.switchGalleryTab = function(tab) { window._galleryTab = tab; if (window.renderPhotos) window.renderPhotos(); };
+window.openPhotos = function() { window._galleryTab = 'photos'; window.renderPhotos(); };
 window.openFullGallery = function(index) { window._galleryIndex = index; renderFullGallery(); };
 
 function renderFullGallery() {
