@@ -25,48 +25,36 @@ window.deleteSelectedPhotos = async function() {
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
-    // Если было долгое нажатие, игнорируем этот клик
     if (window._isLongPress) {
         window._isLongPress = false;
         return;
     }
 
-    // Если режим выделения НЕ включен - открываем фото
     if (!window._selectMode) {
         window.openFullGallery(globalIdx);
         return;
     }
 
-    // Режим выделения включен - ставим/снимаем галочку
     const safeId = Number(photoId);
     const check = el.querySelector('.checkmark');
 
     if (window._selectedPhotos.has(safeId)) {
         window._selectedPhotos.delete(safeId);
-        if (check) { 
-            check.style.background = 'rgba(0,0,0,0.3)'; 
-            check.innerHTML = ''; 
-        }
+        if (check) { check.style.background = 'rgba(0,0,0,0.3)'; check.innerHTML = ''; }
     } else {
         if (window._selectedPhotos.size >= 10) { alert('Максимум 10 фото'); return; }
         window._selectedPhotos.add(safeId);
-        if (check) { 
-            check.style.background = 'var(--accent)'; 
-            check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; 
-        }
+        if (check) { check.style.background = 'var(--accent)'; check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'; }
     }
 
-    // Обновляем счетчик
     const counter = document.querySelector('.select-counter');
-    if (counter) counter.textContent = 'Выбрано: ' + window._selectedPhotos.size;
+    if (counter) counter.textContent = window._selectedPhotos.size;
 
-    // Если сняли все галочки - выходим
     if (window._selectedPhotos.size === 0) {
         window.exitSelectMode();
     }
 };
 
-// Обработка долгого нажатия
 document.addEventListener('pointerdown', function(e) {
     const cell = e.target.closest('.photo-cell');
     if (!cell || window._selectMode) return;
@@ -75,26 +63,39 @@ document.addEventListener('pointerdown', function(e) {
     window._longPressTimer = setTimeout(() => {
         window._isLongPress = true;
         window._selectMode = true;
-        
+
         if (navigator.vibrate) navigator.vibrate(50);
 
-        const panel = document.getElementById('selection-panel');
+        // Показываем верхнюю панель и меняем кнопки
+        const panel = document.getElementById('gallery-sticky-header');
         if (panel) {
-            panel.style.display = 'flex';
-            
-            // Включаем стили выделения для всех фото
-            document.querySelectorAll('.photo-cell').forEach(c => {
-                c.style.transform = 'scale(0.85)';
-                c.style.borderRadius = '12px';
-                c.style.boxShadow = '0 2px 8px rgba(0,0,0,0.5)';
-                const check = c.querySelector('.checkmark');
-                if (check) check.style.display = 'flex';
-            });
-            
-            // Сразу выделяем текущее фото
-            window.handlePhotoClick(null, cell, cell.dataset.id);
+            // Показываем крестик и счетчик
+            const leftDiv = panel.children[0];
+            if (leftDiv) {
+                const btn = leftDiv.querySelector('button');
+                const span = leftDiv.querySelector('span');
+                if (btn) btn.style.display = 'block';
+                if (span) span.style.display = 'block';
+            }
+            // Показываем кнопку удалить
+            const rightDiv = panel.children[2];
+            if (rightDiv) {
+                const btn = rightDiv.querySelector('button[onclick*="deleteSelectedPhotos"]');
+                if (btn) btn.style.display = 'block';
+            }
         }
-    }, 600); // 600 мс долгое нажатие
+
+        // Включаем стили выделения для всех фото
+        document.querySelectorAll('.photo-cell').forEach(c => {
+            c.style.transform = 'scale(0.85)';
+            c.style.borderRadius = '12px';
+            c.style.boxShadow = '0 2px 8px rgba(0,0,0,0.5)';
+            const check = c.querySelector('.checkmark');
+            if (check) check.style.display = 'flex';
+        });
+
+        window.handlePhotoClick(null, cell, cell.dataset.id);
+    }, 600);
 }, { passive: true });
 
 document.addEventListener('pointerup', function() {
