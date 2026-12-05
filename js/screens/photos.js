@@ -17,28 +17,21 @@ export async function renderPhotos() {
 
     const container = document.getElementById('app-content');
     
-    // 1. Пытаемся взять из кэша
     const cachedPhotos = localStorage.getItem('gallery_cache');
     if (cachedPhotos) {
         try {
             window._galleryPhotos = JSON.parse(cachedPhotos);
-            renderGrid(container); // Мгновенно рисуем из кэша
+            renderGrid(container, currentTab);
         } catch(e) {}
     } else {
-        // Если кэша нет, рисуем скелетон (плейсхолдеры)
         renderSkeleton(container);
     }
 
-    // 2. В фоне загружаем свежие данные
     try {
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
-        
-        // Сохраняем в кэш
         localStorage.setItem('gallery_cache', JSON.stringify(window._galleryPhotos));
-        
-        // Обновляем сетку (если были изменения)
-        renderGrid(container);
+        renderGrid(container, currentTab);
     } catch (err) {
         console.error(err);
         if (!cachedPhotos) {
@@ -47,7 +40,6 @@ export async function renderPhotos() {
     }
 }
 
-// Отрисовка скелетона (пока грузится)
 function renderSkeleton(container) {
     let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
     html += `<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 60px;">`;
@@ -56,7 +48,6 @@ function renderSkeleton(container) {
     }
     html += `</div></div>`;
     
-    // Добавляем анимацию пульсации
     if (!document.getElementById('skeleton-style')) {
         const style = document.createElement('style');
         style.id = 'skeleton-style';
@@ -67,8 +58,7 @@ function renderSkeleton(container) {
     container.innerHTML = html;
 }
 
-// Отрисовка реальной сетки
-function renderGrid(container) {
+function renderGrid(container, currentTab) {
     let filtered = window._galleryPhotos;
     const filter = window._galleryFilter || 'all';
     if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
