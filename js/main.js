@@ -1,10 +1,8 @@
 import { getCurrentUser } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
-import { db } from './api/supabase.js';
 
-console.log('🚀 main.js (аварийный) загружен!');
+console.log('🚀 main.js загружен!');
 
-// Принудительное скрытие логотипа (даже если что-то упало)
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
     if (splash) {
@@ -13,19 +11,13 @@ window.hideSplash = () => {
     }
 };
 
-// Функция для главного меню
 window.renderMainMenu = function() {
     const content = document.getElementById('app-content');
     if (!content) return;
-    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);">
-        <h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3>
-        <p>Выберите раздел в меню внизу.</p>
-    </div>`;
+    content.innerHTML = '<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg);">Добро пожаловать!</h3><p>Выберите раздел в меню внизу.</p></div>';
 };
 
-// Запуск приложения
 async function startApp() {
-    console.log('🔥 startApp() начал выполняться');
     try {
         const user = await getCurrentUser();
         if (!user) {
@@ -40,17 +32,11 @@ async function startApp() {
             window.renderMainMenu();
         }
     } catch (e) {
-        console.error('Ошибка старта:', e);
-        document.getElementById('app-content').innerHTML = '<div style="color:red">Ошибка загрузки: ' + e.message + '</div>';
+        document.getElementById('app-content').innerHTML = '<div style="color:red">Ошибка: ' + e.message + '</div>';
     } finally {
-        // Скрываем сплэш в любом случае
         window.hideSplash();
     }
 }
 
-// Запуск после загрузки DOM
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startApp);
-} else {
-    startApp();
-}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startApp);
+else startApp();

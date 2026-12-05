@@ -83,7 +83,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=149"></script>
+    <script type="module" src="js/main.js?v=150"></script>
 
     <div id="gallery-global-capsule" style="display: none; position: fixed; bottom: 100px; left: 0; width: 100%; justify-content: center; z-index: 9999; pointer-events: none;">
         <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
@@ -92,5 +92,17 @@
             <button onclick="window.switchGalleryTab('folders')" id="tab-btn-folders" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
         </div>
     </div>
+
+    <script>
+        // АВАРИЙНАЯ СТРАХОВКА
+        setTimeout(function() {
+            var splash = document.getElementById('splash-screen');
+            if (splash && splash.style.display !== 'none') {
+                console.warn('Аварийное скрытие сплэша');
+                splash.style.opacity = '0';
+                setTimeout(function() { splash.style.display = 'none'; }, 600);
+            }
+        }, 2000);
+    </script>
 </body>
 </html>
