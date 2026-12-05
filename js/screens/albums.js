@@ -9,7 +9,6 @@ export async function renderAlbumsTab() {
         const albums = await fetchAlbums();
         let html = '<div style="padding: 80px 15px 100px 15px; max-width: 800px; margin: 0 auto;">';
         
-        // Красивая кнопка создания
         html += `<button onclick="window.openCreateAlbumModal()" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 20px; position: relative; z-index: 10005; box-shadow: 0 4px 12px rgba(0,122,255,0.4);">+ Создать альбом</button>`;
 
         if (!albums || albums.length === 0) {
@@ -63,7 +62,6 @@ export async function openAlbum(id) {
             <button onclick="window.deleteAlbum(${id})" style="background: transparent; border: none; color: #ff453a; cursor: pointer; font-size: 15px;">Удалить</button>
         </div>`;
 
-        // Кнопка добавления фото в альбом
         html += `
             <div style="margin-bottom: 20px; text-align: center;">
                 <button onclick="document.getElementById('album-photo-input').click()" style="padding: 12px 24px; background: var(--accent); color: white; border: none; border-radius: 20px; font-size: 15px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
@@ -93,7 +91,6 @@ export async function openAlbum(id) {
     }
 }
 
-// === МОДАЛЬНОЕ ОКНО СОЗДАНИЯ АЛЬБОМА ===
 window.openCreateAlbumModal = function() {
     const overlay = document.createElement('div');
     overlay.id = 'album-create-overlay';
@@ -130,17 +127,51 @@ window.openCreateAlbumModal = function() {
         document.getElementById('new-album-name').focus();
     }, 10);
 
+    window._newAlbumFiles = [];
+    window.handleNewAlbumFiles = function(e) {
+        const files = Array.from(e.target.files);
+        window._newAlbumFiles = files;
+        const preview = document.getElementById('new-album-preview');
+        preview.innerHTML = '';
+        files.forEach(f => {
+            const url = URL.createObjectURL(f);
+            preview.innerHTML += `<img src="${url}" style="width: 40px; height: 40px; border-radius: 6px; object-fit: cover;">`;
+        });
+    };
+
     document.getElementById('create-album-submit').onclick = async () => {
         const name = document.getElementById('new-album-name').value.trim();
         if (!name) return alert('Введите название');
         
+        const btn = document.getElementById('create-album-submit');
+        btn.textContent = 'Создание...';
+        btn.disabled = true;
+
         try {
             const newAlbum = await createAlbum(name, null);
+            
+            if (window._newAlbumFiles && window._newAlbumFiles.length > 0) {
+                btn.textContent = 'Загрузка фото...';
+                for (const file of window._newAlbumFiles) {
+                    try {
+                        const ext = file.name.split('.').pop() || 'jpg';
+                        const fileName = `gallery/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+                        const { error: uploadError } = await db.storage.from('photos').upload(fileName, file);
+                        if (uploadError) throw uploadError;
+                        const newPhoto = await createPhoto({ storagePath: fileName, mime: file.type, size: file.size });
+                        await linkPhoto(newPhoto.id, 'album', newAlbum.id);
+                    } catch (uploadErr) {
+                        console.error('Ошибка загрузки фото:', uploadErr);
+                    }
+                }
+            }
+            
             window.closeAlbumModal();
-            // Сразу переходим в созданный альбом, чтобы добавить фото!
             openAlbum(newAlbum.id);
         } catch (err) {
             alert('Ошибка создания: ' + err.message);
+            btn.textContent = 'Создать';
+            btn.disabled = false;
         }
     };
     
@@ -155,7 +186,6 @@ window.closeAlbumModal = function() {
     }
 };
 
-// === ЗАГРУЗКА ФОТО В АЛЬБОМ ===
 window.uploadToAlbum = async function(event, albumId) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -182,7 +212,7 @@ window.uploadToAlbum = async function(event, albumId) {
     
     btn.innerHTML = originalText;
     btn.disabled = false;
-    openAlbum(albumId); // Обновляем альбом
+    openAlbum(albumId);
 };
 
 export async function removePhotoFromAlbum(albumId, photoId) {
