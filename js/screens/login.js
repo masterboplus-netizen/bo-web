@@ -53,33 +53,6 @@ export function renderLogin(container) {
         errorDiv.style.display = 'none';
     });
 
-    // Функция для запуска анимации приближения
-    function playLoginAnimation() {
-        const splash = document.createElement('div');
-        splash.id = 'login-transition-splash';
-        splash.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0d1117; z-index: 999999; display: flex; justify-content: center; align-items: center; opacity: 1;';
-        
-        const logo = document.createElement('img');
-        logo.src = 'icon-192.png';
-        logo.style.cssText = 'width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4); transform: scale(1); transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s ease;';
-        
-        splash.appendChild(logo);
-        document.body.appendChild(splash);
-        
-        // Запускаем анимацию увеличения
-        setTimeout(() => {
-            logo.style.transform = 'scale(4)';
-            logo.style.opacity = '0';
-        }, 10);
-
-        // Перезагружаем через 650 мс
-        // Перезагружаем страницу
-        setTimeout(() => {
-            localStorage.setItem('just_logged_in', 'true');
-            window.location.reload();
-        }, 800);
-    }
-
     submitBtn.addEventListener('click', async () => {
         const email = document.getElementById('login-email').value.trim();
         const password = document.getElementById('login-password').value;
@@ -108,10 +81,7 @@ export function renderLogin(container) {
                 submitBtn.style.opacity = '1';
                 return;
             }
-            
-            // Запускаем анимацию и перезагрузку
-            playLoginAnimation();
-
+            window.location.reload();
         } catch (err) {
             errorDiv.style.color = '#ff453a';
 
