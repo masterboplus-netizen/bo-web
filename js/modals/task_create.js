@@ -33,12 +33,33 @@ async function compressImage(file, maxWidth = 1200) {
     });
 }
 
-export function openNewTask() {
+export async function openNewTask() {
     const container = document.getElementById('app-content');
     const today = new Date().toISOString().split('T')[0];
 
+    // Загружаем объекты пользователя
+    let objectsHtml = '<option value="">Без объекта</option>';
+    try {
+        const user = await db.auth.getUser();
+        if (user.data.user) {
+            const { data: objects } = await db.from('objects').select('id, name').eq('created_by', user.data.user.id);
+            if (objects) {
+                objects.forEach(obj => {
+                    objectsHtml += `<option value="${obj.id}">${obj.name}</option>`;
+                });
+            }
+        }
+    } catch(e) { console.warn('Не удалось загрузить объекты', e); }
+
+
     container.innerHTML = `
         <div style="padding: 20px; max-width: 500px; margin: 0 auto; position: relative; z-index: 10005;">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Объект</label>
+                <select id="new-task-object" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg);">
+                    ${objectsHtml}
+                </select>
+            </div>
             <div style="margin-bottom: 15px;">
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Название *</label>
                 <input type="text" id="new-task-title" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Например: Приклеить плитку">
@@ -146,6 +167,7 @@ export async function saveNewTask() {
         }
     }
 
+    const objectId = document.getElementById('new-task-object').value || null;
     let photoUrl = null;
     const photoInput = document.getElementById('new-task-photo');
 
@@ -172,7 +194,8 @@ export async function saveNewTask() {
             deadline_start: dateStart || null,
             deadline_end: dateEnd || null,
             status: 'active',
-            photo_url: photoUrl
+            photo_url: photoUrl,
+            object_id: objectId
         }]).select().single();
 
         if (taskError) throw taskError;
