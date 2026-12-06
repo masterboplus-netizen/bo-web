@@ -6,7 +6,6 @@ function escapeHtml(text) {
     });
 }
 
-// Функция сжатия фото перед загрузкой
 async function compressImage(file, maxWidth = 1200) {
     return new Promise((resolve) => {
         const reader = new FileReader();
@@ -44,12 +43,10 @@ export function openNewTask() {
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Название *</label>
                 <input type="text" id="new-task-title" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Например: Приклеить плитку">
             </div>
-
             <div style="margin-bottom: 15px;">
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Описание</label>
                 <textarea id="new-task-desc" rows="2" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; resize: vertical;" placeholder="Детали задачи..."></textarea>
             </div>
-
             <div style="margin-bottom: 15px;">
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Приоритет</label>
                 <select id="new-task-priority" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg);">
@@ -58,7 +55,6 @@ export function openNewTask() {
                     <option value="high">Высокий</option>
                 </select>
             </div>
-
             <div style="margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
                     <label style="color: var(--fg-dim);">Срок</label>
@@ -68,7 +64,7 @@ export function openNewTask() {
                     </div>
                 </div>
                 <div id="new-deadline-single" style="display: block;">
-                    <div id="new-task-deadline-start" onclick="alert('Календарь в разработке, используйте кнопки быстрого выбора')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${today.split('-').reverse().join('.')}</div>
+                    <div id="new-task-deadline-start" onclick="alert('Календарь в разработке')" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${today.split('-').reverse().join('.')}</div>
                     <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px;">
                         <button onclick="window.setNewTaskQuickDate('today')" style="padding: 6px 10px; border-radius: 16px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 11px; cursor: pointer;">Сегодня</button>
                         <button onclick="window.setNewTaskQuickDate('tomorrow')" style="padding: 6px 10px; border-radius: 16px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 11px; cursor: pointer;">Завтра</button>
@@ -83,7 +79,6 @@ export function openNewTask() {
                     </div>
                 </div>
             </div>
-
             <div style="margin-bottom: 25px;">
                 <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Фото</label>
                 <input type="file" id="new-task-photo" accept="image/*" style="display: none;" onchange="window.handlePhotoAttach(this)">
@@ -94,7 +89,6 @@ export function openNewTask() {
                     <img id="photo-img" style="max-width: 100px; border-radius: 8px;">
                 </div>
             </div>
-
             <button onclick="window.saveNewTask()" style="width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; position: relative; z-index: 10005;">Сохранить</button>
             <button onclick="window.openTasks()" style="width: 100%; padding: 14px; background: transparent; color: var(--fg-dim); border: none; border-radius: 12px; font-size: 14px; cursor: pointer;">Отмена</button>
         </div>
@@ -105,7 +99,7 @@ window.handlePhotoAttach = function(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
         if (file.size > 10 * 1024 * 1024) {
-            alert('Фото слишком большое (больше 10 МБ). Пожалуйста, выберите фото меньшего размера.');
+            alert('Фото слишком большое (больше 10 МБ).');
             input.value = '';
             document.getElementById('photo-preview').style.display = 'none';
             return;
@@ -157,11 +151,8 @@ export async function saveNewTask() {
 
     if (photoInput && photoInput.files && photoInput.files[0]) {
         const file = photoInput.files[0];
-        
-        // Сжимаем фото
         const compressedBlob = await compressImage(file);
         const fileName = `task_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
-
         try {
             const { data, error } = await db.storage.from('photos').upload(fileName, compressedBlob, { contentType: 'image/jpeg' });
             if (error) throw error;
@@ -207,7 +198,7 @@ export async function saveNewTask() {
     }
 }
 
-
+window.openNewTask = openNewTask;
 window.saveNewTask = saveNewTask;
 
 window.toggleNewTaskDeadlineType = function(type) {
@@ -236,6 +227,3 @@ window.setNewTaskQuickDate = function(val) {
     const el = document.getElementById('new-task-deadline-start');
     if (el) el.textContent = d.toLocaleDateString('ru-RU');
 };
-
-
-window.openNewTask = openNewTask;
