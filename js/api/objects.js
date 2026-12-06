@@ -43,7 +43,13 @@ export async function createObjectWithOwner(name, address = '', budget = 0) {
 
     const { data: newObj, error: objError } = await db
         .from('objects')
-        .insert({ name: name, budget: safeBudget, city: address })
+        .insert({ 
+            name: name, 
+            budget: safeBudget, 
+            city: address,
+            created_by: user.id,
+            status: 'active'
+        })
         .select()
         .single();
     

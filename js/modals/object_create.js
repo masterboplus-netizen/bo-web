@@ -90,10 +90,6 @@ export async function saveNewObject() {
     }
 
     try {
-        // Получаем текущего пользователя, чтобы передать его ID в базу
-        const user = await db.auth.getUser();
-        if (!user.data.user) throw new Error('Пользователь не авторизован');
-        
         // Вызываем создание объекта с явной передачей created_by
         // (если createObjectWithOwner не поддерживает это, используем прямой insert)
         const { data, error } = await db.from('objects').insert([{
