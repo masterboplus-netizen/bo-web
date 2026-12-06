@@ -22,10 +22,10 @@ export function openNewObject() {
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     <label style="display: block; color: var(--fg-dim);">Ссылка на Яндекс.Карты (необязательно)</label>
                     <input type="text" id="new-addr-link" placeholder="https://yandex.ru/maps/-/..." style="padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
-                    
+
                     <label style="display: block; color: var(--fg-dim); margin-top: 5px;">Или введите адрес вручную</label>
                     <input type="text" id="new-addr-full" placeholder="Москва, ул. Ленина, д. 5" style="padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; margin-bottom: 5px;">
-                    
+
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                         <input type="text" id="new-addr-city" placeholder="Город" style="padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
                         <input type="text" id="new-addr-street" placeholder="Улица" style="padding: 10px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
@@ -58,7 +58,7 @@ export async function saveNewObject() {
     const name = document.getElementById('new-obj-name').value.trim();
     const budget = document.getElementById('new-obj-budget').value;
     const link = document.getElementById('new-addr-link').value.trim();
-    
+
     const city = document.getElementById('new-addr-city').value.trim();
     const street = document.getElementById('new-addr-street').value.trim();
     const house = document.getElementById('new-addr-house').value.trim();
@@ -66,7 +66,7 @@ export async function saveNewObject() {
     const entrance = document.getElementById('new-addr-entrance').value.trim();
     const floor = document.getElementById('new-addr-floor').value.trim();
     const flat = document.getElementById('new-addr-flat').value.trim();
-    
+
     let parts = [];
     if (city) parts.push(city);
     if (street) parts.push(street);
@@ -75,11 +75,9 @@ export async function saveNewObject() {
     if (entrance) parts.push('подъезд ' + entrance);
     if (floor) parts.push('этаж ' + floor);
     if (flat) parts.push('кв. ' + flat);
-    
-    // Если ввели ссылку, сохраняем её как адрес (или отдельным полем, если база поддерживает)
+
     let address = parts.join(', ');
     if (link) {
-        // В будущем здесь можно сохранять link в отдельное поле, но пока пихаем в конец адреса
         address = address ? address + ' | ' + link : link;
     }
 
@@ -90,16 +88,8 @@ export async function saveNewObject() {
     }
 
     try {
-        // Вызываем создание объекта с явной передачей created_by
-        // (если createObjectWithOwner не поддерживает это, используем прямой insert)
-        const { data, error } = await db.from('objects').insert([{
-            name: name,
-            address: address,
-            budget: budget,
-            created_by: user.data.user.id
-        }]).select();
-
-        if (error) throw error;
+        // Вызываем функцию, которая уже сама создает объект и добавляет владельца в object_members
+        await createObjectWithOwner(name, address, budget);
         window.openObjects();
     } catch (err) {
         alert('Ошибка сохранения: ' + err.message);
