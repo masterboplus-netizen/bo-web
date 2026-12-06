@@ -2,7 +2,7 @@ import { db } from '../api/supabase.js';
 
 function escapeHtml(text) {
     return String(text).replace(/[&<>"']/g, function(m) {
-        return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
 }
 
