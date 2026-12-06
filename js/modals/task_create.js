@@ -37,17 +37,23 @@ export async function openNewTask() {
     const container = document.getElementById('app-content');
     const today = new Date().toISOString().split('T')[0];
 
-    // Загружаем объекты пользователя
+    // Загружаем объекты (свои + те, где я участник с правом создания)
     let objectsHtml = '<option value="">Без объекта</option>';
     try {
         const user = await db.auth.getUser();
         if (user.data.user) {
-            const { data: objects } = await db.from('objects').select('id, name').eq('created_by', user.data.user.id);
-            if (objects) {
-                objects.forEach(obj => {
-                    objectsHtml += `<option value="${obj.id}">${obj.name}</option>`;
-                });
-            }
+            // 1. Мои объекты
+            const { data: myObjs } = await db.from('objects').select('id, name').eq('created_by', user.data.user.id);
+            // 2. Объекты, куда меня пригласили с правом создавать задачи
+            const { data: memberObjs } = await db.from('object_members').select('object_id, objects(id, name)').eq('user_id', user.data.user.id).eq('can_create_tasks', true);
+
+            const allObjs = new Map();
+            if (myObjs) myObjs.forEach(o => allObjs.set(o.id, o.name));
+            if (memberObjs) memberObjs.forEach(m => { if (m.objects) allObjs.set(m.objects.id, m.objects.name); });
+
+            allObjs.forEach((name, id) => {
+                objectsHtml += `<option value="${id}">${name}</option>`;
+            });
         }
     } catch(e) { console.warn('Не удалось загрузить объекты', e); }
 
