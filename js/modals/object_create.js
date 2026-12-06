@@ -1,3 +1,4 @@
+import { db } from '../api/supabase.js';
 import { createObjectWithOwner } from '../api/objects.js';
 
 export function openNewObject() {
