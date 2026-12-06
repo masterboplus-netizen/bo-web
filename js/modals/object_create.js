@@ -89,7 +89,20 @@ export async function saveNewObject() {
     }
 
     try {
-        await createObjectWithOwner(name, address, budget);
+        // Получаем текущего пользователя, чтобы передать его ID в базу
+        const user = await db.auth.getUser();
+        if (!user.data.user) throw new Error('Пользователь не авторизован');
+        
+        // Вызываем создание объекта с явной передачей created_by
+        // (если createObjectWithOwner не поддерживает это, используем прямой insert)
+        const { data, error } = await db.from('objects').insert([{
+            name: name,
+            address: address,
+            budget: budget,
+            created_by: user.data.user.id
+        }]).select();
+
+        if (error) throw error;
         window.openObjects();
     } catch (err) {
         alert('Ошибка сохранения: ' + err.message);
