@@ -9,6 +9,7 @@ function escapeHtml(text) {
 }
 
 export async function openObject(objectId) {
+    console.log("🔍 Открываем объект:", objectId);
     try {
         const obj = await fetchObject(objectId);
         if (!obj) throw new Error('Объект не найден');
@@ -76,6 +77,7 @@ export async function openObject(objectId) {
         `;
         container.innerHTML = html;
     } catch (e) {
+        console.error("❌ Ошибка открытия объекта:", e);
         document.getElementById('app-content').innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${e.message}</div>`;
     }
 }
