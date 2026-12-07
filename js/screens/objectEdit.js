@@ -25,8 +25,8 @@ export async function openEditObject(objectId) {
                     <label style="display:block; margin-bottom: 8px; color: var(--fg-dim); font-size: 14px;">Бюджет (₽)</label>
                     <input type="number" id="edit-obj-budget" value="${obj.budget || 0}" style="width: 100%; box-sizing: border-box; padding: 15px; border-radius: 12px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); font-size: 16px; outline: none;">
                 </div>
-                <button onclick="window.saveObjectEdit(${obj.id})" style="width: 100%; padding: 18px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;">Сохранить изменения</button>
-                <button onclick="window.openObject(${obj.id})" style="width: 100%; padding: 15px; background: none; color: var(--fg-dim); border: none; font-size: 14px; cursor: pointer; margin-top: 10px;">Отмена</button>
+                <button onclick="window.saveObjectEdit('${obj.id}')" style="width: 100%; padding: 18px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer;">Сохранить изменения</button>
+                <button onclick="window.openObject('${obj.id}')" style="width: 100%; padding: 15px; background: none; color: var(--fg-dim); border: none; font-size: 14px; cursor: pointer; margin-top: 10px;">Отмена</button>
             </div>
         `;
         document.getElementById('app-content').innerHTML = html;

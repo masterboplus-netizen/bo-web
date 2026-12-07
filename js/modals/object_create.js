@@ -92,7 +92,11 @@ export async function saveNewObject() {
         await createObjectWithOwner(name, address, budget);
         window.openObjects();
     } catch (err) {
-        alert('Ошибка сохранения: ' + err.message);
+        if (err.code === '23505') {
+            alert('Объект с таким названием уже существует!');
+        } else {
+            alert('Ошибка сохранения: ' + err.message);
+        }
         isSavingObject = false;
     }
 }
