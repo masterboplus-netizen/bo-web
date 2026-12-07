@@ -1,5 +1,6 @@
 import { db } from '../api/supabase.js';
 import { createCard } from '../ui/card.js';
+import { openObject } from './objectDetail.js';
 
 let currentObjects = [];
 let isSelectionMode = false;
@@ -41,7 +42,7 @@ export function renderObjects(objects) {
                     if (isSelectionMode) {
                         toggleSelection(id);
                     } else {
-                        window.openObject(id);
+                        openObject(id);
                     }
                 },
                 onLongPress: (id) => {
