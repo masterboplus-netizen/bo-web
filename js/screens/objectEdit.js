@@ -35,17 +35,27 @@ export async function openEditObject(objectId) {
     }
 }
 
+let isSavingEdit = false;
+
 export async function saveObjectEdit(objectId) {
+    if (isSavingEdit) return;
+    isSavingEdit = true;
     let name = document.getElementById('edit-obj-name').value;
     let address = document.getElementById('edit-obj-address').value;
     let budget = document.getElementById('edit-obj-budget').value;
 
-    if (!name) { document.getElementById('edit-obj-name').focus(); return; }
+    if (!name) { 
+        document.getElementById('edit-obj-name').focus(); 
+        isSavingEdit = false;
+        return; 
+    }
 
     try {
         await updateObject(objectId, name, address, budget);
+        isSavingEdit = false;
         window.openObject(objectId);
     } catch (e) {
+        isSavingEdit = false;
         alert('Ошибка: ' + e.message);
     }
 }
