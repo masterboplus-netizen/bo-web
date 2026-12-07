@@ -128,3 +128,7 @@ window.deleteObjectById = async function(id) {
         }
     });
 };
+
+
+// Привязка к window для вызова из objects.js
+window.openObject = openObject;
