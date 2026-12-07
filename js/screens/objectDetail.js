@@ -134,3 +134,14 @@ window.deleteObjectById = async function(id) {
 
 // Привязка к window для вызова из objects.js
 window.openObject = openObject;
+
+
+// Глобальная функция для вызова экрана приглашения
+window.openInvite = function(objectId) {
+    const container = document.getElementById('app-content');
+    if (container) {
+        renderInviteScreen(container, objectId);
+    } else {
+        console.error('Контейнер app-content не найден');
+    }
+};
