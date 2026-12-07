@@ -10,6 +10,10 @@ export function renderFullGallery(container, photos, index) {
     const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
     
+    // Скрываем капсулу вкладок
+    const tabsCapsule = document.getElementById('gallery-tabs-capsule');
+    if (tabsCapsule) tabsCapsule.style.display = 'none';
+
     // Сворачиваем правую капсулу (меню) через язычок
     const toggleBtn = document.getElementById('toggle-capsule');
     if (toggleBtn) {
