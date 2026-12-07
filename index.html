@@ -87,16 +87,5 @@
 
     
 
-    <script>
-        // АВАРИЙНАЯ СТРАХОВКА
-        setTimeout(function() {
-            var splash = document.getElementById('splash-screen');
-            if (splash && splash.style.display !== 'none') {
-                console.warn('Аварийное скрытие сплэша');
-                splash.style.opacity = '0';
-                setTimeout(function() { splash.style.display = 'none'; }, 600);
-            }
-        }, 2000);
-    </script>
 </body>
 </html>
