@@ -17,6 +17,7 @@ export function openNewObject() {
                 <div>
                     <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Название *</label>
                     <input type="text" id="new-obj-name" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Название объекта">
+<div id="new-obj-name-error" style="display: none; color: #ff3b30; font-size: 13px; margin-top: 5px;">Объект с таким названием уже существует!</div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 10px;">
@@ -55,7 +56,14 @@ export async function saveNewObject() {
     if (isSavingObject) return;
     isSavingObject = true;
 
-    const name = document.getElementById('new-obj-name').value.trim();
+    const nameInput = document.getElementById('new-obj-name');
+    const name = nameInput.value.trim();
+    // Сброс ошибки при вводе
+    nameInput.addEventListener('input', () => {
+        nameInput.style.borderColor = '';
+        const errDiv = document.getElementById('new-obj-name-error');
+        if (errDiv) errDiv.style.display = 'none';
+    }, { once: true });
     const budget = document.getElementById('new-obj-budget').value;
     const link = document.getElementById('new-addr-link').value.trim();
 
@@ -93,7 +101,14 @@ export async function saveNewObject() {
         window.openObjects();
     } catch (err) {
         if (err.code === '23505') {
-            alert('Объект с таким названием уже существует!');
+            const nameInput = document.getElementById('new-obj-name');
+            const errorDiv = document.getElementById('new-obj-name-error');
+            if (nameInput && errorDiv) {
+                nameInput.style.borderColor = '#ff3b30';
+                errorDiv.style.display = 'block';
+            } else {
+                alert('Объект с таким названием уже существует!');
+            }
         } else {
             alert('Ошибка сохранения: ' + err.message);
         }
