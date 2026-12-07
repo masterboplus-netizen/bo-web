@@ -9,9 +9,6 @@ export function renderFullGallery(container, photos, index) {
     const monthName = date.toLocaleString('ru-RU', { month: 'long' });
     const capitalizedMonth = monthName.charAt(0).toUpperCase() + monthName.slice(1);
 
-    // Скрываем капсулу (сворачиваем)
-    const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) capsule.style.display = 'none';
     
     // Сворачиваем правую капсулу (меню) через язычок
     const toggleBtn = document.getElementById('toggle-capsule');

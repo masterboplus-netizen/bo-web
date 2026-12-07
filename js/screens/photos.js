@@ -49,8 +49,6 @@ export async function renderPhotos() {
     document.body.insertAdjacentHTML('beforeend', capsuleHtml);
 
     
-    const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) capsule.style.display = 'flex';
     window.updateGalleryTabs(currentTab);
 
     if (currentTab === 'albums') return renderAlbumsTab();
@@ -122,8 +120,6 @@ window.openPhotos = function() {
     window._galleryTab = 'photos'; 
     
     // Показываем капсулу (разворачиваем)
-    const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) capsule.style.display = 'flex';
     
     // Разворачиваем правую капсулу (меню), если она была свернута
     const toggleBtn = document.getElementById('toggle-capsule');
