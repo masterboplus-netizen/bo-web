@@ -13,6 +13,18 @@ export function renderSkeleton(container) {
         style.innerHTML = `@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }`;
         document.head.appendChild(style);
     }
+
+    // Вставляем капсулу вкладок (только для галереи)
+    html += `
+        <div id="gallery-tabs-capsule" style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; justify-content: center; z-index: 10002; pointer-events: none;">
+            <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
+                <button onclick="window.switchGalleryTab('photos')" id="tab-btn-photos" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: var(--accent); color: white; font-size: 13px; font-weight: bold; cursor: pointer;">Фото</button>
+                <button onclick="window.switchGalleryTab('albums')" id="tab-btn-albums" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Альбомы</button>
+                <button onclick="window.switchGalleryTab('folders')" id="tab-btn-folders" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
+            </div>
+        </div>
+    `;
+
     container.innerHTML = html;
 }
 
@@ -82,6 +94,18 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
         }
     }
     html += '</div>';
+
+
+    // Вставляем капсулу вкладок (только для галереи)
+    html += `
+        <div id="gallery-tabs-capsule" style="position: fixed; bottom: 100px; left: 0; width: 100%; display: flex; justify-content: center; z-index: 10002; pointer-events: none;">
+            <div style="display: flex; background: var(--bg2); border-radius: 24px; padding: 4px; border: 1px solid var(--bg3); width: 260px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); pointer-events: auto;">
+                <button onclick="window.switchGalleryTab('photos')" id="tab-btn-photos" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: var(--accent); color: white; font-size: 13px; font-weight: bold; cursor: pointer;">Фото</button>
+                <button onclick="window.switchGalleryTab('albums')" id="tab-btn-albums" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Альбомы</button>
+                <button onclick="window.switchGalleryTab('folders')" id="tab-btn-folders" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: transparent; color: var(--fg-dim); font-size: 13px; cursor: pointer;">Папки</button>
+            </div>
+        </div>
+    `;
 
     container.innerHTML = html;
 
