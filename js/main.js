@@ -39,7 +39,7 @@ window.hideSplash = () => {
 };
 
 window.renderMainMenu = function() {
-    window.hideGalleryCapsule();
+    
     const content = document.getElementById('app-content');
     if (!content) return;
     content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3><p>Выберите раздел в меню внизу.</p></div>`;
@@ -47,15 +47,15 @@ window.renderMainMenu = function() {
 };
 
 // --- Кнопки навигации (ленивая загрузка) ---
-window.openFinance = async function() { window.hideGalleryCapsule(); saveCurrentScreen('finance'); window.setNavActive('finance'); try { const mod = await import('./screens/finance.js'); if (mod && mod.renderFinance) mod.renderFinance(); } catch(e) { alert('Ошибка Финансы: ' + e.message); } };
-window.openDiary = async function() { window.hideGalleryCapsule(); saveCurrentScreen('diary'); window.setNavActive('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
-window.openCalendar = async function() { window.hideGalleryCapsule(); saveCurrentScreen('calendar'); window.setNavActive('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
-window.openTasks = async function() { window.hideGalleryCapsule(); saveCurrentScreen('tasks'); window.setNavActive('tasks'); try { const mod = await import('./screens/tasks.js'); if (mod && mod.renderTasks) mod.renderTasks(); } catch(e) { alert('Ошибка Задачи: ' + e.message); } };
-window.openObjects = async function() { window.hideGalleryCapsule(); saveCurrentScreen('objects'); window.setNavActive('objects'); try { const mod = await import('./screens/objects.js'); if (mod && mod.renderObjects) mod.renderObjects(); } catch(e) { alert('Ошибка Объекты: ' + e.message); } };
-window.openNotepad = async function() { window.hideGalleryCapsule(); saveCurrentScreen('notepad'); window.setNavActive('notepad'); try { const mod = await import('./screens/notepad.js'); if (mod && mod.renderNotepad) mod.renderNotepad(); } catch(e) { alert('Ошибка Блокнот: ' + e.message); } };
-window.openSocial = async function() { window.hideGalleryCapsule(); saveCurrentScreen('social'); window.setNavActive('social'); try { const mod = await import('./social/index.js'); if (mod && mod.renderSocialScreen) mod.renderSocialScreen(); } catch(e) { alert('Ошибка CRM: ' + e.message); } };
+window.openFinance = async function() {  saveCurrentScreen('finance'); window.setNavActive('finance'); try { const mod = await import('./screens/finance.js'); if (mod && mod.renderFinance) mod.renderFinance(); } catch(e) { alert('Ошибка Финансы: ' + e.message); } };
+window.openDiary = async function() {  saveCurrentScreen('diary'); window.setNavActive('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
+window.openCalendar = async function() {  saveCurrentScreen('calendar'); window.setNavActive('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
+window.openTasks = async function() {  saveCurrentScreen('tasks'); window.setNavActive('tasks'); try { const mod = await import('./screens/tasks.js'); if (mod && mod.renderTasks) mod.renderTasks(); } catch(e) { alert('Ошибка Задачи: ' + e.message); } };
+window.openObjects = async function() {  saveCurrentScreen('objects'); window.setNavActive('objects'); try { const mod = await import('./screens/objects.js'); if (mod && mod.renderObjects) mod.renderObjects(); } catch(e) { alert('Ошибка Объекты: ' + e.message); } };
+window.openNotepad = async function() {  saveCurrentScreen('notepad'); window.setNavActive('notepad'); try { const mod = await import('./screens/notepad.js'); if (mod && mod.renderNotepad) mod.renderNotepad(); } catch(e) { alert('Ошибка Блокнот: ' + e.message); } };
+window.openSocial = async function() {  saveCurrentScreen('social'); window.setNavActive('social'); try { const mod = await import('./social/index.js'); if (mod && mod.renderSocialScreen) mod.renderSocialScreen(); } catch(e) { alert('Ошибка CRM: ' + e.message); } };
 window.openPhotos = async function() {
-    window.showGalleryCapsule(); 
+     
     saveCurrentScreen('photos'); 
     window.setNavActive('photos'); 
     try { const mod = await import('./screens/photos.js'); if (mod && mod.renderPhotos) mod.renderPhotos(); } catch(e) { alert('Ошибка Галерея: ' + e.message); } 
@@ -97,7 +97,7 @@ window.openAddMenu = function() {
 };
 
 window.openAccount = async () => {
-    window.hideGalleryCapsule(); try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
+     try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
