@@ -51,7 +51,20 @@ window.openFinance = async function() {  saveCurrentScreen('finance'); window.se
 window.openDiary = async function() {  saveCurrentScreen('diary'); window.setNavActive('diary'); try { const mod = await import('./screens/diary.js'); if (mod && mod.renderDiary) mod.renderDiary(); } catch(e) { alert('Ошибка Дневник: ' + e.message); } };
 window.openCalendar = async function() {  saveCurrentScreen('calendar'); window.setNavActive('calendar'); try { const mod = await import('./screens/calendar.js'); if (mod && mod.renderCalendar) mod.renderCalendar(); } catch(e) { alert('Ошибка Календарь: ' + e.message); } };
 window.openTasks = async function() {  saveCurrentScreen('tasks'); window.setNavActive('tasks'); try { const mod = await import('./screens/tasks.js'); if (mod && mod.renderTasks) mod.renderTasks(); } catch(e) { alert('Ошибка Задачи: ' + e.message); } };
-window.openObjects = async function() {  saveCurrentScreen('objects'); window.setNavActive('objects'); try { const mod = await import('./screens/objects.js'); if (mod && mod.renderObjects) mod.renderObjects(); } catch(e) { alert('Ошибка Объекты: ' + e.message); } };
+window.openObjects = async function() {  
+    saveCurrentScreen('objects'); 
+    window.setNavActive('objects'); 
+    try { 
+        const mod = await import('./screens/objects.js'); 
+        const api = await import('./api/objects.js');
+        if (mod && mod.renderObjects && api && api.fetchObjects) {
+            const objects = await api.fetchObjects();
+            mod.renderObjects(objects);
+        }
+    } catch(e) { 
+        alert('Ошибка Объекты: ' + e.message); 
+    } 
+};
 window.openNotepad = async function() {  saveCurrentScreen('notepad'); window.setNavActive('notepad'); try { const mod = await import('./screens/notepad.js'); if (mod && mod.renderNotepad) mod.renderNotepad(); } catch(e) { alert('Ошибка Блокнот: ' + e.message); } };
 window.openSocial = async function() {  saveCurrentScreen('social'); window.setNavActive('social'); try { const mod = await import('./social/index.js'); if (mod && mod.renderSocialScreen) mod.renderSocialScreen(); } catch(e) { alert('Ошибка CRM: ' + e.message); } };
 window.openPhotos = async function() {
