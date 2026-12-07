@@ -14,8 +14,6 @@ export function renderSkeleton(container) {
         document.head.appendChild(style);
     }
 
-    // Вставляем капсулу вкладок (только для галереи)
-    html += `
 
     container.innerHTML = html;
 }
