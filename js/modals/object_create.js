@@ -2,6 +2,11 @@ import { db } from '../api/supabase.js';
 import { createObjectWithOwner } from '../api/objects.js';
 
 export function openNewObject() {
+    // Принудительно скрываем панель вкладок галереи, если она осталась на экране
+    const galleryTabs = document.getElementById('gallery-tabs-capsule');
+    if (galleryTabs) galleryTabs.style.display = 'none';
+    
+    // Дальше идет ваш оригинальный код...
     const container = document.getElementById('app-content');
     container.innerHTML = `
         <div style="padding: 20px; max-width: 500px; margin: 0 auto;">
