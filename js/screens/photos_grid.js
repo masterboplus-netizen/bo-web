@@ -121,6 +121,9 @@ window.deleteSelectedPhotos = async function() {
 
 // --- Нижняя панель (Bottom Sheet) для выделенных фото ---
 window.showPhotoActionSheet = function() {
+    console.log('showPhotoActionSheet вызвана');
+    alert('Шторка вызывается!');
+
     console.log("🔥 showPhotoActionSheet вызвана");
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
