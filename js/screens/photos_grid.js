@@ -181,14 +181,16 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
         window._selectedPhotos.add(photoId);
     }
     
-    // Перерисовываем сетку (это обновит selectMode и галочки)
+    // Перерисовываем сетку
     if (window.renderPhotos) window.renderPhotos();
     
-    // Показываем/скрываем панель в зависимости от выделения
-    if (window._selectedPhotos.size > 0) {
-        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
-    } else {
-        const sheet = document.getElementById('photo-action-sheet');
-        if (sheet) sheet.remove();
-    }
+    // Показываем панель ПОСЛЕ перерисовки (с задержкой, чтобы DOM обновился)
+    setTimeout(() => {
+        if (window._selectedPhotos && window._selectedPhotos.size > 0) {
+            if (window.showPhotoActionSheet) window.showPhotoActionSheet();
+        } else {
+            const sheet = document.getElementById('photo-action-sheet');
+            if (sheet) sheet.remove();
+        }
+    }, 50);
 };
