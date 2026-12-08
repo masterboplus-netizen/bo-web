@@ -63,14 +63,17 @@ export async function openAlbum(id) {
         </div>`;
 
         html += `
-            <div style="margin-bottom: 20px; text-align: center;">
-                <button onclick="document.getElementById('album-photo-input').click()" style="padding: 12px 24px; background: var(--accent); color: white; border: none; border-radius: 20px; font-size: 15px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    Добавить фото
+            <div style="margin-bottom: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <button onclick="document.getElementById('album-photo-input').click()" style="padding: 12px 20px; background: var(--accent); color: white; border: none; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    С телефона
                 </button>
-                <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, '${id}')">
+                <button onclick="window.openGalleryPicker('')" style="padding: 12px 20px; background: var(--bg3); color: var(--fg); border: 1px solid var(--border); border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    Из галереи
+                </button>
+                <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, '')">
             </div>
-        `;
 
         if (!photos || photos.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">В альбоме пока нет фото.</div>';
