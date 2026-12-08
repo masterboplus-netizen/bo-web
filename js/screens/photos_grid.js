@@ -168,3 +168,28 @@ window.enterSelectMode = function() {
     if (oldEnterSelectMode) oldEnterSelectMode();
     window.showPhotoActionSheet();
 };
+
+// Функция обработки клика по фото (добавлена для работы выделения)
+window.handlePhotoClick = function(globalIdx, el, photoId) {
+    if (!window._selectedPhotos) window._selectedPhotos = new Set();
+    
+    // Если фото уже выбрано — убираем, иначе добавляем
+    if (window._selectedPhotos.has(photoId)) {
+        window._selectedPhotos.delete(photoId);
+        el.style.transform = 'scale(1)';
+    } else {
+        window._selectedPhotos.add(photoId);
+        el.style.transform = 'scale(0.9)';
+    }
+    
+    // Если есть выделенные фото — показываем панель, иначе скрываем
+    if (window._selectedPhotos.size > 0) {
+        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
+    } else {
+        const sheet = document.getElementById('photo-action-sheet');
+        if (sheet) sheet.remove();
+    }
+    
+    // Перерисовываем сетку, чтобы обновить галочки
+    if (window.renderPhotos) window.renderPhotos();
+};
