@@ -136,6 +136,7 @@ window.openAccount = async () => {
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
+    try {
     console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
 
@@ -165,6 +166,13 @@ async function startApp() {
     if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
     if (typeof initAudioButton === 'function') initAudioButton();
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
+}
+
+} catch (e) {
+        console.error('Критическая ошибка при запуске:', e);
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.innerHTML = `<div style="color: red; padding: 20px; text-align: center;">Ошибка загрузки: ${e.message}</div>`;
+    }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); setTimeout(() => window.hideSplash(), 300); });
