@@ -16,11 +16,6 @@ export function renderSkeleton(container) {
 
 
     container.innerHTML = html;
-    
-    // Если есть выделенные фото — показываем панель
-    if (window._selectedPhotos && window._selectedPhotos.size > 0) {
-        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
-    }
 }
 
 export function renderGrid(container, photos, filter, selectMode, selectedPhotos) {
@@ -182,25 +177,18 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     // Если фото уже выбрано — убираем, иначе добавляем
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
-        el.style.transform = 'scale(1)';
     } else {
         window._selectedPhotos.add(photoId);
-        el.style.transform = 'scale(0.9)';
     }
     
-    // Если есть выделенные фото — показываем панель, иначе скрываем
+    // Перерисовываем сетку (это обновит selectMode и галочки)
+    if (window.renderPhotos) window.renderPhotos();
+    
+    // Показываем/скрываем панель в зависимости от выделения
     if (window._selectedPhotos.size > 0) {
         if (window.showPhotoActionSheet) window.showPhotoActionSheet();
     } else {
         const sheet = document.getElementById('photo-action-sheet');
         if (sheet) sheet.remove();
-    }
-    
-    // Перерисовываем сетку
-    if (window.renderPhotos) window.renderPhotos();
-    
-    // Показываем панель ПОСЛЕ перерисовки
-    if (window._selectedPhotos.size > 0) {
-        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
     }
 };
