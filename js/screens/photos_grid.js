@@ -68,7 +68,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
                 if (!p) return;
                 const globalIdx = photos.findIndex(ph => ph.id === p.id);
                 const url = getPublicUrl(p.storage_path);
-                const isSelected = selectedPhotos && selectedPhotos.has(Number(p.id));
+                const isSelected = selectedPhotos && selectedPhotos.has(p.id);
                 const cellScale = selectMode 
                     ? 'transform: scale(0.85); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);' 
                     : 'border-radius: 8px;';
@@ -184,16 +184,17 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
         window._selectedPhotos.add(photoId);
     }
     
-    // Перерисовываем сетку
+    // Обновляем режим выделения (включаем, если есть выбранные фото)
+    window._selectMode = window._selectedPhotos.size > 0;
+    
+    // Перерисовываем сетку (renderPhotos теперь передаст правильный _selectMode)
     if (window.renderPhotos) window.renderPhotos();
     
-    // Показываем панель ПОСЛЕ перерисовки (с задержкой, чтобы DOM обновился)
-    setTimeout(() => {
-        if (window._selectedPhotos && window._selectedPhotos.size > 0) {
-            if (window.showPhotoActionSheet) window.showPhotoActionSheet();
-        } else {
-            const sheet = document.getElementById('photo-action-sheet');
-            if (sheet) sheet.remove();
-        }
-    }, 50);
+    // Показываем/скрываем панель
+    if (window._selectMode) {
+        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
+    } else {
+        const sheet = document.getElementById('photo-action-sheet');
+        if (sheet) sheet.remove();
+    }
 };
