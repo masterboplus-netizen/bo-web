@@ -135,26 +135,10 @@ window.openAccount = async () => {
      try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
-
-function logSplash(msg) {
-    const logo = document.getElementById('splash-logo');
-    if (logo) {
-        let debugDiv = document.getElementById('splash-debug');
-            debugDiv = document.createElement('div');
-            debugDiv.id = 'splash-debug';
-            debugDiv.style.cssText = 'position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; color: #fff; font-size: 14px; z-index: 1000000;';
-            document.getElementById('splash-screen').appendChild(debugDiv);
-        }
-        debugDiv.innerText = msg;
-    }
-}
-
 async function startApp() {
     try {
-    console.log('🔥 startApp() начал выполняться'); logSplash('1. Начало загрузки...');
-    logSplash('2. Проверка пользователя...');
+    console.log('🔥 startApp() начал выполняться');
     const user = await getCurrentUser();
-    logSplash('3. Пользователь проверен');
 
     if (!user) {
         const header = document.getElementById('app-header'); if (header) header.style.display = 'none';
@@ -177,9 +161,7 @@ async function startApp() {
         }
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
-    logSplash('4. Рендер меню...');
     window.renderMainMenu();
-    logSplash('5. Меню готово');
     setTimeout(() => initFloatingMenu(), 100);
     if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
     if (typeof initAudioButton === 'function') initAudioButton();
@@ -193,8 +175,8 @@ async function startApp() {
     }
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); setTimeout(() => window.hideSplash(), 300); logSplash('6. Скрытие сплэша'); });
-else { startApp(); setTimeout(() => window.hideSplash(), 300); logSplash('6. Скрытие сплэша'); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); setTimeout(() => window.hideSplash(), 300); });
+else { startApp(); setTimeout(() => window.hideSplash(), 300); }
 
 window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
 window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
