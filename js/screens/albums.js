@@ -75,6 +75,7 @@ export async function openAlbum(id) {
                 <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, '${id}')">
             </div>
 
+        `;
         if (!photos || photos.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); margin-top: 30px;">В альбоме пока нет фото.</div>';
         } else {
