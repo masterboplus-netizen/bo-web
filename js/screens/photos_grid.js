@@ -190,6 +190,11 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
         if (sheet) sheet.remove();
     }
     
-    // Перерисовываем сетку, чтобы обновить галочки
+    // Перерисовываем сетку
     if (window.renderPhotos) window.renderPhotos();
+    
+    // Показываем панель ПОСЛЕ перерисовки
+    if (window._selectedPhotos.size > 0) {
+        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
+    }
 };
