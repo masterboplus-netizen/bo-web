@@ -16,7 +16,7 @@ export async function renderFoldersTab() {
         } else {
             html += '<div style="display: flex; flex-direction: column; gap: 10px;">';
             folders.forEach(f => {
-                html += `<div onclick="window.openFolder(${f.id})" style="background: var(--bg2); border-radius: 12px; padding: 15px; border: 1px solid var(--bg3); cursor: pointer; display: flex; align-items: center; gap: 12px; color: var(--fg); position: relative; z-index: 10;">
+                html += `<div onclick="window.openFolder('${f.id}')" style="background: var(--bg2); border-radius: 12px; padding: 15px; border: 1px solid var(--bg3); cursor: pointer; display: flex; align-items: center; gap: 12px; color: var(--fg); position: relative; z-index: 10;">
                     <span style="font-size: 24px;">📁</span>
                     <span style="font-size: 16px;">${f.name}</span>
                 </div>`;

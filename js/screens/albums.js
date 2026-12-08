@@ -32,7 +32,7 @@ export async function renderAlbumsTab() {
                     }
                     mosaic += '</div>';
                 }
-                html += `<div onclick="window.openAlbum(${a.id})" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); cursor: pointer; overflow: hidden; position: relative; z-index: 10;">
+                html += `<div onclick="window.openAlbum('${a.id}')" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); cursor: pointer; overflow: hidden; position: relative; z-index: 10;">
                     <div style="width: 100%; aspect-ratio: 1; overflow: hidden;">${mosaic}</div>
                     <div style="padding: 10px; color: var(--fg); font-size: 14px; text-align: center; font-weight: 600;">${a.name}</div>
                 </div>`;
@@ -59,7 +59,7 @@ export async function openAlbum(id) {
                 Назад
             </button>
             <h2 style="color: var(--fg); margin: 0; font-size: 18px;">Фото в альбоме</h2>
-            <button onclick="window.deleteAlbum(${id})" style="background: transparent; border: none; color: #ff453a; cursor: pointer; font-size: 15px;">Удалить</button>
+            <button onclick="window.deleteAlbum('${id}')" style="background: transparent; border: none; color: #ff453a; cursor: pointer; font-size: 15px;">Удалить</button>
         </div>`;
 
         html += `
