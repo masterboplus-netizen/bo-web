@@ -10,7 +10,7 @@ export function renderLogin(container) {
             </div>
             <div style="text-align: center; margin-bottom: 30px;">
                 <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Управление ремонтом с Бо</div>
+                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Создано для строительства</div>
             </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
