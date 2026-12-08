@@ -1,4 +1,4 @@
-import { db } from '../api/supabase.js';
+ import { db } from '../api/supabase.js';
 import { fetchAlbums, fetchAlbumPreview, fetchAlbumPhotos, createAlbum } from '../api/albums_folders.js';
 import { getPublicUrl, createPhoto, linkPhoto } from '../api/photos.js';
 
