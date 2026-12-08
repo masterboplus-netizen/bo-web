@@ -141,13 +141,13 @@ async function startApp() {
 
     if (!user) {
         const header = document.getElementById('app-header'); if (header) header.style.display = 'none';
-        document.querySelector('nav').style.display = 'none';
+        const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'none';
         document.body.classList.add('login-mode');
         renderLogin(document.getElementById('app-content'));
         return;
     }
 
-    document.querySelector('nav').style.display = 'flex';
+    const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'flex';
     const header = document.getElementById('app-header'); if (header) header.style.display = 'flex';
     document.body.classList.remove('login-mode');
 
