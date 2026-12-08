@@ -134,7 +134,7 @@ window.showPhotoActionSheet = function() {
 
     const sheet = document.createElement('div');
     sheet.id = 'photo-action-sheet';
-    sheet.style.cssText = "position: fixed; bottom: 80px; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 100000; padding: 15px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease;";
+    sheet.style.cssText = "position: fixed; bottom: 120px; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 999999; padding: 15px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);";
     
     if (typeof document.getElementById('sheet-anim-style') === "undefined" || document.getElementById('sheet-anim-style') === null) {
         const style = document.createElement('style');
