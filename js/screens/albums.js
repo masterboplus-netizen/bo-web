@@ -82,7 +82,7 @@ export async function openAlbum(id) {
             photos.forEach(ph => {
                 html += `<div style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000;">
                     <img src="${getPublicUrl(ph.storage_path)}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                    <button onclick="window.removePhotoFromAlbum('${id}', '${ph.id}')" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">×</button>
+                    <button onclick="window.removePhotoFromAlbum('${id}', '${ph.id}')" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">&times;</button>
                 </div>`;
             });
             html += '</div>';
