@@ -68,7 +68,7 @@ export async function openAlbum(id) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     Добавить фото
                 </button>
-                <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, ${id})">
+                <input type="file" id="album-photo-input" accept="image/*" multiple style="display: none;" onchange="window.uploadToAlbum(event, '${id}')">
             </div>
         `;
 
@@ -79,7 +79,7 @@ export async function openAlbum(id) {
             photos.forEach(ph => {
                 html += `<div style="position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #000;">
                     <img src="${getPublicUrl(ph.storage_path)}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-                    <button onclick="window.removePhotoFromAlbum(${id}, ${ph.id})" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">×</button>
+                    <button onclick="window.removePhotoFromAlbum('${id}', '${ph.id}')" style="position: absolute; top: 5px; right: 5px; background: rgba(255,0,0,0.8); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 14px; cursor: pointer;">×</button>
                 </div>`;
             });
             html += '</div>';
