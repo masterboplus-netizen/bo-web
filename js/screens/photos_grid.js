@@ -100,25 +100,19 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 
 // Правильная функция удаления выделенных фото (через API)
 window.deleteSelectedPhotos = async function() {
+    if (typeof window._selectedPhotos === "undefined" || window._selectedPhotos.size === 0) return;
     
     const count = window._selectedPhotos.size;
     
     const ids = Array.from(window._selectedPhotos);
     try {
-        // Импортируем функцию удаления из API
-        const { deletePhotoPermanently } = await import('../api/photos.js');
-        
+        const { deletePhotoPermanently } = await import("../api/photos.js");
         for (const id of ids) {
             await deletePhotoPermanently(id);
         }
-        
-        // Сбрасываем режим выделения
         if (window.exitSelectMode) window.exitSelectMode();
-        
-        // Перерисовываем сетку (вызываем функцию из photos.js)
         if (window.renderPhotos) window.renderPhotos();
-        
     } catch (e) {
-        alert('Ошибка удаления: ' + e.message);
+        alert("Ошибка удаления: " + e.message);
     }
 };
