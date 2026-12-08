@@ -16,6 +16,11 @@ export function renderSkeleton(container) {
 
 
     container.innerHTML = html;
+    
+    // Если есть выделенные фото — показываем панель
+    if (window._selectedPhotos && window._selectedPhotos.size > 0) {
+        if (window.showPhotoActionSheet) window.showPhotoActionSheet();
+    }
 }
 
 export function renderGrid(container, photos, filter, selectMode, selectedPhotos) {
@@ -121,6 +126,7 @@ window.deleteSelectedPhotos = async function() {
 
 // --- Нижняя панель (Bottom Sheet) для выделенных фото ---
 window.showPhotoActionSheet = function() {
+    console.log("🔥 showPhotoActionSheet вызвана");
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
 
