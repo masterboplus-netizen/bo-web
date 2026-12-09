@@ -1,4 +1,3 @@
-window.mainJsLoaded = true;
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
@@ -20,16 +19,6 @@ window.setNavActive = function(tabId) {
     if (el) el.classList.add('active');
 };
 
-window.hideGalleryCapsule = function() {
-    const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) capsule.style.display = 'none';
-};
-
-window.showGalleryCapsule = function() {
-    const capsule = document.getElementById('gallery-global-capsule');
-    if (capsule) capsule.style.display = 'flex';
-};
-
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
     const logo = document.getElementById('splash-logo');
@@ -40,24 +29,18 @@ window.hideSplash = () => {
 };
 
 window.renderMainMenu = function() {
-    
     const content = document.getElementById('app-content');
     if (!content) return;
     content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3><p>Выберите раздел в меню внизу.</p></div>`;
     window.setNavActive('main');
 };
 
-// --- Единый роутер экранов (Без костылей) ---
+// --- Единый роутер экранов ---
 async function navigateTo(screenId, modulePath, renderFuncName) {
-    // 1. Сохраняем состояние и подсвечиваем вкладку
     saveCurrentScreen(screenId);
     window.setNavActive(screenId);
-    
-    // 2. Очищаем контейнер от старых экранов и висящих панелей (как Альбомы)
     const content = document.getElementById('app-content');
     if (content) content.innerHTML = '';
-    
-    // 3. Лениво загружаем модуль и рендерим
     try {
         const mod = await import(modulePath);
         if (mod && typeof mod[renderFuncName] === 'function') {
@@ -70,7 +53,6 @@ async function navigateTo(screenId, modulePath, renderFuncName) {
     }
 }
 
-// --- Публичные методы для вызова из HTML ---
 window.openFinance = () => navigateTo('finance', './screens/finance.js', 'renderFinance');
 window.openDiary = () => navigateTo('diary', './screens/diary.js', 'renderDiary');
 window.openCalendar = () => navigateTo('calendar', './screens/calendar.js', 'renderCalendar');
@@ -79,12 +61,10 @@ window.openNotepad = () => navigateTo('notepad', './screens/notepad.js', 'render
 window.openSocial = () => navigateTo('social', './social/index.js', 'renderSocialScreen');
 window.openPhotos = () => navigateTo('photos', './screens/photos.js', 'renderPhotos');
 
-// Объекты требуют передачи данных (fetchObjects)
 window.openObjects = async function() {
     saveCurrentScreen('objects');
     window.setNavActive('objects');
     document.getElementById('app-content').innerHTML = '';
-    
     try {
         const mod = await import('./screens/objects.js');
         const api = await import('./api/objects.js');
@@ -92,48 +72,17 @@ window.openObjects = async function() {
             const objects = await api.fetchObjects();
             mod.renderObjects(objects);
         }
-    } catch(e) { 
-        alert('Ошибка Объекты: ' + e.message); 
-    }
+    } catch(e) { alert('Ошибка Объекты: ' + e.message); }
 };
 
-// --- Ленивая загрузка модалок для кнопки Плюс ---
 window.openMenu = openMenu;
-window.openNewTask = async function() {
-    try {
-        const mod = await import('./modals/task_create.js');
-        if (mod && mod.openNewTask) mod.openNewTask();
-    } catch(e) { alert('Ошибка формы задачи: ' + e.message); }
-};
+window.openNewTask = async function() { try { const mod = await import('./modals/task_create.js'); if (mod && mod.openNewTask) mod.openNewTask(); } catch(e) { alert('Ошибка формы задачи: ' + e.message); } };
+window.openNewObject = async function() { try { const mod = await import('./modals/object_create.js'); if (mod && mod.openNewObject) mod.openNewObject(); } catch(e) { alert('Ошибка формы объекта: ' + e.message); } };
+window.openDiaryCreate = async function() { try { const mod = await import('./modals/diary_create.js'); if (mod && mod.openDiaryCreate) mod.openDiaryCreate(); } catch(e) { alert('Ошибка формы дневника: ' + e.message); } };
+window.openCameraModal = async function() { try { const mod = await import('./modals/camera_modal.js'); if (mod && mod.openCameraModal) mod.openCameraModal(); else if (mod && mod.default) mod.default(); } catch(e) { alert('Ошибка камеры: ' + e.message); } };
+window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); } };
 
-window.openNewObject = async function() {
-    try {
-        const mod = await import('./modals/object_create.js');
-        if (mod && mod.openNewObject) mod.openNewObject();
-    } catch(e) { alert('Ошибка формы объекта: ' + e.message); }
-};
-
-window.openDiaryCreate = async function() {
-    try {
-        const mod = await import('./modals/diary_create.js');
-        if (mod && mod.openDiaryCreate) mod.openDiaryCreate();
-    } catch(e) { alert('Ошибка формы дневника: ' + e.message); }
-};
-
-window.openCameraModal = async function() { 
-    try {
-        const mod = await import('./modals/camera_modal.js');
-        if (mod && mod.openCameraModal) mod.openCameraModal();
-        else if (mod && mod.default) mod.default();
-    } catch(e) { alert('Ошибка камеры: ' + e.message); }
-};
-
-window.openAddMenu = function() {
-    try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); }
-};
-
-window.openAccount = async () => {
-     try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
+window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
@@ -163,24 +112,22 @@ async function startApp() {
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
-    setTimeout(() => initFloatingMenu(), 100);
-    if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
-    if (typeof initAudioButton === 'function') initAudioButton();
+
+    // Защищенный запуск виджета и Бо
+    setTimeout(() => {
+        try { initFloatingMenu(); } catch(e) { console.error('Ошибка виджета:', e); }
+    }, 100);
+
+    try {
+        if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
+    } catch(e) { console.error('Ошибка ассистента:', e); }
+
+    try {
+        if (typeof initAudioButton === 'function') initAudioButton();
+    } catch(e) { console.error('Ошибка микрофона:', e); }
+
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); setTimeout(() => window.hideSplash(), 300); });
 else { startApp(); setTimeout(() => window.hideSplash(), 300); }
-
-window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
-window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
-
-window.loadBrain = async function() {
-    try {
-        const brain = await import('./brain/index.js');
-        console.log("Бо успешно загружен!");
-        return brain;
-    } catch (e) {
-        alert('Ошибка загрузки модуля Бо: ' + e.message);
-    }
-};
