@@ -60,7 +60,7 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10228"></script>
+    <script type="module" src="js/main.js?v=10229
     <script>
         window.onerror = function(msg, url, line) {
             var errDiv = document.createElement('div');
@@ -71,3 +71,13 @@
     </script>
 </body>
 </html>
+<script>
+    // Аварийное скрытие логотипа, если main.js завис
+    setTimeout(function() {
+        var splash = document.getElementById('splash-screen');
+        if (splash && splash.style.display !== 'none') {
+            console.log('🚨 АВАРИЙНОЕ СКРЫТИЕ ЛОГОТИПА: main.js не успел');
+            splash.style.display = 'none';
+        }
+    }, 2000);
+</script>
