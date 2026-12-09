@@ -63,7 +63,7 @@ export async function renderPhotos() {
     if (cachedPhotos) {
         try {
             window._galleryPhotos = JSON.parse(cachedPhotos);
-            renderGrid(container, window._galleryPhotos, window._galleryFilter, window._selectMode || false, window._selectedPhotos || new Set()); 
+            renderGrid(container, window._galleryPhotos, window._galleryFilter, (window._selectedPhotos && window._selectedPhotos.size > 0) || false, window._selectedPhotos || new Set()); 
         } catch(e) {}
     } else {
         renderSkeleton(container);
@@ -73,7 +73,7 @@ export async function renderPhotos() {
         const photos = await fetchAllPhotos();
         window._galleryPhotos = photos || [];
         localStorage.setItem('gallery_cache', JSON.stringify(window._galleryPhotos));
-        renderGrid(container, window._galleryPhotos, window._galleryFilter, window._selectMode || false, window._selectedPhotos || new Set());
+        renderGrid(container, window._galleryPhotos, window._galleryFilter, (window._selectedPhotos && window._selectedPhotos.size > 0) || false, window._selectedPhotos || new Set());
     } catch (err) {
         console.error(err);
         if (!cachedPhotos) {
