@@ -100,6 +100,6 @@ window.deleteSelectedPhotos = async function() {
         if (window.exitSelectMode) window.exitSelectMode();
         if (window.renderPhotos) window.renderPhotos();
     } catch (e) {
-        alert("Ошибка удаления: " + e.message);
+        alert("Ошибка удаления: " + e.message); console.error(e);
     }
 };
