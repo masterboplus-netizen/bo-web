@@ -87,6 +87,7 @@ document.addEventListener('pointerdown', function(e) {
     
     window._isLongPress = false;
     window._longPressTimer = setTimeout(() => {
+        alert("ДОЛГИЙ ТАП СРАБОТАЛ!");
         window._isLongPress = true;
         const photoId = photoCell.dataset.id;
         const globalIdx = parseInt(photoCell.dataset.index);
