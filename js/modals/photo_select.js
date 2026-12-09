@@ -5,7 +5,6 @@ window._selectMode = false;
 window._longPressTimer = null;
 window._isLongPress = false;
 
-// 1. Вход в режим выделения
 window.enterSelectMode = function() {
     window._selectMode = true;
     const header = document.getElementById('gallery-sticky-header');
@@ -20,7 +19,6 @@ window.enterSelectMode = function() {
     window.showPhotoActionSheet();
 };
 
-// 2. Выход из режима
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
@@ -38,10 +36,7 @@ window.exitSelectMode = function() {
     if (window.renderPhotos) window.renderPhotos();
 };
 
-// 3. Обработчик клика (выделение)
 window.handlePhotoClick = function(globalIdx, el, photoId) {
-    if (!window._selectMode) return; // Работает только в режиме выделения
-    
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
     } else {
@@ -64,7 +59,6 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     if (window._selectedPhotos.size === 0) window.exitSelectMode();
 };
 
-// 4. Шторка
 window.showPhotoActionSheet = function() {
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
@@ -100,7 +94,7 @@ window.showPhotoActionSheet = function() {
     document.body.appendChild(sheet);
 };
 
-// 5. Глобальный перехватчик для долгого тапа
+// --- ЕДИНЫЙ ОБРАБОТЧИК ---
 document.addEventListener('pointerdown', function(e) {
     const photoCell = e.target.closest('.photo-cell');
     if (!photoCell) return;
@@ -111,15 +105,12 @@ document.addEventListener('pointerdown', function(e) {
         const photoId = photoCell.dataset.id;
         const globalIdx = parseInt(photoCell.dataset.index);
         
-        if (!window._selectMode) {
-            window.enterSelectMode();
-        }
+        if (!window._selectMode) window.enterSelectMode();
         window._selectedPhotos.add(photoId);
         window.handlePhotoClick(globalIdx, photoCell, photoId);
         
         if (navigator.vibrate) navigator.vibrate(50);
-        
-    }, 500); // 500мс для долгого нажатия
+    }, 500);
 }, { passive: true });
 
 document.addEventListener('pointerup', function(e) {
@@ -128,11 +119,23 @@ document.addEventListener('pointerup', function(e) {
         window._longPressTimer = null;
     }
     const photoCell = e.target.closest('.photo-cell');
-    if (photoCell && window._selectMode && !window._isLongPress) {
-        // Если это был обычный тап в режиме выделения — переключаем выделение
+    
+    if (photoCell) {
         const photoId = photoCell.dataset.id;
-        window.handlePhotoClick(parseInt(photoCell.dataset.index), photoCell, photoId);
+        const globalIdx = parseInt(photoCell.dataset.index);
+        
+        // Если это был обычный тап (не долгий)
+        if (!window._isLongPress) {
+            if (window._selectMode) {
+                // В режиме выделения — переключаем галочку
+                window.handlePhotoClick(globalIdx, photoCell, photoId);
+            } else {
+                // Вне режима выделения — открываем полноэкранный просмотр
+                if (window.openFullGallery) window.openFullGallery(globalIdx);
+            }
+        }
     }
+    window._isLongPress = false;
 }, { passive: true });
 
 document.addEventListener('pointermove', function(e) {
@@ -141,4 +144,3 @@ document.addEventListener('pointermove', function(e) {
         window._longPressTimer = null;
     }
 }, { passive: true });
-
