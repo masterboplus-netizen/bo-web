@@ -141,3 +141,54 @@ document.addEventListener('pointermove', function(e) {
         window._longPressTimer = null;
     }
 }, { passive: true });
+
+// --- Обработчик долгого тапа для включения режима выделения ---
+window._longPressTimer = null;
+window._isLongPress = false;
+
+document.addEventListener('pointerdown', function(e) {
+    const photoCell = e.target.closest('.photo-cell');
+    if (!photoCell) return;
+    
+    window._isLongPress = false;
+    window._longPressTimer = setTimeout(() => {
+        window._isLongPress = true;
+        if (!window._selectMode) {
+            window.enterSelectMode(); // Включаем режим и показываем шторку
+        }
+        // Добавляем фото в выделенные
+        const photoId = photoCell.dataset.id;
+        if (photoId && !window._selectedPhotos.has(photoId)) {
+            window._selectedPhotos.add(photoId);
+            const check = photoCell.querySelector('.checkmark');
+            if (check) {
+                check.style.background = 'var(--accent)';
+                check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                check.style.display = 'flex';
+            }
+            const counter = document.querySelector('.select-counter');
+            if (counter) counter.textContent = window._selectedPhotos.size;
+        }
+        if (navigator.vibrate) navigator.vibrate(50);
+    }, 500);
+}, { passive: true });
+
+document.addEventListener('pointerup', function(e) {
+    if (window._longPressTimer) {
+        clearTimeout(window._longPressTimer);
+        window._longPressTimer = null;
+    }
+    // Если это был обычный тап в режиме выделения — переключаем выделение
+    const photoCell = e.target.closest('.photo-cell');
+    if (photoCell && window._selectMode && !window._isLongPress) {
+        window.handlePhotoClick(parseInt(photoCell.dataset.index), photoCell, photoCell.dataset.id);
+    }
+    window._isLongPress = false;
+}, { passive: true });
+
+document.addEventListener('pointermove', function(e) {
+    if (window._longPressTimer) {
+        clearTimeout(window._longPressTimer);
+        window._longPressTimer = null;
+    }
+}, { passive: true });
