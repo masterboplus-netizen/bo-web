@@ -105,31 +105,3 @@
         }, 2000);
     </script>
     <script>
-        // Перехват ошибок загрузки ресурсов (404, блокировки)
-        window.addEventListener('error', function(e) {
-            if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK' || e.target.tagName === 'IMG')) {
-                var errDiv = document.createElement('div');
-                errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999999; padding:15px; font-family:monospace; font-size:14px; word-break:break-all;';
-                errDiv.innerHTML = '<b>ОШИБКА ЗАГРУЗКИ ФАЙЛА:</b><br>' + (e.target.src || e.target.href);
-                document.body.appendChild(errDiv);
-            }
-        }, true);
-
-        // Перехват ошибок выполнения JS
-        window.onerror = function(msg, url, line, col, error) {
-            var errDiv = document.createElement('div');
-            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:darkred; color:white; z-index:9999999; padding:15px; font-family:monospace; font-size:14px; word-break:break-all;';
-            errDiv.innerHTML = '<b>ОШИБКА JS:</b><br>' + msg + '<br><b>Файл:</b> ' + url + ':' + line;
-            document.body.appendChild(errDiv);
-        };
-
-        // Перехват необработанных Promise
-        window.addEventListener('unhandledrejection', function(event) {
-            var errDiv = document.createElement('div');
-            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:orange; color:black; z-index:9999999; padding:15px; font-family:monospace; font-size:14px; word-break:break-all;';
-            errDiv.innerHTML = '<b>ОШИБКА PROMISE:</b><br>' + (event.reason ? (event.reason.message || event.reason) : 'Unknown');
-            document.body.appendChild(errDiv);
-        });
-    </script>
-</body>
-</html>
