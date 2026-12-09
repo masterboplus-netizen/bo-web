@@ -83,9 +83,24 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=188"></script>
+    <script type="module" src="js/main.js?v=191"></script>
 
     
 
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            var errDiv = document.createElement('div');
+            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999999; padding:20px; font-family:monospace; font-size:14px; word-break:break-all;';
+            errDiv.innerHTML = '<b>CRASH ERROR:</b><br>' + msg + '<br><br><b>File:</b> ' + url + '<br><b>Line:</b> ' + line;
+            document.body.appendChild(errDiv);
+        };
+        window.addEventListener('unhandledrejection', function(event) {
+            var errDiv = document.createElement('div');
+            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:darkred; color:white; z-index:9999999; padding:20px; font-family:monospace; font-size:14px; word-break:break-all;';
+            errDiv.innerHTML = '<b>UNHANDLED PROMISE:</b><br>' + (event.reason ? event.reason.message || event.reason : 'Unknown');
+            document.body.appendChild(errDiv);
+        });
+        console.log('Глобальный перехватчик ошибок установлен.');
+    </script>
 </body>
 </html>
