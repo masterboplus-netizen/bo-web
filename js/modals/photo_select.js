@@ -6,8 +6,8 @@ window._longPressTimer = null;
 window._isLongPress = false;
 
 window.enterSelectMode = function() {
+    console.log('🔥 enterSelectMode вызван');
     window._selectMode = true;
-    // Не перерисовываем сразу, а только обновляем шапку
     const header = document.getElementById('gallery-sticky-header');
     if (header) {
         const closeBtn = header.querySelector('button[onclick="window.exitSelectMode()"]');
@@ -21,6 +21,7 @@ window.enterSelectMode = function() {
 };
 
 window.exitSelectMode = function() {
+    console.log('❌ exitSelectMode вызван');
     window._selectMode = false;
     window._selectedPhotos.clear();
     const sheet = document.getElementById('photo-action-sheet');
@@ -29,23 +30,19 @@ window.exitSelectMode = function() {
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
+    console.log('🖱️ handlePhotoClick для', photoId);
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
     } else {
         window._selectedPhotos.add(photoId);
     }
-    
-    // Обновляем счетчик в шапке
     const counter = document.querySelector('.select-counter');
     if (counter) counter.textContent = window._selectedPhotos.size;
-    
-    // Если ничего не осталось — выходим
-    if (window._selectedPhotos.size === 0) {
-        window.exitSelectMode();
-    }
+    if (window._selectedPhotos.size === 0) window.exitSelectMode();
 };
 
 window.showPhotoActionSheet = function() {
+    console.log('📦 showPhotoActionSheet вызван');
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
     if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
@@ -85,9 +82,10 @@ document.addEventListener('pointerdown', function(e) {
     const photoCell = e.target.closest('.photo-cell');
     if (!photoCell) return;
     
+    console.log('👇 pointerdown на фото');
     window._isLongPress = false;
     window._longPressTimer = setTimeout(() => {
-        alert("ДОЛГИЙ ТАП СРАБОТАЛ!");
+        console.log('⏰ ДОЛГИЙ ТАП СРАБОТАЛ!');
         window._isLongPress = true;
         const photoId = photoCell.dataset.id;
         const globalIdx = parseInt(photoCell.dataset.index);
@@ -95,16 +93,11 @@ document.addEventListener('pointerdown', function(e) {
         if (!window._selectMode) window.enterSelectMode();
         window._selectedPhotos.add(photoId);
         
-        // ПРИНУДИТЕЛЬНО ПЕРЕРИСОВЫВАЕМ СЕТКУ, ЧТОБЫ ПОЯВИЛАСЬ ГАЛОЧКА
-        if (window.renderPhotos) {
-            window.renderPhotos();
-        }
+        if (window.renderPhotos) window.renderPhotos();
         
-        // Обновляем счетчик
         const counter = document.querySelector('.select-counter');
         if (counter) counter.textContent = window._selectedPhotos.size;
         
-        // Показываем шторку (после перерисовки)
         setTimeout(() => window.showPhotoActionSheet(), 50);
         
         if (navigator.vibrate) navigator.vibrate(50);
@@ -125,7 +118,7 @@ document.addEventListener('pointerup', function(e) {
         if (!window._isLongPress) {
             if (window._selectMode) {
                 window.handlePhotoClick(globalIdx, photoCell, photoId);
-                if (window.renderPhotos) window.renderPhotos(); // Перерисовка для обновления галочек
+                if (window.renderPhotos) window.renderPhotos();
             } else {
                 if (window.openFullGallery) window.openFullGallery(globalIdx);
             }
