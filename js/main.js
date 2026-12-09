@@ -144,3 +144,12 @@ async function startApp() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); });
 else { startApp(); }
+
+// Глобальный перехватчик зависших запросов
+const originalFetch = window.fetch;
+window.fetch = function(...args) {
+    return Promise.race([
+        originalFetch.apply(this, args),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут сети')), 10000))
+    ]);
+};
