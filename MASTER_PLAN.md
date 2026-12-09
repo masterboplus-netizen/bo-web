@@ -3,23 +3,57 @@
 ## 1. Фундамент (Инфраструктура)
 ### 1.1. Сайт
 *   **Домен:** masterbo.work.gd
-*   **Хостинг:** GitHub Pages (или Vercel, если переедем)
+*   **Регистратор:** [уточнить]
+*   **Хостинг:** GitHub Pages (или Vercel).
 
 ### 1.2. База данных (Supabase)
 *   **Платформа:** Supabase (PostgreSQL)
+*   **Подключение:** `js/api/supabase.js` (URL и Anon Key хранятся там).
+*   **Пароль/Секретные ключи:** В настройках на сайте Supabase.
 *   **Таблицы:** `profiles`, `objects`, `tasks`, `photos`, `photo_links`, `messages`, `chats`, `finance`, `diary`, `notepad`, `calendar_events`.
-*   **Безопасность:** RLS-политики (Row Level Security) для защиты данных.
+*   **Безопасность:** RLS-политики (Row Level Security).
 
 ### 1.3. Архитектура проекта (Структура файлов)
 *   **`index.html`:** Каркас (шапка, навигация, виджет, контейнер).
-*   **`js/main.js`:** Роутер (запуск, авторизация, загрузка экранов).
-*   **`js/api/`:** Запросы к базе (supabase, auth, objects, photos, tasks, finance).
-*   **`js/screens/`:** Экраны (login, menu, objects, tasks, finance, photos, diary, calendar, notepad, settings, account).
-*   **`js/modals/`:** Всплывающие окна (add_menu, camera_modal, photo_select, task_create, object_create, photo_upload, finance_operation, diary_create).
-*   **`js/ui/`:** Виджеты (floating_menu, assistant_capsule, audio_modal).
-*   **`js/brain/`:** Логика ИИ (Grok).
-*   **`js/social/`:** CRM и чаты.
+*   **`manifest.json`:** Настройки PWA.
+*   **`sw.js`:** Service Worker (кэширование фото).
+*   **`bo_web.md` / `MASTER_PLAN.md`:** Документация.
 *   **`css/style.css`:** Стили.
+*   **`icon-192.png`, `icon-512.png`:** Иконки.
+*   **`js/main.js`:** Роутер (запуск, авторизация, загрузка экранов).
+*   **`js/api/`:** Папка с API-запросами.
+    *   `supabase.js`: Инициализация клиента.
+    *   `auth.js`: Логика авторизации.
+    *   `photos.js`: Запросы к фото.
+    *   `objects.js`: Запросы к объектам.
+*   **`js/screens/`:** Папка с экранами.
+    *   `login.js`: Экран входа.
+    *   `menu.js`: Главное меню.
+    *   `objects.js`: Экран объектов.
+    *   `tasks.js`: Экран задач.
+    *   `photos.js`: Экран галереи.
+    *   `photos_grid.js`: Отрисовка сетки фото.
+    *   `finance.js`: Экран финансов.
+    *   `calendar.js`: Экран календаря.
+    *   `diary.js`: Экран дневника.
+    *   `notepad.js`: Экран блокнота.
+    *   `settings.js`: Экран настроек.
+    *   `account/`: Личный кабинет.
+*   **`js/modals/`:** Папка с модалками.
+    *   `add_menu.js`: Шторка «Плюс».
+    *   `photo_select.js`: Логика выделения фото.
+    *   `camera_modal.js`: Окно камеры.
+    *   `task_create.js`: Форма задачи.
+    *   `object_create.js`: Форма объекта.
+    *   `photo_upload.js`: Загрузка и сжатие фото.
+*   **`js/ui/`:** Папка с UI-элементами.
+    *   `floating_menu.js`: Плавающий виджет.
+    *   `assistant_capsule.js`: Чат-ассистент «Бо».
+    *   `audio_modal.js`: Микрофон.
+*   **`js/brain/`:** Логика ИИ.
+    *   `index.js`: Обработка запросов к ИИ.
+*   **`js/social/`:** Папка CRM.
+    *   `index.js`: Экран CRM.
 
 ### 1.4. Приложение (PWA)
 *   **`manifest.json`:** Настройки (название, иконки, цвета).
@@ -69,6 +103,7 @@
 *   **Кнопка «Меню»:** Открывает полное меню (всегда сверху).
 *   **Динамические иконки:** Настраиваются в `settings.js` (Sortable.js).
 *   **Кнопка «Бо»:** Ассистент (всегда снизу).
+*   **Структура (сверху вниз):** Меню -> Динамические иконки -> Бо.
 
 ### 2.6. Центральное окно (App Content)
 *   Сюда загружаются все экраны через `navigateTo()`.
@@ -137,7 +172,7 @@
 *   Задачи привязываются к Объектам.
 
 ### 4.2. Система уведомлений
-*   Push-уведомления (если настроены).
+*   Push-уведомления.
 *   Внутренние оповещения.
 
 ### 4.3. Поиск
