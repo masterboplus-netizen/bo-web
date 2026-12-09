@@ -13,15 +13,12 @@ export function renderSkeleton(container) {
         style.innerHTML = `@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }`;
         document.head.appendChild(style);
     }
-
-
     container.innerHTML = html;
 }
 
 export function renderGrid(container, photos, filter, selectMode, selectedPhotos) {
     let filtered = photos;
     if (filter !== 'all') filtered = filtered.filter(p => (p.category || 'none') === filter);
-
     filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     const months = {};
@@ -33,9 +30,8 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
         months[capitalizedMonth].push(p);
     });
 
-    let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
+    let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 120px;">`;
 
-    // Верхняя панель (sticky)
     html += `
         <div id="gallery-sticky-header" style="position: sticky; top: 0; z-index: 100; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 10px; margin: 0 -10px 10px -10px; pointer-events: none;">
             <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
@@ -48,7 +44,6 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
                 </div>
             </div>
             <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
-                
                 <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
             </div>
         </div>
@@ -63,7 +58,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 
         for (const [month, monthPhotos] of Object.entries(months)) {
             html += `<div class="month-header" data-month="${month}" style="display: none;">${month}</div>`;
-            html += `<div style="${gridStyle} user-select: none; transition: all 0.3s;">`;
+            html += `<div class="photo-grid-container" style="${gridStyle} user-select: none; transition: all 0.3s;">`;
             monthPhotos.forEach((p) => {
                 if (!p) return;
                 const globalIdx = photos.findIndex(ph => ph.id === p.id);
@@ -73,7 +68,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
                     ? 'transform: scale(0.85); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.5);' 
                     : 'border-radius: 8px;';
 
-                html += `<div class="photo-cell" data-id="${p.id}" onclick="this.style.border='3px solid red'; window.handlePhotoClick(${globalIdx}, this, '${p.id}')" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: var(--bg3); transition: all 0.2s; pointer-events: auto; ${cellScale}">
+                html += `<div class="photo-cell" data-id="${p.id}" data-index="${globalIdx}" onclick="if(!window._selectMode) window.openFullGallery(${globalIdx})" style="position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background: var(--bg3); transition: all 0.2s; pointer-events: auto; ${cellScale}">
                     <img src="${url}" loading="lazy" decoding="async" onerror="this.style.opacity='0'" style="width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;">
                     <div class="checkmark" style="display: ${selectMode ? 'flex' : 'none'}; position: absolute; top: 5px; left: 5px; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; border: 2px solid white; background: ${isSelected ? 'var(--accent)' : 'rgba(0,0,0,0.3)'}; box-shadow: 0 1px 3px rgba(0,0,0,0.5);">
                         ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
@@ -85,9 +80,6 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
     }
     html += '</div>';
 
-
-
-
     container.innerHTML = html;
 
     if (filtered.length > 0) {
@@ -97,13 +89,8 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
     }
 }
 
-
-// Правильная функция удаления выделенных фото (через API)
 window.deleteSelectedPhotos = async function() {
     if (typeof window._selectedPhotos === "undefined" || window._selectedPhotos.size === 0) return;
-    
-    const count = window._selectedPhotos.size;
-    
     const ids = Array.from(window._selectedPhotos);
     try {
         const { deletePhotoPermanently } = await import("../api/photos.js");
@@ -111,22 +98,8 @@ window.deleteSelectedPhotos = async function() {
             await deletePhotoPermanently(id);
         }
         if (window.exitSelectMode) window.exitSelectMode();
-    if (window.renderPhotos && typeof window.renderPhotos === "function" && !window._isRendering) { window._isRendering = true; window.renderPhotos(); setTimeout(() => window._isRendering = false, 100); }
+        if (window.renderPhotos) window.renderPhotos();
     } catch (e) {
         alert("Ошибка удаления: " + e.message);
     }
 };
-
-
-
-// --- Нижняя панель (Bottom Sheet) для выделенных фото ---
-
-window.exitSelectMode = function() {
-    const sheet = document.getElementById('photo-action-sheet');
-    if (sheet) sheet.remove();
-};
-
-window.enterSelectMode = function() {
-};
-
-// Функция обработки клика по фото (добавлена для работы выделения)

@@ -2,8 +2,10 @@
 
 window._selectedPhotos = new Set();
 window._selectMode = false;
+window._longPressTimer = null;
+window._isLongPress = false;
 
-// 1. Функция входа в режим выделения
+// 1. Вход в режим выделения
 window.enterSelectMode = function() {
     window._selectMode = true;
     const header = document.getElementById('gallery-sticky-header');
@@ -18,7 +20,7 @@ window.enterSelectMode = function() {
     window.showPhotoActionSheet();
 };
 
-// 2. Функция выхода из режима
+// 2. Выход из режима
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
@@ -36,8 +38,10 @@ window.exitSelectMode = function() {
     if (window.renderPhotos) window.renderPhotos();
 };
 
-// 3. Обработчик клика (только для выделения)
+// 3. Обработчик клика (выделение)
 window.handlePhotoClick = function(globalIdx, el, photoId) {
+    if (!window._selectMode) return; // Работает только в режиме выделения
+    
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
     } else {
@@ -57,14 +61,10 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     }
     const counter = document.querySelector('.select-counter');
     if (counter) counter.textContent = window._selectedPhotos.size;
-    if (window._selectedPhotos.size === 0) {
-        window.exitSelectMode();
-    } else if (!window._selectMode) {
-        window.enterSelectMode();
-    }
+    if (window._selectedPhotos.size === 0) window.exitSelectMode();
 };
 
-// 4. Сама шторка (перенесена сюда)
+// 4. Шторка
 window.showPhotoActionSheet = function() {
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
@@ -72,7 +72,7 @@ window.showPhotoActionSheet = function() {
 
     const sheet = document.createElement('div');
     sheet.id = 'photo-action-sheet';
-    sheet.style.cssText = "position: fixed; bottom: 120px; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 999999; padding: 15px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);";
+    sheet.style.cssText = "position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 10005; padding: 15px 0 30px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);";
     
     if (!document.getElementById('sheet-anim-style')) {
         const style = document.createElement('style');
@@ -99,3 +99,45 @@ window.showPhotoActionSheet = function() {
 
     document.body.appendChild(sheet);
 };
+
+// 5. Глобальный перехватчик для долгого тапа
+document.addEventListener('pointerdown', function(e) {
+    const photoCell = e.target.closest('.photo-cell');
+    if (!photoCell) return;
+    
+    window._isLongPress = false;
+    window._longPressTimer = setTimeout(() => {
+        window._isLongPress = true;
+        const photoId = photoCell.dataset.id;
+        const globalIdx = parseInt(photoCell.dataset.index);
+        
+        if (!window._selectMode) {
+            window.enterSelectMode();
+        }
+        window._selectedPhotos.add(photoId);
+        window.handlePhotoClick(globalIdx, photoCell, photoId);
+        
+        if (navigator.vibrate) navigator.vibrate(50);
+        
+    }, 500); // 500мс для долгого нажатия
+}, { passive: true });
+
+document.addEventListener('pointerup', function(e) {
+    if (window._longPressTimer) {
+        clearTimeout(window._longPressTimer);
+        window._longPressTimer = null;
+    }
+    const photoCell = e.target.closest('.photo-cell');
+    if (photoCell && window._selectMode && !window._isLongPress) {
+        // Если это был обычный тап в режиме выделения — переключаем выделение
+        const photoId = photoCell.dataset.id;
+        window.handlePhotoClick(parseInt(photoCell.dataset.index), photoCell, photoId);
+    }
+}, { passive: true });
+
+document.addEventListener('pointermove', function(e) {
+    if (window._longPressTimer) {
+        clearTimeout(window._longPressTimer);
+        window._longPressTimer = null;
+    }
+}, { passive: true });
