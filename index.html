@@ -60,7 +60,7 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10227
+    <script type="module" src="js/main.js?v=10228"></script>
     <script>
         window.onerror = function(msg, url, line) {
             var errDiv = document.createElement('div');
@@ -71,10 +71,3 @@
     </script>
 </body>
 </html>
-<script>
-    setTimeout(function() {
-        if (document.getElementById('app-content').innerText.includes('ТЕСТ')) {
-            alert('ВНИМАНИЕ: Браузер загрузил СТАРЫЙ ТЕСТОВЫЙ main.js! Нужно почистить кэш или сменить версию в index.html.');
-        }
-    }, 2000);
-</script>
