@@ -117,3 +117,11 @@ document.addEventListener('pointerup', function() {
 document.addEventListener('pointermove', function() {
     if (window._longPressTimer) { clearTimeout(window._longPressTimer); window._longPressTimer = null; }
 });
+
+// --- Принудительный вызов шторки при выделении ---
+setTimeout(() => {
+    if (window._selectedPhotos && window._selectedPhotos.size > 0 && window.showPhotoActionSheet) {
+        console.log('🚨 Принудительный вызов шторки из photo_select.js');
+        window.showPhotoActionSheet();
+    }
+}, 200);
