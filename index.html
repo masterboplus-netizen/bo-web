@@ -60,25 +60,6 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10234"></script>
-    <script>
-        window.onerror = function(msg, url, line) {
-            var errDiv = document.createElement('div');
-            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999999; padding:10px; font-family:monospace; font-size:12px;';
-            errDiv.innerHTML = 'ОШИБКА: ' + msg + ' (файл: ' + url + ', строка: ' + line + ')';
-            document.body.appendChild(errDiv);
-        };
-        
-        setTimeout(function() {
-            var splash = document.getElementById('splash-screen');
-            if (splash && splash.style.display !== 'none') {
-                splash.style.display = 'none';
-                var content = document.getElementById('app-content');
-                if (content && content.innerHTML.includes('Загрузка...')) {
-                    content.innerHTML = '<h2 style="color:yellow;text-align:center;">Скрипт main.js не ответил вовремя</h2>';
-                }
-            }
-        }, 3000);
-    </script>
+    <script type="module" src="js/main.js?v=10235"></script>
 </body>
 </html>
