@@ -10,7 +10,7 @@ import { renderLogin } from './screens/login.js';
 // import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
 // import './brain/index.js';
 
-console.log('🚀 main.js загружен (только логин и база)!');
+console.log('🚀 main.js загружен!');
 
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
@@ -42,13 +42,23 @@ window.openAssistant = () => alert('Бо (временно отключено)')
 
 async function startApp() {
     console.log('🔥 startApp() начал выполняться');
-    const user = await getCurrentUser();
+    
+    // ТАЙМАУТ ДЛЯ БАЗЫ: если не ответит за 5 сек, запускаем логин
+    let user = null;
+    try {
+        user = await Promise.race([
+            getCurrentUser(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут')), 5000))
+        ]);
+    } catch (e) {
+        console.warn('База не ответила:', e.message);
+    }
 
     if (!user) {
         document.querySelector('nav').style.display = 'none';
         const header = document.getElementById('app-header'); if (header) header.style.display = 'none';
         renderLogin(document.getElementById('app-content'));
-        window.hideSplash();
+        window.hideSplash(); // Убираем логотип в любом случае
         return;
     }
 
@@ -56,7 +66,7 @@ async function startApp() {
     const header = document.getElementById('app-header'); if (header) header.style.display = 'flex';
 
     window.renderMainMenu();
-    window.hideSplash();
+    window.hideSplash(); // Убираем логотип
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); });
