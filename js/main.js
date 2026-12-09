@@ -1,22 +1,32 @@
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
+import { openMenu } from './screens/menu.js';
+import { initFloatingMenu } from './ui/floating_menu.js';
+import { initAudioButton } from './modals/audio_modal.js';
+import { openAddMenu } from './modals/add_menu.js';
+import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
+import './brain/index.js';
 
-// ОСТАЛЬНЫЕ ИМПОРТЫ ВРЕМЕННО ОТКЛЮЧЕНЫ
-// import { openMenu } from './screens/menu.js';
-// import { initFloatingMenu } from './ui/floating_menu.js';
-// import { initAudioButton } from './modals/audio_modal.js';
-// import { openAddMenu } from './modals/add_menu.js';
-// import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
-// import './brain/index.js';
+console.log('🚀 main.js успешно загружен!');
 
-console.log('🚀 main.js загружен!');
+function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
+
+window.setNavActive = function(tabId) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
+    const el = document.getElementById('nav-' + tabId);
+    if (el) el.classList.add('active');
+};
 
 window.hideSplash = () => {
     const splash = document.getElementById('splash-screen');
-    if (splash) {
-        splash.style.opacity = '0';
-        setTimeout(() => splash.style.display = 'none', 600);
+    const logo = document.getElementById('splash-logo');
+    if (splash && logo) {
+        logo.style.width = '120px'; logo.style.height = '120px'; logo.style.borderRadius = '28px'; logo.style.transform = 'translateY(-15vh)';
+        setTimeout(() => { splash.style.opacity = '0'; setTimeout(() => splash.style.display = 'none', 600); }, 400);
+    } else if (splash) {
+        splash.style.display = 'none';
     }
 };
 
@@ -27,46 +37,109 @@ window.renderMainMenu = function() {
     window.setNavActive('main');
 };
 
-window.openFinance = () => alert('Финансы (временно отключено)');
-window.openDiary = () => alert('Дневник (временно отключено)');
-window.openCalendar = () => alert('Календарь (временно отключено)');
-window.openTasks = () => alert('Задачи (временно отключено)');
-window.openObjects = () => alert('Объекты (временно отключено)');
-window.openNotepad = () => alert('Блокнот (временно отключено)');
-window.openSocial = () => alert('CRM (временно отключено)');
-window.openPhotos = () => alert('Галерея (временно отключено)');
-window.openCameraModal = () => alert('Камера (временно отключено)');
-window.openAddMenu = () => alert('Плюс (временно отключено)');
-window.openAccount = () => alert('Профиль (временно отключено)');
-window.openAssistant = () => alert('Бо (временно отключено)');
+// --- Единый роутер экранов ---
+async function navigateTo(screenId, modulePath, renderFuncName) {
+    saveCurrentScreen(screenId);
+    window.setNavActive(screenId);
+    const content = document.getElementById('app-content');
+    if (content) content.innerHTML = '';
+    try {
+        const mod = await import(modulePath);
+        if (mod && typeof mod[renderFuncName] === 'function') {
+            mod[renderFuncName]();
+        } else {
+            console.error('Функция рендера не найдена:', renderFuncName);
+        }
+    } catch (e) {
+        alert('Ошибка загрузки экрана: ' + e.message);
+    }
+}
+
+window.openFinance = () => navigateTo('finance', './screens/finance.js', 'renderFinance');
+window.openDiary = () => navigateTo('diary', './screens/diary.js', 'renderDiary');
+window.openCalendar = () => navigateTo('calendar', './screens/calendar.js', 'renderCalendar');
+window.openTasks = () => navigateTo('tasks', './screens/tasks.js', 'renderTasks');
+window.openNotepad = () => navigateTo('notepad', './screens/notepad.js', 'renderNotepad');
+window.openSocial = () => navigateTo('social', './social/index.js', 'renderSocialScreen');
+window.openPhotos = () => navigateTo('photos', './screens/photos.js', 'renderPhotos');
+
+window.openObjects = async function() {
+    saveCurrentScreen('objects');
+    window.setNavActive('objects');
+    document.getElementById('app-content').innerHTML = '';
+    try {
+        const mod = await import('./screens/objects.js');
+        const api = await import('./api/objects.js');
+        if (mod && mod.renderObjects && api && api.fetchObjects) {
+            const objects = await api.fetchObjects();
+            mod.renderObjects(objects);
+        }
+    } catch(e) { alert('Ошибка Объекты: ' + e.message); }
+};
+
+window.openMenu = openMenu;
+window.openNewTask = async function() { try { const mod = await import('./modals/task_create.js'); if (mod && mod.openNewTask) mod.openNewTask(); } catch(e) { alert('Ошибка формы задачи: ' + e.message); } };
+window.openNewObject = async function() { try { const mod = await import('./modals/object_create.js'); if (mod && mod.openNewObject) mod.openNewObject(); } catch(e) { alert('Ошибка формы объекта: ' + e.message); } };
+window.openDiaryCreate = async function() { try { const mod = await import('./modals/diary_create.js'); if (mod && mod.openDiaryCreate) mod.openDiaryCreate(); } catch(e) { alert('Ошибка формы дневника: ' + e.message); } };
+window.openCameraModal = async function() { try { const mod = await import('./modals/camera_modal.js'); if (mod && mod.openCameraModal) mod.openCameraModal(); else if (mod && mod.default) mod.default(); } catch(e) { alert('Ошибка камеры: ' + e.message); } };
+window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); } };
+
+window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
+window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
     console.log('🔥 startApp() начал выполняться');
     
-    // ТАЙМАУТ ДЛЯ БАЗЫ: если не ответит за 5 сек, запускаем логин
+    // ЗАЩИТА ОТ ЗАВИСАНИЯ (если база не отвечает, запускаем через 5 сек)
     let user = null;
     try {
         user = await Promise.race([
             getCurrentUser(),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут')), 5000))
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут базы')), 5000))
         ]);
     } catch (e) {
-        console.warn('База не ответила:', e.message);
+        console.warn('База не ответила, принудительный запуск логина:', e.message);
     }
 
     if (!user) {
-        document.querySelector('nav').style.display = 'none';
         const header = document.getElementById('app-header'); if (header) header.style.display = 'none';
+        const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'none';
+        document.body.classList.add('login-mode');
         renderLogin(document.getElementById('app-content'));
-        window.hideSplash(); // Убираем логотип в любом случае
+        window.hideSplash();
         return;
     }
 
-    document.querySelector('nav').style.display = 'flex';
+    const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'flex';
     const header = document.getElementById('app-header'); if (header) header.style.display = 'flex';
+    document.body.classList.remove('login-mode');
+
+    try {
+        const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
+        const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+        if (avatarDiv) {
+            avatarDiv.onclick = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error('Ошибка загрузки профиля:', e); } };
+            if (prof && prof.avatar_url) avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`; else avatarDiv.innerText = 'А';
+        }
+    } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
-    window.hideSplash(); // Убираем логотип
+
+    setTimeout(() => {
+        try { initFloatingMenu(); } catch(e) { console.error('Ошибка виджета:', e); }
+    }, 100);
+
+    try {
+        if (typeof initAssistantCapsule === 'function') initAssistantCapsule();
+    } catch(e) { console.error('Ошибка ассистента:', e); }
+
+    try {
+        if (typeof initAudioButton === 'function') initAudioButton();
+    } catch(e) { console.error('Ошибка микрофона:', e); }
+
+    onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
+    
+    window.hideSplash();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); });
