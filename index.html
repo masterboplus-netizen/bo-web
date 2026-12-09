@@ -16,7 +16,7 @@
     </style>
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
-    <div id="splash-screen" style="display:none;"><img id="splash-logo" src="icon-192.png" alt="Master&Boss"></div>
+    <div id="splash-screen"><img id="splash-logo" src="icon-192.png" alt="Master&Boss"></div>
     <div id="app-header">
         <div style="display: flex; align-items: center; gap: 10px;">
             <img src="icon-192.png" onclick="window.renderMainMenu()" style="width: 36px; height: 36px; border-radius: 8px; cursor: pointer;">
@@ -29,7 +29,7 @@
             <div onclick="window.openAccount()" style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">А</div>
         </div>
     </div>
-    <div id="app-content" style="flex: 1; overflow-y: auto; padding-bottom: 120px; color: white; text-align: center; margin-top: 100px; font-size: 24px;">HTML РАБОТАЕТ!</div>
+    <div id="app-content" style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 120px;">Загрузка...</div>
     <nav style="position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; align-items: center; padding: 10px 0; background: var(--bg2); border-top: 1px solid var(--border); z-index: 10001;">
         <div onclick="window.openCameraModal()" style="display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: var(--fg);">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -60,7 +60,7 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10223
+    <script type="module" src="js/main.js?v=10224"></script>
     <script>
         window.onerror = function(msg, url, line) {
             var errDiv = document.createElement('div');
