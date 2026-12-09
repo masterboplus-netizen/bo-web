@@ -25,6 +25,8 @@ window.hideSplash = () => {
     if (splash && logo) {
         logo.style.width = '120px'; logo.style.height = '120px'; logo.style.borderRadius = '28px'; logo.style.transform = 'translateY(-15vh)';
         setTimeout(() => { splash.style.opacity = '0'; setTimeout(() => splash.style.display = 'none', 600); }, 400);
+    } else if (splash) {
+        splash.style.display = 'none';
     }
 };
 
@@ -35,7 +37,6 @@ window.renderMainMenu = function() {
     window.setNavActive('main');
 };
 
-// --- Единый роутер экранов ---
 async function navigateTo(screenId, modulePath, renderFuncName) {
     saveCurrentScreen(screenId);
     window.setNavActive(screenId);
@@ -126,7 +127,9 @@ async function startApp() {
     } catch(e) { console.error('Ошибка микрофона:', e); }
 
     onAuthStateChange((event) => { if (event === 'SIGNED_OUT') window.location.reload(); });
+    
+    window.hideSplash();
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); setTimeout(() => window.hideSplash(), 300); });
-else { startApp(); setTimeout(() => window.hideSplash(), 300); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { startApp(); });
+else { startApp(); }
