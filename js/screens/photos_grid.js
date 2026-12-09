@@ -111,7 +111,7 @@ window.deleteSelectedPhotos = async function() {
             await deletePhotoPermanently(id);
         }
         if (window.exitSelectMode) window.exitSelectMode();
-    if (window.renderPhotos) window.renderPhotos();
+    if (window.renderPhotos && typeof window.renderPhotos === "function" && !window._isRendering) { window._isRendering = true; window.renderPhotos(); setTimeout(() => window._isRendering = false, 100); }
     setTimeout(() => { if (window._selectMode) { if (window.showPhotoActionSheet) window.showPhotoActionSheet(); } }, 50);
     } catch (e) {
         alert("Ошибка удаления: " + e.message);
@@ -189,7 +189,7 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     window._selectMode = window._selectedPhotos.size > 0;
     
     // Перерисовываем сетку (renderPhotos теперь передаст правильный _selectMode)
-    if (window.renderPhotos) window.renderPhotos();
+    if (window.renderPhotos && typeof window.renderPhotos === "function" && !window._isRendering) { window._isRendering = true; window.renderPhotos(); setTimeout(() => window._isRendering = false, 100); }
     setTimeout(() => { if (window._selectMode) { if (window.showPhotoActionSheet) window.showPhotoActionSheet(); } }, 50);
     
     // Показываем/скрываем панель
