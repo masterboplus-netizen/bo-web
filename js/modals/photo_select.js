@@ -6,7 +6,6 @@ window._longPressTimer = null;
 window._isLongPress = false;
 
 window.enterSelectMode = function() {
-    console.log('🔥 enterSelectMode вызван');
     window._selectMode = true;
     const header = document.getElementById('gallery-sticky-header');
     if (header) {
@@ -21,7 +20,6 @@ window.enterSelectMode = function() {
 };
 
 window.exitSelectMode = function() {
-    console.log('❌ exitSelectMode вызван');
     window._selectMode = false;
     window._selectedPhotos.clear();
     const sheet = document.getElementById('photo-action-sheet');
@@ -30,7 +28,6 @@ window.exitSelectMode = function() {
 };
 
 window.handlePhotoClick = function(globalIdx, el, photoId) {
-    console.log('🖱️ handlePhotoClick для', photoId);
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
     } else {
@@ -38,11 +35,16 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     }
     const counter = document.querySelector('.select-counter');
     if (counter) counter.textContent = window._selectedPhotos.size;
-    if (window._selectedPhotos.size === 0) window.exitSelectMode();
+    
+    if (window._selectedPhotos.size === 0) {
+        window.exitSelectMode();
+    } else {
+        // Принудительно перерисовываем, передавая актуальный Set
+        if (window.renderPhotos) window.renderPhotos();
+    }
 };
 
 window.showPhotoActionSheet = function() {
-    console.log('📦 showPhotoActionSheet вызван');
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
     if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
@@ -82,23 +84,21 @@ document.addEventListener('pointerdown', function(e) {
     const photoCell = e.target.closest('.photo-cell');
     if (!photoCell) return;
     
-    console.log('👇 pointerdown на фото');
     window._isLongPress = false;
     window._longPressTimer = setTimeout(() => {
-        console.log('⏰ ДОЛГИЙ ТАП СРАБОТАЛ!');
         window._isLongPress = true;
         const photoId = photoCell.dataset.id;
         const globalIdx = parseInt(photoCell.dataset.index);
         
         if (!window._selectMode) window.enterSelectMode();
-        window._selectedPhotos.add(photoId);
         
-        if (window.renderPhotos) window.renderPhotos();
-        
-        const counter = document.querySelector('.select-counter');
-        if (counter) counter.textContent = window._selectedPhotos.size;
-        
-        setTimeout(() => window.showPhotoActionSheet(), 50);
+        if (!window._selectedPhotos.has(photoId)) {
+            window._selectedPhotos.add(photoId);
+            if (window.renderPhotos) window.renderPhotos();
+            const counter = document.querySelector('.select-counter');
+            if (counter) counter.textContent = window._selectedPhotos.size;
+            setTimeout(() => window.showPhotoActionSheet(), 50);
+        }
         
         if (navigator.vibrate) navigator.vibrate(50);
     }, 500);
@@ -117,9 +117,10 @@ document.addEventListener('pointerup', function(e) {
         
         if (!window._isLongPress) {
             if (window._selectMode) {
+                // Если в режиме выделения — переключаем галочку
                 window.handlePhotoClick(globalIdx, photoCell, photoId);
-                if (window.renderPhotos) window.renderPhotos();
             } else {
+                // Если нет — открываем полноэкранный просмотр
                 if (window.openFullGallery) window.openFullGallery(globalIdx);
             }
         }
