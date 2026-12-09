@@ -8,7 +8,6 @@ window.enterSelectMode = function() {
     window._selectMode = true;
     const header = document.getElementById('gallery-sticky-header');
     if (header) {
-        // Показываем крестик и счетчик, прячем кнопку меню
         const closeBtn = header.querySelector('button[onclick="window.exitSelectMode()"]');
         if (closeBtn) closeBtn.style.display = 'block';
         const counter = header.querySelector('.select-counter');
@@ -16,22 +15,15 @@ window.enterSelectMode = function() {
         const menuBtn = header.querySelector('button[onclick="window.showStub(\'Меню\', \'more\')"]');
         if (menuBtn) menuBtn.style.display = 'none';
     }
-    // Вызываем шторку
-    if (typeof window.showPhotoActionSheet === 'function') {
-        window.showPhotoActionSheet();
-    }
+    window.showPhotoActionSheet();
 };
 
 // 2. Функция выхода из режима
 window.exitSelectMode = function() {
     window._selectMode = false;
     window._selectedPhotos.clear();
-    
-    // Убираем шторку
     const sheet = document.getElementById('photo-action-sheet');
     if (sheet) sheet.remove();
-
-    // Возвращаем шапку
     const header = document.getElementById('gallery-sticky-header');
     if (header) {
         const closeBtn = header.querySelector('button[onclick="window.exitSelectMode()"]');
@@ -41,8 +33,6 @@ window.exitSelectMode = function() {
         const menuBtn = header.querySelector('button[onclick="window.showStub(\'Меню\', \'more\')"]');
         if (menuBtn) menuBtn.style.display = 'block';
     }
-    
-    // Перерисовываем сетку (снимаем выделение)
     if (window.renderPhotos) window.renderPhotos();
 };
 
@@ -53,8 +43,6 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     } else {
         window._selectedPhotos.add(photoId);
     }
-
-    // Обновляем визуал
     if (el) {
         const check = el.querySelector('.checkmark');
         if (check) {
@@ -67,15 +55,47 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
             }
         }
     }
-
-    // Обновляем счетчик
     const counter = document.querySelector('.select-counter');
     if (counter) counter.textContent = window._selectedPhotos.size;
-
-    // Если ничего не выбрано — выходим из режима
     if (window._selectedPhotos.size === 0) {
         window.exitSelectMode();
     } else if (!window._selectMode) {
-        window.enterSelectMode(); // Включаем режим при первом клике
+        window.enterSelectMode();
     }
+};
+
+// 4. Сама шторка (перенесена сюда)
+window.showPhotoActionSheet = function() {
+    const oldSheet = document.getElementById('photo-action-sheet');
+    if (oldSheet) oldSheet.remove();
+    if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
+
+    const sheet = document.createElement('div');
+    sheet.id = 'photo-action-sheet';
+    sheet.style.cssText = "position: fixed; bottom: 120px; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 999999; padding: 15px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);";
+    
+    if (!document.getElementById('sheet-anim-style')) {
+        const style = document.createElement('style');
+        style.id = 'sheet-anim-style';
+        style.innerText = '@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }';
+        document.head.appendChild(style);
+    }
+
+    const actions = [
+        { icon: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>', text: 'Поделиться', action: () => alert('Поделиться') },
+        { icon: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>', text: 'В альбом', action: () => alert('В альбом') },
+        { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'В корзину', action: () => window.deleteSelectedPhotos() },
+        { icon: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>', text: 'В архив', action: () => alert('В архив') },
+        { icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', text: 'В личную папку', action: () => alert('В личную папку') }
+    ];
+
+    actions.forEach(item => {
+        const btn = document.createElement('div');
+        btn.style.cssText = 'flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 0 15px;';
+        btn.innerHTML = '<div style="width: 44px; height: 44px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + item.icon + '</svg></div><span style="font-size: 11px; color: var(--fg-dim); text-align: center; white-space: nowrap;">' + item.text + '</span>';
+        btn.onclick = item.action;
+        sheet.appendChild(btn);
+    });
+
+    document.body.appendChild(sheet);
 };
