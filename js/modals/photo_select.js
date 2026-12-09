@@ -79,11 +79,7 @@ window.showPhotoActionSheet = function() {
     }
 
     const actions = [
-        { icon: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>', text: 'Поделиться', action: () => alert('Поделиться') },
-        { icon: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>', text: 'В альбом', action: () => alert('В альбом') },
         { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'В корзину', action: () => window.deleteSelectedPhotos() },
-        { icon: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>', text: 'В архив', action: () => alert('В архив') },
-        { icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', text: 'В личную папку', action: () => alert('В личную папку') }
     ];
 
     actions.forEach(item => {
@@ -155,10 +151,8 @@ document.addEventListener('pointermove', function(e) {
     }
 }, { passive: true });
 
-alert('Скрипт photo_select.js загружен!');
 document.addEventListener('pointerdown', function(e) {
     const cell = e.target.closest('.photo-cell');
     if (cell) {
-        alert('Тап по фото пойман!');
     }
 });
