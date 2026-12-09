@@ -154,3 +154,11 @@ document.addEventListener('pointermove', function(e) {
         window._longPressTimer = null;
     }
 }, { passive: true });
+
+alert('Скрипт photo_select.js загружен!');
+document.addEventListener('pointerdown', function(e) {
+    const cell = e.target.closest('.photo-cell');
+    if (cell) {
+        alert('Тап по фото пойман!');
+    }
+});
