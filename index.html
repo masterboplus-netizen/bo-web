@@ -11,26 +11,12 @@
         #floating-capsule .nav-item.active { background: rgba(0, 122, 255, 0.15) !important; border-radius: 8px; }
         #floating-capsule .nav-item.active svg { stroke: #007aff !important; }
         #floating-capsule .nav-item.active span { color: #007aff !important; font-weight: bold; }
-
-        #splash-screen {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #0d1117; z-index: 999999;
-            display: flex; justify-content: center; align-items: center;
-            transition: opacity 0.6s ease;
-        }
-        #splash-logo {
-            width: 200px; height: 200px; border-radius: 45px;
-            box-shadow: 0 4px 30px rgba(0,122,255,0.5);
-            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0d1117; z-index: 999999; display: flex; justify-content: center; align-items: center; transition: opacity 0.6s ease; }
+        #splash-logo { width: 200px; height: 200px; border-radius: 45px; box-shadow: 0 4px 30px rgba(0,122,255,0.5); transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
     </style>
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
-
-    <div id="splash-screen">
-        <img id="splash-logo" src="icon-192.png" alt="Master&Boss">
-    </div>
-
+    <div id="splash-screen"><img id="splash-logo" src="icon-192.png" alt="Master&Boss"></div>
     <div id="app-header">
         <div style="display: flex; align-items: center; gap: 10px;">
             <img src="icon-192.png" onclick="window.renderMainMenu()" style="width: 36px; height: 36px; border-radius: 8px; cursor: pointer;">
@@ -43,9 +29,7 @@
             <div onclick="window.openAccount()" style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">А</div>
         </div>
     </div>
-
     <div id="app-content" style="flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 120px;">Загрузка...</div>
-
     <nav style="position: fixed; bottom: 0; left: 0; width: 100%; display: flex; justify-content: space-around; align-items: center; padding: 10px 0; background: var(--bg2); border-top: 1px solid var(--border); z-index: 10001;">
         <div onclick="window.openCameraModal()" style="display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; color: var(--fg);">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -57,7 +41,6 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         </div>
     </nav>
-
     <div id="floating-capsule-wrapper" style="position: fixed; right: 0; bottom: 90px; z-index: 10000; display: flex;">
         <div id="floating-capsule" style="position: relative; display: flex; flex-direction: row; align-items: center; padding: 8px; gap: 2px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); transition: transform 0.3s ease; z-index: 10000;">
             <div id="toggle-capsule" style="position: absolute; left: -30px; top: 50%; transform: translateY(-50%); width: 30px; height: 80px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); background: var(--bg3); border: 1px solid var(--border); border-right: none; border-radius: 20px 0 0 20px; z-index: 10002;">
@@ -76,32 +59,15 @@
             </div>
         </div>
     </div>
-
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10221
-
+    <script type="module" src="js/main.js?v=10222"></script>
     <script>
-        window.onerror = function(msg, url, line, col, error) {
+        window.onerror = function(msg, url, line) {
             var errDiv = document.createElement('div');
-            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999999; padding:20px; font-family:monospace; font-size:14px; word-break:break-all;';
-            errDiv.innerHTML = '<b>CRASH ERROR:</b><br>' + msg + '<br><br><b>File:</b> ' + url + '<br><b>Line:</b> ' + line;
+            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:red; color:white; z-index:9999999; padding:10px; font-family:monospace; font-size:12px;';
+            errDiv.innerHTML = 'ОШИБКА: ' + msg + ' (файл: ' + url + ', строка: ' + line + ')';
             document.body.appendChild(errDiv);
         };
-        window.addEventListener('unhandledrejection', function(event) {
-            var errDiv = document.createElement('div');
-            errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:darkred; color:white; z-index:9999999; padding:20px; font-family:monospace; font-size:14px; word-break:break-all;';
-            errDiv.innerHTML = '<b>UNHANDLED PROMISE:</b><br>' + (event.reason ? event.reason.message || event.reason : 'Unknown');
-            document.body.appendChild(errDiv);
-        });
     </script>
-    <script>
-        setTimeout(function() {
-            if (!window.mainJsLoaded) {
-                var errDiv = document.createElement('div');
-                errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:orange; color:black; z-index:9999999; padding:20px; font-family:monospace; font-size:16px; font-weight:bold;';
-                errDiv.innerHTML = '⚠️ main.js НЕ ЗАГРУЗИЛСЯ! Браузер блокирует загрузку модулей или отдает 404.';
-                document.body.appendChild(errDiv);
-            }
-        }, 2000);
-    </script>
-    <script>
+</body>
+</html>
