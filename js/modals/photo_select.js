@@ -16,6 +16,8 @@ window.enterSelectMode = function() {
         const menuBtn = header.querySelector('button[onclick="window.showStub(\'Меню\', \'more\')"]');
         if (menuBtn) menuBtn.style.display = 'none';
     }
+    // Показываем все галочки (display: flex)
+    document.querySelectorAll('.photo-cell .checkmark').forEach(c => c.style.display = 'flex');
     window.showPhotoActionSheet();
 };
 
@@ -27,20 +29,36 @@ window.exitSelectMode = function() {
     if (window.renderPhotos) window.renderPhotos();
 };
 
+// Обновление галочки на конкретном элементе (без перерисовки всей сетки)
+function updateCheckmark(el, isSelected) {
+    if (!el) return;
+    const check = el.querySelector('.checkmark');
+    if (!check) return;
+    if (isSelected) {
+        check.style.background = 'var(--accent)';
+        check.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    } else {
+        check.style.background = 'rgba(0,0,0,0.3)';
+        check.innerHTML = '';
+    }
+}
+
 window.handlePhotoClick = function(globalIdx, el, photoId) {
     if (window._selectedPhotos.has(photoId)) {
         window._selectedPhotos.delete(photoId);
+        updateCheckmark(el, false);
     } else {
         window._selectedPhotos.add(photoId);
+        updateCheckmark(el, true);
     }
+    
+    // Обновляем счетчик
     const counter = document.querySelector('.select-counter');
     if (counter) counter.textContent = window._selectedPhotos.size;
     
+    // Если ничего не осталось — выходим
     if (window._selectedPhotos.size === 0) {
         window.exitSelectMode();
-    } else {
-        // Принудительно перерисовываем, передавая актуальный Set
-        if (window.renderPhotos) window.renderPhotos();
     }
 };
 
@@ -88,18 +106,20 @@ document.addEventListener('pointerdown', function(e) {
     window._longPressTimer = setTimeout(() => {
         window._isLongPress = true;
         const photoId = photoCell.dataset.id;
-        const globalIdx = parseInt(photoCell.dataset.index);
         
-        if (!window._selectMode) window.enterSelectMode();
-        
-        if (!window._selectedPhotos.has(photoId)) {
-            window._selectedPhotos.add(photoId);
-            if (window.renderPhotos) window.renderPhotos();
-            const counter = document.querySelector('.select-counter');
-            if (counter) counter.textContent = window._selectedPhotos.size;
-            setTimeout(() => window.showPhotoActionSheet(), 50);
+        if (!window._selectMode) {
+            window.enterSelectMode();
         }
         
+        // Добавляем фото и ставим галочку
+        if (!window._selectedPhotos.has(photoId)) {
+            window._selectedPhotos.add(photoId);
+            updateCheckmark(photoCell, true);
+            const counter = document.querySelector('.select-counter');
+            if (counter) counter.textContent = window._selectedPhotos.size;
+        }
+        
+        window.showPhotoActionSheet();
         if (navigator.vibrate) navigator.vibrate(50);
     }, 500);
 }, { passive: true });
@@ -117,10 +137,10 @@ document.addEventListener('pointerup', function(e) {
         
         if (!window._isLongPress) {
             if (window._selectMode) {
-                // Если в режиме выделения — переключаем галочку
+                // В режиме выделения — переключаем галочку
                 window.handlePhotoClick(globalIdx, photoCell, photoId);
             } else {
-                // Если нет — открываем полноэкранный просмотр
+                // Вне режима — открываем фото
                 if (window.openFullGallery) window.openFullGallery(globalIdx);
             }
         }
