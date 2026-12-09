@@ -1,3 +1,4 @@
+window.mainJsLoaded = true;
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';

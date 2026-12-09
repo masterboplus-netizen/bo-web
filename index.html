@@ -78,7 +78,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=200"></script>
+    <script type="module" src="js/main.js?v=205"></script>
 
     <script>
         window.onerror = function(msg, url, line, col, error) {
@@ -93,6 +93,16 @@
             errDiv.innerHTML = '<b>UNHANDLED PROMISE:</b><br>' + (event.reason ? event.reason.message || event.reason : 'Unknown');
             document.body.appendChild(errDiv);
         });
+    </script>
+    <script>
+        setTimeout(function() {
+            if (!window.mainJsLoaded) {
+                var errDiv = document.createElement('div');
+                errDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:orange; color:black; z-index:9999999; padding:20px; font-family:monospace; font-size:16px; font-weight:bold;';
+                errDiv.innerHTML = '⚠️ main.js НЕ ЗАГРУЗИЛСЯ! Браузер блокирует загрузку модулей или отдает 404.';
+                document.body.appendChild(errDiv);
+            }
+        }, 2000);
     </script>
 </body>
 </html>
