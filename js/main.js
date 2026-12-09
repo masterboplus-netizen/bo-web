@@ -144,6 +144,7 @@ async function startApp() {
         const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'none';
         document.body.classList.add('login-mode');
         renderLogin(document.getElementById('app-content'));
+        window.hideSplash();
         return;
     }
 
