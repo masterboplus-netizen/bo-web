@@ -174,3 +174,13 @@ else { startApp(); setTimeout(() => window.hideSplash(), 300); }
 
 window.addEventListener('error', function(e) { console.error('ГЛОБАЛЬНАЯ ОШИБКА:', e.message); });
 window.addEventListener('unhandledrejection', function(e) { console.error('НЕОБРАБОТАННЫЙ PROMISE:', e.reason); });
+
+window.loadBrain = async function() {
+    try {
+        const brain = await import('./brain/index.js');
+        console.log("Бо успешно загружен!");
+        return brain;
+    } catch (e) {
+        alert('Ошибка загрузки модуля Бо: ' + e.message);
+    }
+};
