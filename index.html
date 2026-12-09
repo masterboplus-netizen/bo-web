@@ -12,7 +12,6 @@
         #floating-capsule .nav-item.active svg { stroke: #007aff !important; }
         #floating-capsule .nav-item.active span { color: #007aff !important; font-weight: bold; }
 
-        /* Стили для Splash Screen */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: #0d1117; z-index: 999999;
@@ -28,7 +27,6 @@
 </head>
 <body style="user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;">
 
-    <!-- Splash Screen -->
     <div id="splash-screen">
         <img id="splash-logo" src="icon-192.png" alt="Master&Boss">
     </div>
@@ -42,10 +40,7 @@
             <div onclick="window.showStub('🔒 Блокировка', 'main')" style="width: 36px; height: 36px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--fg);">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             </div>
-
-            <div onclick="window.openAccount()" style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">
-                А
-            </div>
+            <div onclick="window.openAccount()" style="width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; cursor: pointer; font-size: 14px;">А</div>
         </div>
     </div>
 
@@ -83,9 +78,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=191"></script>
-
-    
+    <script type="module" src="js/main.js?v=200"></script>
 
     <script>
         window.onerror = function(msg, url, line, col, error) {
@@ -100,7 +93,6 @@
             errDiv.innerHTML = '<b>UNHANDLED PROMISE:</b><br>' + (event.reason ? event.reason.message || event.reason : 'Unknown');
             document.body.appendChild(errDiv);
         });
-        console.log('Глобальный перехватчик ошибок установлен.');
     </script>
 </body>
 </html>
