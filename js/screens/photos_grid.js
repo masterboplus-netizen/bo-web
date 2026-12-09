@@ -111,9 +111,8 @@ window.deleteSelectedPhotos = async function() {
             await deletePhotoPermanently(id);
         }
         if (window.exitSelectMode) window.exitSelectMode();
-        alert("2. Перед вызовом renderPhotos");
     if (window.renderPhotos) window.renderPhotos();
-    alert("3. После вызова renderPhotos");
+    setTimeout(() => { if (window._selectMode) { if (window.showPhotoActionSheet) window.showPhotoActionSheet(); } }, 50);
     } catch (e) {
         alert("Ошибка удаления: " + e.message);
     }
@@ -123,7 +122,6 @@ window.deleteSelectedPhotos = async function() {
 
 // --- Нижняя панель (Bottom Sheet) для выделенных фото ---
 window.showPhotoActionSheet = function() {
-    alert("Функция showPhotoActionSheet вызвана!");
     console.log('showPhotoActionSheet вызвана');
     alert('Шторка вызывается!');
 
@@ -178,7 +176,6 @@ window.enterSelectMode = function() {
 
 // Функция обработки клика по фото (добавлена для работы выделения)
 window.handlePhotoClick = function(globalIdx, el, photoId) {
-    alert("1. handlePhotoClick вызван");
     if (!window._selectedPhotos) window._selectedPhotos = new Set();
     
     // Если фото уже выбрано — убираем, иначе добавляем
@@ -193,10 +190,10 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     
     // Перерисовываем сетку (renderPhotos теперь передаст правильный _selectMode)
     if (window.renderPhotos) window.renderPhotos();
+    setTimeout(() => { if (window._selectMode) { if (window.showPhotoActionSheet) window.showPhotoActionSheet(); } }, 50);
     
     // Показываем/скрываем панель
     if (window._selectMode) {
-        alert("4. Перед вызовом showPhotoActionSheet");
         if (window.showPhotoActionSheet) window.showPhotoActionSheet();
     } else {
         const sheet = document.getElementById('photo-action-sheet');
