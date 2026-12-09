@@ -7,7 +7,7 @@ import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
-import './brain/index.js';
+// import './brain/index.js';
 
 console.log('🚀 main.js успешно загружен!');
 
