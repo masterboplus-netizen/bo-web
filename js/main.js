@@ -153,3 +153,15 @@ window.fetch = function(...args) {
         new Promise((_, reject) => setTimeout(() => reject(new Error('Таймаут сети')), 10000))
     ]);
 };
+
+// --- Справочники ---
+window.openReferences = async function() {
+    if (window.saveCurrentScreen) window.saveCurrentScreen('refs');
+    if (window.setNavActive) window.setNavActive('refs');
+    try {
+        const mod = await import('./screens/references.js');
+        if (mod && mod.renderReferences) mod.renderReferences();
+    } catch(e) {
+        alert('Ошибка загрузки справочников: ' + e.message);
+    }
+};
