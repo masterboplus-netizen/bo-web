@@ -15,7 +15,7 @@ export async function openRefWorkAddModal(onSuccess) {
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg2); width: 100%; max-width: 400px; margin: 0 auto; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 15px; max-height: 90vh; overflow-y: auto;">
+        <div style="background: var(--bg2); width: 90%; max-width: 380px; margin: 0 auto; border-radius: 20px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 15px; max-height: 90vh; overflow-y: auto;">
             <h3 style="margin: 0; color: var(--fg);">Добавить в справочник</h3>
             
             <div>
