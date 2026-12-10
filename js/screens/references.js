@@ -2,7 +2,6 @@ export function renderReferences() {
     const container = document.getElementById('app-content');
     if (!container) return;
 
-    // Список справочников с SVG-иконками
     const refs = [
         { id: 'works', name: 'Работы', svg: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>' },
         { id: 'materials', name: 'Материалы', svg: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>' },
@@ -22,8 +21,11 @@ export function renderReferences() {
     `;
 
     refs.forEach(ref => {
+        let clickAction = `window.showStub('${ref.name}', 'refs')`;
+        if (ref.id === 'works') clickAction = `window.openRefWorks()`;
+
         html += `
-            <div onclick="${ref.id === 'works' ? 'window.openRefWorks()' : 'window.showStub('' + ref.name + '', 'refs')'}" style="background: var(--bg2); border: 1px solid var(--bg3); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">
+            <div onclick="${clickAction}" style="background: var(--bg2); border: 1px solid var(--bg3); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">
                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ref.svg}</svg>
                 <div style="color: var(--fg); font-size: 14px; font-weight: bold;">${ref.name}</div>
             </div>
