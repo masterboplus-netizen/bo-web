@@ -178,8 +178,3 @@ window.openRefWorks = async function() {
     }
 };
 
-// ДИАГНОСТИКА
-var debugDiv = document.createElement('div');
-debugDiv.style.cssText = 'position:fixed; top:0; left:0; width:100%; background:black; color:lime; font-family:monospace; font-size:14px; padding:15px; z-index:9999999;';
-debugDiv.innerText = 'main.js ЗАГРУЖЕН!';
-document.body.appendChild(debugDiv);
