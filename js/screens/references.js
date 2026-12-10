@@ -14,29 +14,21 @@ export function renderReferences() {
         { id: 'finances', name: 'Финансы', svg: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
     ];
 
-    let html = `
-        <div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">
-            <h2 style="color: var(--fg); margin-bottom: 20px;">Справочники</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-    `;
+    let html = '<div style="padding: 20px; max-width: 600px; margin: 0 auto; padding-bottom: 100px;">';
+    html += '<h2 style="color: var(--fg); margin-bottom: 20px;">Справочники</h2>';
+    html += '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">';
 
     refs.forEach(ref => {
-        let clickAction = `window.showStub('${ref.name}', 'refs')`;
-        if (ref.id === 'works') clickAction = `window.openRefWorks()`;
+        let clickAction = "window.showStub('" + ref.name + "', 'refs')";
+        if (ref.id === 'works') clickAction = "window.openRefWorks()";
 
-        html += `
-            <div onclick="${clickAction}" style="background: var(--bg2); border: 1px solid var(--bg3); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ref.svg}</svg>
-                <div style="color: var(--fg); font-size: 14px; font-weight: bold;">${ref.name}</div>
-            </div>
-        `;
+        html += '<div onclick="' + clickAction + '" style="background: var(--bg2); border: 1px solid var(--bg3); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">';
+        html += '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ref.svg + '</svg>';
+        html += '<div style="color: var(--fg); font-size: 14px; font-weight: bold;">' + ref.name + '</div>';
+        html += '</div>';
     });
 
-    html += `
-            </div>
-        </div>
-    `;
-
+    html += '</div></div>';
     container.innerHTML = html;
     if (window.setNavActive) window.setNavActive('refs');
 }
