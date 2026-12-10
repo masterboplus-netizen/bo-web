@@ -165,3 +165,15 @@ window.openReferences = async function() {
         alert('Ошибка загрузки справочников: ' + e.message);
     }
 };
+
+// --- Работы (Справочник) ---
+window.openRefWorks = async function() {
+    if (window.saveCurrentScreen) window.saveCurrentScreen('ref_works');
+    if (window.setNavActive) window.setNavActive('refs');
+    try {
+        const mod = await import('./screens/ref_works.js');
+        if (mod && mod.renderRefWorks) mod.renderRefWorks();
+    } catch(e) {
+        alert('Ошибка загрузки работ: ' + e.message);
+    }
+};
