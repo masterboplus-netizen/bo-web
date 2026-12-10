@@ -1,6 +1,7 @@
 import { supabase } from '../api/supabase.js';
 
 export async function openRefWorkAddModal(onSuccess) {
+    // Загружаем работы для выбора родителя (если это подзадача)
     const { data: works } = await supabase.from('ref_works').select('id, name').order('name');
 
     const modal = document.createElement('div');
@@ -15,7 +16,7 @@ export async function openRefWorkAddModal(onSuccess) {
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg2); width: 100%; max-width: 400px; margin: 0 auto; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 15px; max-height: 90vh; overflow-y: auto;">
+        <div style="background: var(--bg2); width: 100%; max-width: 500px; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 15px;">
             <h3 style="margin: 0; color: var(--fg);">Добавить в справочник</h3>
             
             <div>
@@ -57,6 +58,7 @@ export async function openRefWorkAddModal(onSuccess) {
 
     document.body.appendChild(modal);
 
+    // Переключение полей
     const typeSelect = document.getElementById('ref-type');
     typeSelect.onchange = (e) => {
         const isSubwork = e.target.value === 'subwork';
