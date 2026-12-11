@@ -5,8 +5,8 @@ export async function renderRefWorks() {
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка работ...</div>';
 
-    const { data: works, error: worksError } = await supabase.from('ref_works').select('*').order('name', { ascending: true });
-    const { data: subworks, error: subError } = await supabase.from('ref_subworks').select('*').order('name', { ascending: true });
+    const { data: works, error: worksError } = await supabase.from('ref_works').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true });
+    const { data: subworks, error: subError } = await supabase.from('ref_subworks').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true });
 
     if (worksError || subError) {
         container.innerHTML = `<div style="color: red; padding: 20px;">Ошибка: ${worksError?.message || subError?.message}</div>`;
