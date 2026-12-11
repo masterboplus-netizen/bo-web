@@ -9,3 +9,12 @@ export function getTodayString() {
     let timeStr = now.toLocaleTimeString('ru-RU', optionsTime);
     return `Сегодня, ${dateStr}<br>${dayStr} • ${timeStr}`;
 }
+
+export function startClock(elementId) {
+    const update = () => {
+        const el = document.getElementById(elementId);
+        if (el) el.innerHTML = getTodayString();
+    };
+    update();
+    setInterval(update, 60000); 
+}

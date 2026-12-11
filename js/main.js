@@ -34,7 +34,7 @@ window.hideSplash = () => {
 window.renderMainMenu = function() {
     const content = document.getElementById('app-content');
     if (!content) return;
-    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg); margin-bottom: 10px;">Добро пожаловать в Master&Boss!</h3><div id="main-date-display" style="color: var(--fg-dim); font-size: 16px; line-height: 1.5;"></div></div>`;
+    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg); margin-bottom: 15px; font-size: 24px;">Добро пожаловать в Master&Boss!</h3><div id="main-date-display" style="color: var(--fg-dim); font-size: 18px; line-height: 1.5;"></div></div>`;
     window.setNavActive('main');
 };
 
@@ -192,10 +192,10 @@ window.openRefEstimateWorks = async function() {
     }
 };
 
-// Запуск часов на главной
+
+// Запуск часов при старте главной
 const originalRenderMainMenu = window.renderMainMenu;
 window.renderMainMenu = function() {
     if (originalRenderMainMenu) originalRenderMainMenu();
     setTimeout(() => startClock('main-date-display'), 100);
 };
-
