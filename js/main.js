@@ -80,7 +80,7 @@ window.openObjects = async function() {
 window.openMenu = openMenu;
 window.openNewTask = async function() { try { const mod = await import('./modals/task_create.js'); if (mod && mod.openNewTask) mod.openNewTask(); } catch(e) { alert('Ошибка формы задачи: ' + e.message); } };
 window.openNewObject = async function() { try { const mod = await import('./modals/object_create.js'); if (mod && mod.openNewObject) mod.openNewObject(); } catch(e) { alert('Ошибка формы объекта: ' + e.message); } };
-window.openDiaryCreate = async function() { try { const mod = await import('./modals/diary_create.js'); if (mod && mod.openDiaryCreate) mod.openDiaryCreate(); } catch(e) { alert('Ошибка формы дневника: ' + e.message); } };
+window.openDiaryCreate = async function() { try { const mod = await import('./modals/diary_create_v2.js'); if (mod && mod.openDiaryCreate) mod.openDiaryCreate(); } catch(e) { alert('Ошибка формы дневника: ' + e.message); } };
 window.openCameraModal = async function() { try { const mod = await import('./modals/camera_modal.js'); if (mod && mod.openCameraModal) mod.openCameraModal(); else if (mod && mod.default) mod.default(); } catch(e) { alert('Ошибка камеры: ' + e.message); } };
 window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); } };
 
