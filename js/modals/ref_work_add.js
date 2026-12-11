@@ -3,9 +3,11 @@ import { supabase } from '../api/supabase.js';
 export async function openRefWorkAddModal(onSuccess) {
     const { data: works } = await supabase.from('ref_works').select('id, name').order('name');
 
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 999999; display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box;';
+
     const modal = document.createElement('div');
-    modal.id = 'ref-work-add-modal';
-    modal.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 999999; display: flex; align-items: center; justify-content: center; padding: 20px;';
+    modal.style.cssText = 'width: 90%; max-width: 360px; max-height: 80vh; background: var(--bg2); border-radius: 16px; padding: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; box-sizing: border-box; overflow-y: auto;';
 
     let parentOptions = '';
     if (works) {
@@ -15,47 +17,46 @@ export async function openRefWorkAddModal(onSuccess) {
     }
 
     modal.innerHTML = `
-        <div style="background: var(--bg2); width: 90%; max-width: 380px; margin: 0 auto; border-radius: 20px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 15px; max-height: 90vh; overflow-y: auto; overflow-x: hidden;"><style>#ref-work-add-modal input, #ref-work-add-modal select { box-sizing: border-box !important; max-width: 100% !important; }</style>
-            <h3 style="margin: 0; color: var(--fg);">Добавить в справочник</h3>
-            
-            <div>
-                <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Что добавляем?</label>
-                <select id="ref-type" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg);">
-                    <option value="work">Работу (вид работ)</option>
-                    <option value="subwork">Подзадачу (этап)</option>
-                </select>
-            </div>
+        <h3 style="margin: 0 0 15px 0; color: var(--fg);">Добавить в справочник</h3>
+        
+        <div style="margin-bottom: 15px;">
+            <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Что добавляем?</label>
+            <select id="ref-type" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); box-sizing: border-box;">
+                <option value="work">Работу (вид работ)</option>
+                <option value="subwork">Подзадачу (этап)</option>
+            </select>
+        </div>
 
-            <div id="parent-work-container" style="display: none;">
-                <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">К какой работе относится?</label>
-                <select id="ref-parent-id" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg);">
-                    ${parentOptions}
-                </select>
-            </div>
+        <div id="parent-work-container" style="display: none; margin-bottom: 15px;">
+            <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">К какой работе относится?</label>
+            <select id="ref-parent-id" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); box-sizing: border-box;">
+                ${parentOptions}
+            </select>
+        </div>
 
-            <div>
-                <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Название *</label>
-                <input type="text" id="ref-name" placeholder="Например: Штукатурка стен" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg);">
-            </div>
+        <div style="margin-bottom: 15px;">
+            <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Название *</label>
+            <input type="text" id="ref-name" placeholder="Например: Штукатурка стен" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); box-sizing: border-box;">
+        </div>
 
-            <div id="category-container">
-                <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Категория</label>
-                <input type="text" id="ref-category" placeholder="Например: Отделка" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg);">
-            </div>
+        <div id="category-container" style="margin-bottom: 15px;">
+            <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Категория</label>
+            <input type="text" id="ref-category" placeholder="Например: Отделка" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); box-sizing: border-box;">
+        </div>
 
-            <div id="unit-container">
-                <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Единица измерения</label>
-                <input type="text" id="ref-unit" placeholder="Например: м2, шт" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg);">
-            </div>
+        <div id="unit-container" style="margin-bottom: 15px;">
+            <label style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px; display: block;">Единица измерения</label>
+            <input type="text" id="ref-unit" placeholder="Например: м2, шт" style="width: 100%; padding: 10px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--fg); box-sizing: border-box;">
+        </div>
 
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button id="ref-cancel-btn" style="flex: 1; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 8px; cursor: pointer;">Отмена</button>
-                <button id="ref-save-btn" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Сохранить</button>
-            </div>
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button id="ref-cancel-btn" style="flex: 1; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 8px; cursor: pointer;">Отмена</button>
+            <button id="ref-save-btn" style="flex: 1; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Сохранить</button>
         </div>
     `;
 
-    document.body.appendChild(modal);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
 
     const typeSelect = document.getElementById('ref-type');
     typeSelect.onchange = (e) => {
@@ -65,7 +66,7 @@ export async function openRefWorkAddModal(onSuccess) {
         document.getElementById('unit-container').style.display = isSubwork ? 'none' : 'block';
     };
 
-    document.getElementById('ref-cancel-btn').onclick = () => modal.remove();
+    document.getElementById('ref-cancel-btn').onclick = () => overlay.remove();
 
     document.getElementById('ref-save-btn').onclick = async () => {
         const type = typeSelect.value;
@@ -86,7 +87,7 @@ export async function openRefWorkAddModal(onSuccess) {
                 if (error) throw error;
             }
             
-            modal.remove();
+            overlay.remove();
             if (onSuccess) onSuccess();
         } catch (e) {
             alert('Ошибка сохранения: ' + e.message);
