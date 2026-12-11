@@ -21,115 +21,133 @@ export async function openDiaryCreate() {
     if (materials) materials.forEach(m => materialOptions += `<option value="${m.id}" data-unit="${m.unit}">${m.name}</option>`);
 
     let workersHtml = '';
-    if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px;"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:18px; height:18px; accent-color:var(--accent);">${p.name || 'Мастер'}</label>`);
+    if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${p.name || 'Мастер'}</label>`);
 
     // Форма
     container.innerHTML = `
-        <div style="padding: 15px; max-width: 500px; margin: 0 auto; padding-bottom: 80px;">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+        <div style="padding: 15px 15px 100px 15px; max-width: 600px; margin: 0 auto;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
                 <button onclick="window.renderDiary()" style="background:none; border:none; color:var(--fg-dim); font-size:20px; cursor:pointer; padding:0;">←</button>
-                <h2 style="margin:0; font-size:18px;">Новая запись</h2>
+                <h2 style="margin:0; font-size:20px; color:var(--fg);">Новая запись</h2>
             </div>
 
             <div style="background:var(--bg2); border-radius:12px; padding:15px; border:1px solid var(--bg3);">
-                <!-- Основное -->
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Объект</label>
-                <select id="d-object" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); margin-bottom:12px;">${objectOptions}</select>
+                
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Объект</label>
+                    <select id="d-object" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; -webkit-appearance:none; appearance:none;">${objectOptions}</select>
+                </div>
 
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Что сделано</label>
-                <textarea id="d-text" placeholder="Опишите работу..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); margin-bottom:12px; min-height:60px; resize:vertical;"></textarea>
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Что сделано</label>
+                    <textarea id="d-text" placeholder="Опишите работу..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; min-height:80px; resize:vertical; box-sizing:border-box;"></textarea>
+                </div>
 
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Часы</label>
-                <input id="d-hours" type="number" step="0.5" placeholder="0" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); margin-bottom:15px;">
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Часы</label>
+                    <input id="d-hours" type="number" step="0.5" placeholder="0" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
+                </div>
 
                 <!-- Работы -->
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Работы</label>
-                <div id="d-works"></div>
-                <button onclick="window.addDWork()" style="background:none; border:1px dashed var(--border); padding:8px; border-radius:8px; color:var(--fg); width:100%; margin-bottom:15px; font-size:13px; cursor:pointer;">+ Добавить работу</button>
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Работы</label>
+                    <div id="d-works" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    <button onclick="window.addDWork()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить работу</button>
+                </div>
 
-                <!-- Проблемы (Инциденты) -->
-                <label style="font-size:12px; color:#ff453a; margin-bottom:4px; display:block;">Инциденты (пробил, сломал)</label>
-                <div id="d-incidents"></div>
-                <button onclick="window.addDIncident()" style="background:none; border:1px dashed #ff453a; padding:8px; border-radius:8px; color:#ff453a; width:100%; margin-bottom:15px; font-size:13px; cursor:pointer;">+ Добавить инцидент</button>
+                <!-- Инциденты -->
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:#ff453a; margin-bottom:5px; display:block;">Инциденты (пробил, сломал)</label>
+                    <div id="d-incidents" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    <button onclick="window.addDIncident()" style="background:rgba(255,69,58,0.1); border:1px dashed #ff453a; padding:10px; border-radius:8px; color:#ff453a; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить инцидент</button>
+                </div>
 
-                <!-- Закупки (Материалы) -->
-                <label style="font-size:12px; color:#2196f3; margin-bottom:4px; display:block;">Не хватает (Закупка)</label>
-                <div id="d-needs"></div>
-                <button onclick="window.addDNeed()" style="background:none; border:1px dashed #2196f3; padding:8px; border-radius:8px; color:#2196f3; width:100%; margin-bottom:15px; font-size:13px; cursor:pointer;">+ Добавить материал</button>
+                <!-- Закупки -->
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:#2196f3; margin-bottom:5px; display:block;">Не хватает (Закупка)</label>
+                    <div id="d-needs" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    <button onclick="window.addDNeed()" style="background:rgba(33,150,243,0.1); border:1px dashed #2196f3; padding:10px; border-radius:8px; color:#2196f3; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить материал</button>
+                </div>
 
-                <!-- Простои (Блокировки) -->
-                <label style="font-size:12px; color:#9e9e9e; margin-bottom:4px; display:block;">Простои (соседи, нет ключа)</label>
-                <div id="d-blocks"></div>
-                <button onclick="window.addDBlock()" style="background:none; border:1px dashed #9e9e9e; padding:8px; border-radius:8px; color:#9e9e9e; width:100%; margin-bottom:15px; font-size:13px; cursor:pointer;">+ Добавить простой</button>
+                <!-- Простои -->
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Простои (соседи, нет ключа)</label>
+                    <div id="d-blocks" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    <button onclick="window.addDBlock()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить простой</button>
+                </div>
 
                 <!-- Фото -->
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Фото</label>
-                <div style="display:flex; gap:10px; margin-bottom:10px;">
-                    <input type="file" id="d-photo-camera" accept="image/*" capture="environment" style="display:none;">
-                    <button onclick="document.getElementById('d-photo-camera').click()" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:13px; cursor:pointer;">📷 Камера</button>
-                    <input type="file" id="d-photo-gallery" accept="image/*" style="display:none;">
-                    <button onclick="document.getElementById('d-photo-gallery').click()" style="flex:1; padding:10px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:13px; cursor:pointer;">🖼 Галерея</button>
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Фото</label>
+                    <div style="display:flex; gap:10px; margin-bottom:10px;">
+                        <input type="file" id="d-photo-camera" accept="image/*" capture="environment" style="display:none;">
+                        <button onclick="document.getElementById('d-photo-camera').click()" style="flex:1; padding:12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:14px; cursor:pointer;">📷 Камера</button>
+                        <input type="file" id="d-photo-gallery" accept="image/*" multiple style="display:none;">
+                        <button onclick="document.getElementById('d-photo-gallery').click()" style="flex:1; padding:12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:14px; cursor:pointer;">🖼 Галерея</button>
+                    </div>
+                    <div id="d-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
                 </div>
-                <div id="d-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:15px;"></div>
 
                 <!-- Бригада -->
-                <label style="font-size:12px; color:var(--fg-dim); margin-bottom:4px; display:block;">Кто выполнял</label>
-                <div style="background:var(--bg3); padding:8px; border-radius:8px; max-height:120px; overflow-y:auto; margin-bottom:15px;">${workersHtml}</div>
+                <div style="margin-bottom:20px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Кто выполнял</label>
+                    <div style="background:var(--bg3); padding:12px; border-radius:8px; max-height:120px; overflow-y:auto;">${workersHtml}</div>
+                </div>
 
-                <button id="d-save-btn" style="width:100%; padding:14px; background:var(--accent); color:white; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer;">Сохранить</button>
+                <button id="d-save-btn" style="width:100%; padding:16px; background:var(--accent); color:white; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer;">Сохранить</button>
             </div>
         </div>
     `;
 
-    // Логика добавления строк
+    // --- Логика добавления строк ---
     window.addDWork = () => document.getElementById('d-works').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; margin-bottom:8px;" class="d-work-row">
-            <select class="d-work-select" style="flex:2; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">${workOptions}</select>
-            <input type="number" class="d-work-qty" placeholder="Кол-во" style="flex:1; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">
-            <button onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--fg-dim); cursor:pointer;">✕</button>
+        <div style="display:flex; gap:8px; align-items:center;" class="d-work-row">
+            <select class="d-work-select" style="flex:2; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; -webkit-appearance:none;">${workOptions}</select>
+            <input type="number" class="d-work-qty" placeholder="Кол-во" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
+            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
         </div>
     `);
 
     window.addDIncident = () => document.getElementById('d-incidents').insertAdjacentHTML('beforeend', `
-        <div style="margin-bottom:8px;" class="d-incident-row">
-            <input type="text" class="d-incident-text" placeholder="Что случилось?" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ff453a; background:var(--bg3); color:var(--fg); font-size:13px; margin-bottom:4px;">
-            <div style="display:flex; gap:8px;">
-                <input type="number" class="d-incident-cost" placeholder="Ущерб (₽)" style="flex:1; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">
-                <button onclick="this.parentElement.parentElement.remove()" style="background:none; border:none; color:var(--fg-dim); cursor:pointer;">✕</button>
+        <div class="d-incident-row" style="background:rgba(255,69,58,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,69,58,0.2);">
+            <input type="text" class="d-incident-text" placeholder="Что случилось?" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; margin-bottom:8px; box-sizing:border-box;">
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" class="d-incident-cost" placeholder="Ущерб (₽)" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
+                <button onclick="this.closest('.d-incident-row').remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
             </div>
         </div>
     `);
 
     window.addDNeed = () => document.getElementById('d-needs').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; margin-bottom:8px;" class="d-need-row">
-            <select class="d-need-select" style="flex:2; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">${materialOptions}</select>
-            <input type="number" class="d-need-qty" placeholder="Кол-во" style="flex:1; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">
-            <button onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--fg-dim); cursor:pointer;">✕</button>
+        <div style="display:flex; gap:8px; align-items:center;" class="d-need-row">
+            <select class="d-need-select" style="flex:2; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; -webkit-appearance:none;">${materialOptions}</select>
+            <input type="number" class="d-need-qty" placeholder="Кол-во" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
+            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
         </div>
     `);
 
     window.addDBlock = () => document.getElementById('d-blocks').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; margin-bottom:8px;" class="d-block-row">
-            <input type="text" class="d-block-text" placeholder="Причина простоя" style="flex:2; padding:8px; border-radius:6px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:13px;">
-            <button onclick="this.parentElement.remove()" style="background:none; border:none; color:var(--fg-dim); cursor:pointer;">✕</button>
+        <div style="display:flex; gap:8px; align-items:center;" class="d-block-row">
+            <input type="text" class="d-block-text" placeholder="Причина простоя" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
+            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
         </div>
     `);
 
-    // Фото
+    // --- Фото ---
     let selectedFiles = [];
     const handleFiles = (files) => {
         Array.from(files).forEach(file => {
             selectedFiles.push(file);
             const img = document.createElement('img');
             img.src = URL.createObjectURL(file);
-            img.style.cssText = 'width:50px; height:50px; border-radius:6px; object-fit:cover; border:1px solid var(--border);';
+            img.style.cssText = 'width:60px; height:60px; border-radius:8px; object-fit:cover; border:1px solid var(--border);';
             document.getElementById('d-photo-preview').appendChild(img);
         });
     };
     document.getElementById('d-photo-camera').onchange = (e) => handleFiles(e.target.files);
     document.getElementById('d-photo-gallery').onchange = (e) => handleFiles(e.target.files);
 
-    // Сохранение
+    // --- Сохранение ---
     document.getElementById('d-save-btn').onclick = async () => {
         const btn = document.getElementById('d-save-btn');
         const objectId = document.getElementById('d-object').value;
@@ -172,29 +190,22 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            // 1. Основная запись
             const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id }]).select().single();
             if (entryError) throw entryError;
 
-            // 2. Работы
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
 
-            // 3. Бригада
             const workersToInsert = selectedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
             if (!selectedWorkers.includes(user.id)) workersToInsert.push({ diary_id: entry.id, worker_id: user.id });
             await supabase.from('diary_workers').insert(workersToInsert);
 
-            // 4. События (Инциденты, Закупки, Простои)
             const events = [];
             incidents.forEach(i => events.push({ diary_id: entry.id, type: 'incident', description: i.description, cost: i.cost }));
             needs.forEach(n => events.push({ diary_id: entry.id, type: 'need', entity_id: n.catalog_item_id, quantity: n.quantity }));
             blocks.forEach(b => events.push({ diary_id: entry.id, type: 'block', description: b.description }));
 
-            if (events.length > 0) {
-                await supabase.from('diary_events').insert(events);
-            }
+            if (events.length > 0) await supabase.from('diary_events').insert(events);
 
-            // 5. Фото
             for (const file of selectedFiles) {
                 const fileName = `diary_${entry.id}_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
                 const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
