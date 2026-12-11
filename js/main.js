@@ -1,3 +1,4 @@
+import { startClock } from './api/date_utils.js';
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
 import { renderLogin } from './screens/login.js';
@@ -33,7 +34,7 @@ window.hideSplash = () => {
 window.renderMainMenu = function() {
     const content = document.getElementById('app-content');
     if (!content) return;
-    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg);">Добро пожаловать в Master&Boss!</h3><p>Выберите раздел в меню внизу.</p></div>`;
+    content.innerHTML = `<div style="text-align: center; margin-top: 50px; color: var(--fg-dim);"><h3 style="color: var(--fg); margin-bottom: 10px;">Добро пожаловать в Master&Boss!</h3><div id="main-date-display" style="color: var(--fg-dim); font-size: 16px; line-height: 1.5;"></div></div>`;
     window.setNavActive('main');
 };
 
@@ -190,3 +191,11 @@ window.openRefEstimateWorks = async function() {
         alert('Ошибка загрузки сметных работ: ' + e.message);
     }
 };
+
+// Запуск часов на главной
+const originalRenderMainMenu = window.renderMainMenu;
+window.renderMainMenu = function() {
+    if (originalRenderMainMenu) originalRenderMainMenu();
+    setTimeout(() => startClock('main-date-display'), 100);
+};
+
