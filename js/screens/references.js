@@ -22,6 +22,7 @@ export function renderReferences() {
     refs.forEach(ref => {
         let clickAction = "window.showStub('" + ref.name + "', 'refs')";
         if (ref.id === 'works') clickAction = "window.openRefWorks()";
+        if (ref.id === 'estimate_works') clickAction = "window.openRefEstimateWorks()";
 
         html += '<div onclick="' + clickAction + '" style="background: var(--bg2); border: 1px solid var(--bg3); border-radius: 12px; padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">';
         html += '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ref.svg + '</svg>';

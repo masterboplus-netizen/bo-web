@@ -178,3 +178,15 @@ window.openRefWorks = async function() {
     }
 };
 
+
+// --- Сметные работы (Справочник) ---
+window.openRefEstimateWorks = async function() {
+    if (window.saveCurrentScreen) window.saveCurrentScreen('ref_estimate_works');
+    if (window.setNavActive) window.setNavActive('refs');
+    try {
+        const mod = await import('./screens/ref_estimate_works.js');
+        if (mod && mod.renderRefEstimateWorks) mod.renderRefEstimateWorks();
+    } catch(e) {
+        alert('Ошибка загрузки сметных работ: ' + e.message);
+    }
+};
