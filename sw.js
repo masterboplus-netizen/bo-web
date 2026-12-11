@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bo-web-v181';
+const CACHE_NAME = 'bo-web-v182';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
