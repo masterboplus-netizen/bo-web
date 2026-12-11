@@ -1,3 +1,4 @@
+import { openMaterialIssueModal } from '../modals/material_issue.js';
 import { supabase } from '../api/supabase.js';
 
 export async function renderDiary() {
@@ -61,4 +62,13 @@ window.renderDiary = renderDiary;
 window.openDiary = () => {
     if (window.saveCurrentScreen) window.saveCurrentScreen('diary');
     renderDiary();
+};
+
+// Глобальный вызов для кнопки "Нет материала"
+window.openMaterialIssue = (objectId) => {
+    openMaterialIssueModal(objectId, () => {
+        // Перезагружаем дневник после создания задачи
+        if (window.renderDiary) window.renderDiary(objectId);
+        else location.reload();
+    });
 };
