@@ -1,3 +1,4 @@
+import { getTodayString } from '../api/date_utils.js';
 export function openMenu() {
     if (window.setNavActive) window.setNavActive('menu');
     const container = document.getElementById('app-content');
@@ -101,3 +102,4 @@ export function openMenu() {
 }
 
 window.openMenu = openMenu;
+setTimeout(() => { const el = document.getElementById('dashboard-date'); if (el) el.innerHTML = getTodayString().replace('\n', '<br>'); }, 100);
