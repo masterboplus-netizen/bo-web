@@ -13,7 +13,7 @@ export async function renderDiary() {
             text,
             hours,
             created_at,
-            objects ( name )
+            objects ( id, name )
         `)
         .order('created_at', { ascending: false });
 
@@ -38,6 +38,7 @@ export async function renderDiary() {
         entries.forEach(entry => {
             const date = new Date(entry.created_at).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
             const objectName = entry.objects ? entry.objects.name : 'Без объекта';
+            const objectId = entry.objects ? entry.objects.id : null;
             
             html += `
                 <div style="background: var(--bg2); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid var(--bg3);">
@@ -48,6 +49,7 @@ export async function renderDiary() {
                     <div style="color: var(--fg); font-size: 15px; margin-bottom: 10px;">${entry.text}</div>
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold;">${entry.hours || 0} ч.</span>
+                        ${objectId ? `<button onclick="window.openMaterialIssue('${objectId}')" style="background:var(--bg3); color:var(--fg); border:1px solid var(--bg3); padding:4px 10px; border-radius:8px; cursor:pointer; font-size:12px;">+ Нет материала</button>` : ''}
                     </div>
                 </div>
             `;
