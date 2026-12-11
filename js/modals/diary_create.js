@@ -35,12 +35,12 @@ export async function openDiaryCreate() {
                 
                 <div style="margin-bottom:12px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Объект</label>
-                    <select id="d-object" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; -webkit-appearance:none; appearance:none;">${objectOptions}</select>
+                    <select id="d-object" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; -webkit-appearance:none; appearance:none; font-family: inherit;">${objectOptions}</select>
                 </div>
 
                 <div style="margin-bottom:12px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Что сделано</label>
-                    <textarea id="d-text" placeholder="Опишите работу..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; min-height:80px; resize:vertical; box-sizing:border-box;"></textarea>
+                    <textarea id="d-text" placeholder="Опишите работу..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; min-height:80px; resize:vertical; box-sizing:border-box; font-family: inherit; line-height: 1.4;"></textarea>
                 </div>
 
                 <div style="margin-bottom:15px;">
