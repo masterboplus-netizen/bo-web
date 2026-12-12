@@ -16,11 +16,11 @@ export async function openDiaryCreate() {
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка формы...</div>';
 
     // Загружаем все справочники
-    const { data: objects } = await supabase.from('objects').select('id, name');
+    const { data: objects } = await supabase.from('objects').select('id, first_name, last_name');
     const { data: works } = await supabase.from('ref_works').select('id, name, unit').order('name');
-    const { data: profiles } = await supabase.from('profiles').select('id, name');
+    const { data: profiles } = await supabase.from('profiles').select('id, first_name, last_name');
     const { data: materials } = await supabase.from('catalog_items').select('id, name, unit').eq('is_active', 1).order('name');
-    const { data: subworks } = await supabase.from('ref_subworks').select('id, name').order('sort_order');
+    const { data: subworks } = await supabase.from('ref_subworks').select('id, first_name, last_name').order('sort_order');
 
     // Формируем HTML для опций
     let objectOptions = '<option value="">Выберите объект...</option>';
@@ -36,7 +36,7 @@ export async function openDiaryCreate() {
     if (materials) materials.forEach(m => materialOptions += `<option value="${m.id}" data-unit="${m.unit}">${m.name}</option>`);
 
     let workersHtml = '';
-    if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${p.name || 'Мастер'}</label>`);
+    if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${[p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'}</label>`);
 
     // Собираем форму из блоков
     container.innerHTML = `
