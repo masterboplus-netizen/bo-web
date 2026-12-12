@@ -129,3 +129,6 @@ export function openWidgetSettings() {
 window.openSettings = openSettings;
 window.openMenuSettings = openMenuSettings;
 window.openWidgetSettings = openWidgetSettings;
+
+// Привязка для вызова из account.js
+window.openSettings = openSettings;
