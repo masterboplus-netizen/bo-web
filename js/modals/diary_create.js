@@ -38,7 +38,6 @@ export async function openDiaryCreate() {
     let workersHtml = '';
     const currentUserId = (await getCurrentUser())?.id;
     if (profiles) profiles.forEach(p => { const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'; const isCurrent = p.id === currentUserId; workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" ${isCurrent ? 'checked disabled' : ''} style="width:16px; height:16px; accent-color:var(--accent);">${name} ${isCurrent ? '(Вы)' : ''}</label>`; });
-    "><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${[p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'}</label>`);
 
     // Собираем форму из блоков
     container.innerHTML = `
