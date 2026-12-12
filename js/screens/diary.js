@@ -45,7 +45,10 @@ export async function renderDiary() {
                 <div style="background: var(--bg2); border-radius: 12px; padding: 15px; margin-bottom: 15px; border: 1px solid var(--bg3);">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
                         <div style="display:flex; align-items:center; gap:10px;">
-                            <span style="color: var(--fg-dim); font-size: 12px;">${date}</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <span style="color: var(--fg-dim); font-size: 12px;">${date}</span>
+                                ${entry.report_number ? `<span style="background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid var(--accent);">${entry.report_number}</span>` : ''}
+                            </div>
                             ${entry.report_number ? `<span style="background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid var(--accent);">${entry.report_number}</span>` : }
                         </div>
                         <span style="color: var(--accent); font-size: 12px; font-weight: 600;">${objectName}</span>
