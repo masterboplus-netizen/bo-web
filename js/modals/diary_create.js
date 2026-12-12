@@ -138,7 +138,6 @@ export async function openDiaryCreate() {
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
 
             
-            if (!selectedWorkers.includes(user.id)) workersToInsert.push({ diary_id: entry.id, worker_id: user.id });
             await supabase.from('diary_workers').insert([{ diary_id: entry.id, worker_id: user.id }]);
 
             const events = [];
