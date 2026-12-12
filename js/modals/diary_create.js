@@ -1,3 +1,4 @@
+import { getTodayDateString, getCurrentTimeString } from '../api/datetime_utils.js';
 import { supabase } from '../api/supabase.js';
 import { getCurrentUser } from '../api/auth.js';
 
@@ -10,12 +11,16 @@ export async function openDiaryCreate() {
     const { data: works } = await supabase.from('ref_works').select('id, name, unit').order('name');
     const { data: profiles } = await supabase.from('profiles').select('id, name');
     const { data: materials } = await supabase.from('catalog_items').select('id, name, unit').eq('is_active', 1).order('name');
+    const { data: subworks } = await supabase.from('ref_subworks').select('id, name').order('sort_order');
 
     let objectOptions = '<option value="">Выберите объект...</option>';
     if (objects) objects.forEach(o => objectOptions += `<option value="${o.id}">${o.name}</option>`);
 
     let workOptions = '<option value="">Выберите работу...</option>';
     if (works) works.forEach(w => workOptions += `<option value="${w.id}">${w.name} (${w.unit})</option>`);
+
+    let subworkOptions = '<option value="">Выберите этап...</option>';
+    if (subworks) subworks.forEach(s => subworkOptions += `<option value="${s.id}">${s.name}</option>`);
 
     let materialOptions = '<option value="">Выберите материал...</option>';
     if (materials) materials.forEach(m => materialOptions += `<option value="${m.id}" data-unit="${m.unit}">${m.name}</option>`);
@@ -151,6 +156,10 @@ export async function openDiaryCreate() {
     document.getElementById('d-save-btn').onclick = async () => {
         const btn = document.getElementById('d-save-btn');
         const objectId = document.getElementById('d-object').value;
+        const dateVal = document.getElementById('d-date').value;
+        const timeVal = document.getElementById('d-time').value;
+        const subworkId = document.getElementById('d-subwork').value;
+        const createdAt = dateVal && timeVal ? new Date(`${dateVal}T${timeVal}:00`).toISOString() : new Date().toISOString();
         const text = document.getElementById('d-text').value.trim();
         const hours = parseFloat(document.getElementById('d-hours').value) || 0;
 
@@ -190,7 +199,7 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id }]).select().single();
+            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt }]).select().single();
             if (entryError) throw entryError;
 
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
