@@ -13,7 +13,7 @@ export async function renderRefSubworks() {
             work_id,
             ref_works ( name )
         `)
-        .order('name');
+        .order('sort_order', { ascending: true });
 
     if (error) {
         container.innerHTML = `<div style="color: red; padding: 20px;">Ошибка: ${error.message}</div>`;
