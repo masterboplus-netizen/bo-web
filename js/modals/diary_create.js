@@ -78,17 +78,13 @@ export async function openDiaryCreate() {
                 <div style="display:flex; gap:10px; margin-bottom:12px;">
                     <div style="flex:1;">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Начало работ</label>
-                        <div onclick="window.openTimeModal('09:00', (val) => { document.getElementById('d-start-time').value = val; document.getElementById('start-btn').innerText = val; })">
-                            <input type="hidden" id="d-start-time" value="09:00">
-                            <div id="start-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">09:00</div>
-                        </div>
+                        <div id="start-btn" onclick="window.openTimeModal(document.getElementById('d-start-time').value || '09:00', (val) => { document.getElementById('d-start-time').value = val; this.innerText = val; })" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">09:00</div>
+                        <input type="hidden" id="d-start-time" value="09:00">
                     </div>
                     <div style="flex:1;">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Окончание работ</label>
-                        <div onclick="window.openTimeModal('18:00', (val) => { document.getElementById('d-end-time').value = val; document.getElementById('end-btn').innerText = val; })">
-                            <input type="hidden" id="d-end-time" value="18:00">
-                            <div id="end-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">18:00</div>
-                        </div>
+                        <div id="end-btn" onclick="window.openTimeModal(document.getElementById('d-end-time').value || '18:00', (val) => { document.getElementById('d-end-time').value = val; this.innerText = val; })" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">18:00</div>
+                        <input type="hidden" id="d-end-time" value="18:00">
                     </div>
                 </div>
 
@@ -158,7 +154,7 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null }]).select().single();
+            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null, report_number: nextReportNumber }]).select().single();
             if (entryError) throw entryError;
 
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
