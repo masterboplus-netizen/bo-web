@@ -92,3 +92,6 @@ export function restoreCapsules() {
 window.openAccount = openAccount;
 window.openAccountSection = openAccountSection;
 window.restoreCapsules = restoreCapsules;
+
+// Привязка для вызова из HTML
+window.openAccount = openAccount;
