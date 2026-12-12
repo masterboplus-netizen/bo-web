@@ -61,7 +61,7 @@ export function openAccount() {
 
 export function openAccountSection(id) {
     const map = {
-        menu:          'window.openMenuSettings',
+        menu:          'window.openWidgetSettings',
         profile:       openAccountProfile,
         profile:       openAccountProfile,
         security:      'window.openAccountSecurity',
