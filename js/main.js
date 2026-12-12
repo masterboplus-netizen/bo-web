@@ -1,3 +1,17 @@
+
+// Проверка темы при запуске
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') document.body.classList.add('light-theme');
+
+window.toggleTheme = function() {
+    if (document.body.classList.contains('light-theme')) {
+        document.body.classList.remove('light-theme');
+        localStorage.setItem('theme', 'dark');
+    } else {
+        document.body.classList.add('light-theme');
+        localStorage.setItem('theme', 'light');
+    }
+};
 import { startClock } from './api/date_utils.js';
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
