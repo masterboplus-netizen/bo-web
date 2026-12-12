@@ -2,16 +2,25 @@ import { getTodayDateString, getCurrentTimeString } from '../api/datetime_utils.
 import { supabase } from '../api/supabase.js';
 import { getCurrentUser } from '../api/auth.js';
 
+// Импортируем наши новые блоки
+import { renderWorksBlock, initWorksBlock, collectWorks } from './diary_blocks/works.js';
+import { renderIncidentsBlock, initIncidentsBlock, collectIncidents } from './diary_blocks/incidents.js';
+import { renderNeedsBlock, initNeedsBlock, collectNeeds } from './diary_blocks/needs.js';
+import { renderBlocksBlock, initBlocksBlock, collectBlocks } from './diary_blocks/blocks.js';
+import { renderPhotosBlock, initPhotosBlock } from './diary_blocks/photos.js';
+
 export async function openDiaryCreate() {
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка формы...</div>';
 
+    // Загружаем все справочники
     const { data: objects } = await supabase.from('objects').select('id, name');
     const { data: works } = await supabase.from('ref_works').select('id, name, unit').order('name');
     const { data: profiles } = await supabase.from('profiles').select('id, name');
     const { data: materials } = await supabase.from('catalog_items').select('id, name, unit').eq('is_active', 1).order('name');
     const { data: subworks } = await supabase.from('ref_subworks').select('id, name').order('sort_order');
 
+    // Формируем HTML для опций
     let objectOptions = '<option value="">Выберите объект...</option>';
     if (objects) objects.forEach(o => objectOptions += `<option value="${o.id}">${o.name}</option>`);
 
@@ -27,6 +36,7 @@ export async function openDiaryCreate() {
     let workersHtml = '';
     if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${p.name || 'Мастер'}</label>`);
 
+    // Собираем форму из блоков
     container.innerHTML = `
         <div style="padding: 15px 15px 100px 15px; max-width: 600px; margin: 0 auto;">
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
@@ -67,40 +77,11 @@ export async function openDiaryCreate() {
                     <input id="d-hours" type="number" step="0.5" placeholder="0" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
                 </div>
 
-                <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Работы</label>
-                    <div id="d-works" style="display:flex; flex-direction:column; gap:8px;"></div>
-                    <button onclick="window.addDWork()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить работу</button>
-                </div>
-
-                <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:#ff453a; margin-bottom:5px; display:block;">Инциденты (пробил, сломал)</label>
-                    <div id="d-incidents" style="display:flex; flex-direction:column; gap:8px;"></div>
-                    <button onclick="window.addDIncident()" style="background:rgba(255,69,58,0.1); border:1px dashed #ff453a; padding:10px; border-radius:8px; color:#ff453a; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить инцидент</button>
-                </div>
-
-                <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:#2196f3; margin-bottom:5px; display:block;">Не хватает (Закупка)</label>
-                    <div id="d-needs" style="display:flex; flex-direction:column; gap:8px;"></div>
-                    <button onclick="window.addDNeed()" style="background:rgba(33,150,243,0.1); border:1px dashed #2196f3; padding:10px; border-radius:8px; color:#2196f3; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить материал</button>
-                </div>
-
-                <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Простои (соседи, нет ключа)</label>
-                    <div id="d-blocks" style="display:flex; flex-direction:column; gap:8px;"></div>
-                    <button onclick="window.addDBlock()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить простой</button>
-                </div>
-
-                <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Фото</label>
-                    <div style="display:flex; gap:10px; margin-bottom:10px;">
-                        <input type="file" id="d-photo-camera" accept="image/*" capture="environment" style="display:none;">
-                        <button onclick="document.getElementById('d-photo-camera').click()" style="flex:1; padding:12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:14px; cursor:pointer;">📷 Камера</button>
-                        <input type="file" id="d-photo-gallery" accept="image/*" multiple style="display:none;">
-                        <button onclick="document.getElementById('d-photo-gallery').click()" style="flex:1; padding:12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; color:var(--fg); font-size:14px; cursor:pointer;">🖼 Галерея</button>
-                    </div>
-                    <div id="d-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
-                </div>
+                ${renderWorksBlock(workOptions)}
+                ${renderIncidentsBlock()}
+                ${renderNeedsBlock()}
+                ${renderBlocksBlock()}
+                ${renderPhotosBlock()}
 
                 <div style="margin-bottom:20px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Кто выполнял</label>
@@ -112,52 +93,14 @@ export async function openDiaryCreate() {
         </div>
     `;
 
-    window.addDWork = () => document.getElementById('d-works').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; align-items:center;" class="d-work-row">
-            <select class="d-work-select" style="flex:2; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; -webkit-appearance:none;">${workOptions}</select>
-            <input type="number" class="d-work-qty" placeholder="Кол-во" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
-            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
-        </div>
-    `);
+    // Инициализируем логику блоков
+    initWorksBlock(workOptions);
+    initIncidentsBlock();
+    initNeedsBlock(materialOptions);
+    initBlocksBlock();
+    const selectedFiles = initPhotosBlock();
 
-    window.addDIncident = () => document.getElementById('d-incidents').insertAdjacentHTML('beforeend', `
-        <div class="d-incident-row" style="background:rgba(255,69,58,0.05); padding:10px; border-radius:8px; border:1px solid rgba(255,69,58,0.2);">
-            <input type="text" class="d-incident-text" placeholder="Что случилось?" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; margin-bottom:8px; box-sizing:border-box;">
-            <div style="display:flex; gap:8px; align-items:center;">
-                <input type="number" class="d-incident-cost" placeholder="Ущерб (₽)" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
-                <button onclick="this.closest('.d-incident-row').remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
-            </div>
-        </div>
-    `);
-
-    window.addDNeed = () => document.getElementById('d-needs').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; align-items:center;" class="d-need-row">
-            <select class="d-need-select" style="flex:2; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; -webkit-appearance:none;">${materialOptions}</select>
-            <input type="number" class="d-need-qty" placeholder="Кол-во" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
-            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
-        </div>
-    `);
-
-    window.addDBlock = () => document.getElementById('d-blocks').insertAdjacentHTML('beforeend', `
-        <div style="display:flex; gap:8px; align-items:center;" class="d-block-row">
-            <input type="text" class="d-block-text" placeholder="Причина простоя" style="flex:1; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px;">
-            <button onclick="this.parentElement.remove()" style="background:var(--bg3); border:none; color:#ff453a; width:40px; height:40px; border-radius:8px; cursor:pointer; font-size:16px;">✕</button>
-        </div>
-    `);
-
-    let selectedFiles = [];
-    const handleFiles = (files) => {
-        Array.from(files).forEach(file => {
-            selectedFiles.push(file);
-            const img = document.createElement('img');
-            img.src = URL.createObjectURL(file);
-            img.style.cssText = 'width:60px; height:60px; border-radius:8px; object-fit:cover; border:1px solid var(--border);';
-            document.getElementById('d-photo-preview').appendChild(img);
-        });
-    };
-    document.getElementById('d-photo-camera').onchange = (e) => handleFiles(e.target.files);
-    document.getElementById('d-photo-gallery').onchange = (e) => handleFiles(e.target.files);
-
+    // Логика сохранения
     document.getElementById('d-save-btn').onclick = async () => {
         const btn = document.getElementById('d-save-btn');
         const objectId = document.getElementById('d-object').value;
@@ -170,29 +113,11 @@ export async function openDiaryCreate() {
 
         const selectedWorkers = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
         
-        const works = [];
-        document.querySelectorAll('.d-work-row').forEach(row => {
-            const sel = row.querySelector('.d-work-select');
-            if (sel.value) works.push({ work_id: sel.value, qty: parseFloat(row.querySelector('.d-work-qty').value) || 0 });
-        });
-
-        const incidents = [];
-        document.querySelectorAll('.d-incident-row').forEach(row => {
-            const txt = row.querySelector('.d-incident-text').value.trim();
-            if (txt) incidents.push({ description: txt, cost: parseFloat(row.querySelector('.d-incident-cost').value) || 0 });
-        });
-
-        const needs = [];
-        document.querySelectorAll('.d-need-row').forEach(row => {
-            const sel = row.querySelector('.d-need-select');
-            if (sel.value) needs.push({ catalog_item_id: sel.value, quantity: parseFloat(row.querySelector('.d-need-qty').value) || 0 });
-        });
-
-        const blocks = [];
-        document.querySelectorAll('.d-block-row').forEach(row => {
-            const txt = row.querySelector('.d-block-text').value.trim();
-            if (txt) blocks.push({ description: txt });
-        });
+        // Собираем данные из блоков
+        const works = collectWorks();
+        const incidents = collectIncidents();
+        const needs = collectNeeds();
+        const blocks = collectBlocks();
 
         if (!text && works.length === 0 && incidents.length === 0 && needs.length === 0 && blocks.length === 0) {
             return alert('Заполните хотя бы одно поле');
