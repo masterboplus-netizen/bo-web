@@ -36,3 +36,14 @@ export function renderReferences() {
 }
 
 window.renderReferences = renderReferences;
+
+window.openRefSubworks = async function() {
+    if (window.saveCurrentScreen) window.saveCurrentScreen('ref_subworks');
+    if (window.setNavActive) window.setNavActive('refs');
+    try {
+        const mod = await import('./screens/ref_subworks.js');
+        if (mod && mod.renderRefSubworks) mod.renderRefSubworks();
+    } catch(e) {
+        alert('Ошибка загрузки этапов: ' + e.message);
+    }
+};
