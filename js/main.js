@@ -99,7 +99,23 @@ window.openDiaryCreate = async function() { try { const mod = await import('./mo
 window.openCameraModal = async function() { try { const mod = await import('./modals/camera_modal.js'); if (mod && mod.openCameraModal) mod.openCameraModal(); else if (mod && mod.default) mod.default(); } catch(e) { alert('Ошибка камеры: ' + e.message); } };
 window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ошибка меню плюс: ' + e.message); } };
 
-window.openAccount = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error(e); } };
+
+window.openAccount = async function() {
+    const container = document.getElementById('app-content');
+    container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка...</div>';
+    try {
+        const mod = await import('./screens/account/account.js');
+        if (mod && mod.openAccount) {
+            mod.openAccount();
+        } else {
+            container.innerHTML = '<div style="color: red; padding: 20px;">Ошибка: функция openAccount не найдена</div>';
+        }
+    } catch (e) {
+        console.error('Ошибка при открытии личного кабинета:', e);
+        container.innerHTML = '<div style="color: red; padding: 20px;">Ошибка: ' + e.message + '</div>';
+    }
+};
+
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
