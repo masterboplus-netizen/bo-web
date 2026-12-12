@@ -104,3 +104,6 @@ export async function openRefWorkAddModal(onSuccess) {
         }
     };
 }
+
+// Привязываем функцию к глобальному объекту window, чтобы onclick ее видел
+window.openRefWorkAddModal = openRefWorkAddModal;
