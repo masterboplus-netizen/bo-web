@@ -1,11 +1,4 @@
-function generateObjectPrefix(name) {
-    const words = name.replace(/[^a-zA-Zа-яА-Я0-9 ]/g, '').split(' ').filter(w => w.length > 0);
-    if (words.length === 0) return 'OBJ';
-    let prefix = words.map(w => w[0].toUpperCase()).join('').substring(0, 3);
-    if (prefix.length === 1 && words[0].length > 1) prefix += words[0][1].toUpperCase();
-    const map = { 'А':'A', 'Б':'B', 'В':'V', 'Г':'G', 'Д':'D', 'Е':'E', 'Ж':'Z', 'З':'Z', 'И':'I', 'Й':'Y', 'К':'K', 'Л':'L', 'М':'M', 'Н':'N', 'О':'O', 'П':'P', 'Р':'R', 'С':'S', 'Т':'T', 'У':'U', 'Ф':'F', 'Х':'H', 'Ц':'C', 'Ч':'C', 'Ш':'S', 'Щ':'S', 'Ы':'Y', 'Э':'E', 'Ю':'U', 'Я':'Y' };
-    return prefix.split('').map(char => map[char] || char).join('');
-}
+
 
 import { db } from '../api/supabase.js';
 import { createObjectWithOwner } from '../api/objects.js';
@@ -115,8 +108,7 @@ export async function saveNewObject() {
 
     try {
         // Вызываем функцию, которая уже сама создает объект и добавляет владельца в object_members
-        const prefix = generateObjectPrefix(name);
-            await createObjectWithOwner(name, address, budget, prefix);
+        await createObjectWithOwner(name, address, budget);
         window.openObjects();
     } catch (err) {
         if (err.code === '23505') {
