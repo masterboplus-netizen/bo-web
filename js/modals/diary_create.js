@@ -52,12 +52,12 @@ export async function openDiaryCreate() {
                     <div style="flex:1;" onclick="window.openDateModal(document.getElementById('d-date').value, (val) => { document.getElementById('d-date').value = val; document.getElementById('date-btn').innerText = val; })">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Дата</label>
                         <input type="hidden" id="d-date" value="${getTodayDateString()}">
-                        <div id="date-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getTodayDateString()}</div>
+                        <div id="date-btn" onclick="window.openDateModal(document.getElementById('d-date').value, (val) => { document.getElementById('d-date').value = val; document.getElementById('date-btn').innerText = val; })" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getTodayDateString()}</div>
                     </div>
                     <div style="flex:1;" onclick="window.openTimeModal(document.getElementById('d-time').value, (val) => { document.getElementById('d-time').value = val; document.getElementById('time-btn').innerText = val; })">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Время</label>
                         <input type="hidden" id="d-time" value="${getCurrentTimeString()}">
-                        <div id="time-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getCurrentTimeString()}</div>
+                        <div id="time-btn" onclick="window.openTimeModal(document.getElementById('d-time').value, (val) => { document.getElementById('d-time').value = val; document.getElementById('time-btn').innerText = val; })" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getCurrentTimeString()}</div>
                     </div>
                 </div>
 
