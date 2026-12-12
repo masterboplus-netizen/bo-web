@@ -71,10 +71,7 @@ export async function openDiaryCreate() {
                     <select id="d-object" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; -webkit-appearance:none; appearance:none; font-family: inherit;">${objectOptions}</select>
                 </div>
 
-                <div style="margin-bottom:12px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Что сделано</label>
-                    <textarea id="d-text" placeholder="Опишите работу..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; min-height:80px; resize:vertical; box-sizing:border-box; font-family: inherit; line-height: 1.4;"></textarea>
-                </div>
+                
 
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Часы</label>
@@ -92,6 +89,11 @@ export async function openDiaryCreate() {
                     <div style="background:var(--bg3); padding:12px; border-radius:8px; max-height:120px; overflow-y:auto;">${workersHtml}</div>
                 </div>
 
+                <div style="margin-bottom:15px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Комментарий (необязательно)</label>
+                    <input id="d-comment" type="text" placeholder="Например: Стена была кривая..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
+                </div>
+                
                 <button id="d-save-btn" style="width:100%; padding:16px; background:var(--accent); color:white; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer;">Сохранить</button>
             </div>
         </div>
@@ -112,7 +114,7 @@ export async function openDiaryCreate() {
         const timeVal = document.getElementById('d-time').value;
         const subworkId = document.getElementById('d-subwork').value;
         const createdAt = dateVal && timeVal ? new Date(`${dateVal}T${timeVal}:00`).toISOString() : new Date().toISOString();
-        const text = document.getElementById('d-text').value.trim();
+        const text = document.getElementById('d-comment').value.trim();
         const hours = parseFloat(document.getElementById('d-hours').value) || 0;
 
         const selectedWorkers = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
