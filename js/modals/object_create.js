@@ -26,8 +26,6 @@ export function openNewObject() {
                     <input type="text" id="new-obj-name" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Название объекта">
                 </div>
                 <div>
-                    <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Код объекта (префикс для отчетов)</label>
-                    <input type="text" id="new-obj-code" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="KL">
 <div id="new-obj-name-error" style="display: none; color: #ff3b30; font-size: 13px; margin-top: 5px;">Объект с таким названием уже существует!</div>
                 </div>
 
