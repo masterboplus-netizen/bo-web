@@ -75,8 +75,25 @@ export async function openDiaryCreate() {
 
                 
 
+                <div style="display:flex; gap:10px; margin-bottom:12px;">
+                    <div style="flex:1;">
+                        <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Начало работ</label>
+                        <div onclick="window.openTimeModal('09:00', (val) => { document.getElementById('d-start-time').value = val; document.getElementById('start-btn').innerText = val; })">
+                            <input type="hidden" id="d-start-time" value="09:00">
+                            <div id="start-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">09:00</div>
+                        </div>
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Окончание работ</label>
+                        <div onclick="window.openTimeModal('18:00', (val) => { document.getElementById('d-end-time').value = val; document.getElementById('end-btn').innerText = val; })">
+                            <input type="hidden" id="d-end-time" value="18:00">
+                            <div id="end-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">18:00</div>
+                        </div>
+                    </div>
+                </div>
+
                 <div style="margin-bottom:15px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Часы</label>
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Часы (если не считаете по времени)</label>
                     <input id="d-hours" type="number" step="0.5" placeholder="0" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
                 </div>
 
@@ -118,7 +135,7 @@ export async function openDiaryCreate() {
         const dateVal = document.getElementById('d-date').value;
         const timeVal = document.getElementById('d-time').value;
         const subworkId = document.getElementById('d-subwork').value;
-        const createdAt = dateVal && timeVal ? new Date(`${dateVal}T${timeVal}:00`).toISOString() : new Date().toISOString();
+        const createdAt = new Date().toISOString(); // Всегда текущее время
         const text = document.getElementById('d-comment').value.trim();
         const hours = parseFloat(document.getElementById('d-hours').value) || 0;
 
