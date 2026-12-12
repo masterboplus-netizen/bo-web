@@ -241,3 +241,6 @@ window.openRefSubworks = async function() {
         alert('Ошибка загрузки этапов: ' + e.message);
     }
 };
+
+// Принудительная загрузка настроек для глобального доступа
+import('./screens/menu_settings.js').catch(e => console.error('Ошибка загрузки меню настроек:', e));
