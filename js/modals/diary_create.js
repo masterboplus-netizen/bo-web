@@ -16,11 +16,11 @@ export async function openDiaryCreate() {
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка формы...</div>';
 
     // Загружаем все справочники
-    const { data: objects } = await supabase.from('objects').select('id, first_name, last_name');
+    const { data: objects } = await supabase.from('objects').select('id, name, code');
     const { data: works } = await supabase.from('ref_works').select('id, name, unit').order('name');
     const { data: profiles } = await supabase.from('profiles').select('id, first_name, last_name');
     const { data: materials } = await supabase.from('catalog_items').select('id, name, unit').eq('is_active', 1).order('name');
-    const { data: subworks } = await supabase.from('ref_subworks').select('id, first_name, last_name').order('sort_order');
+    const { data: subworks } = await supabase.from('ref_subworks').select('id, name').order('sort_order');
 
     // Формируем HTML для опций
     let objectOptions = '<option value="">Выберите объект...</option>';
@@ -38,7 +38,7 @@ export async function openDiaryCreate() {
     let workersHtml = '';
     const currentUserId = (await getCurrentUser())?.id;
     if (profiles) profiles.forEach(p => { const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'; const isCurrent = p.id === currentUserId; workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" ${isCurrent ? 'checked disabled' : ''} style="width:16px; height:16px; accent-color:var(--accent);">${name} ${isCurrent ? '(Вы)' : ''}</label>`; });
-    if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${[p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'}</label>`);
+    "><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${[p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'}</label>`);
 
     // Собираем форму из блоков
     container.innerHTML = `
@@ -153,6 +153,24 @@ export async function openDiaryCreate() {
         try {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
+
+            // --- ГЕНЕРАЦИЯ УМНОГО НОМЕРА ---
+            let prefix = 'GEN';
+            if (objectId) {
+                const selectedObj = objects.find(o => String(o.id) === String(objectId));
+                if (selectedObj && selectedObj.code) prefix = selectedObj.code;
+            }
+            const year = new Date().getFullYear();
+            const searchPrefix = `${prefix}-${year}-`;
+            const { data: lastEntries } = await supabase.from('diary_entries').select('report_number').like('report_number', searchPrefix + '%').order('report_number', { ascending: false }).limit(1);
+            
+            let seqNum = 1;
+            if (lastEntries && lastEntries.length > 0 && lastEntries[0].report_number) {
+                const parts = lastEntries[0].report_number.split('-');
+                seqNum = parseInt(parts[2]) + 1;
+            }
+            const nextReportNumber = `${searchPrefix}${String(seqNum).padStart(4, '0')}`;
+            // ------------------------------
 
             const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null, report_number: nextReportNumber }]).select().single();
             if (entryError) throw entryError;
