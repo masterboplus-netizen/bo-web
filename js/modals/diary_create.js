@@ -36,6 +36,8 @@ export async function openDiaryCreate() {
     if (materials) materials.forEach(m => materialOptions += `<option value="${m.id}" data-unit="${m.unit}">${m.name}</option>`);
 
     let workersHtml = '';
+    const currentUserId = (await getCurrentUser())?.id;
+    if (profiles) profiles.forEach(p => { const name = [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'; const isCurrent = p.id === currentUserId; workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" ${isCurrent ? 'checked disabled' : ''} style="width:16px; height:16px; accent-color:var(--accent);">${name} ${isCurrent ? '(Вы)' : ''}</label>`; });
     if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${[p.first_name, p.last_name].filter(Boolean).join(' ') || 'Мастер'}</label>`);
 
     // Собираем форму из блоков
@@ -92,6 +94,11 @@ export async function openDiaryCreate() {
                     <input id="d-comment" type="text" placeholder="Например: Стена была кривая..." style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
                 </div>
                 
+                <div style="margin-bottom:20px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Кто выполнял</label>
+                    <div style="background:var(--bg3); padding:12px; border-radius:8px; max-height:120px; overflow-y:auto;">${workersHtml}</div>
+                </div>
+                
                 <button id="d-save-btn" style="width:100%; padding:16px; background:var(--accent); color:white; border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer;">Сохранить</button>
             </div>
         </div>
@@ -138,7 +145,9 @@ export async function openDiaryCreate() {
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
 
             
-            await supabase.from('diary_workers').insert([{ diary_id: entry.id, worker_id: user.id }]);
+            const selectedWorkers = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
+            const workersToInsert = selectedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
+            await supabase.from('diary_workers').insert(workersToInsert);
 
             const events = [];
             incidents.forEach(i => events.push({ diary_id: entry.id, type: 'incident', description: i.description, cost: i.cost }));
