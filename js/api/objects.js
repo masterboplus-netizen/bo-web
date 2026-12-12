@@ -35,7 +35,7 @@ export async function deleteObject(id) {
 }
 
 // 5. НОВАЯ функция (с владельцем)
-export async function createObjectWithOwner(name, address = '', budget = 0) {
+export async function createObjectWithOwner(name, address = '', budget = 0, code = null) {
     const { data: { user } } = await db.auth.getUser();
     if (!user) throw new Error('Не авторизован');
 
@@ -74,5 +74,5 @@ export async function createObjectWithOwner(name, address = '', budget = 0) {
 
 // 6. СТАРАЯ функция-обертка (чтобы старые файлы не ругались на createObject)
 export async function createObject(name, address, budget) {
-    return createObjectWithOwner(name, address, budget);
+    return createObjectWithOwner(name, address, budget, code);
 }
