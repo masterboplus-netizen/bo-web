@@ -135,6 +135,8 @@ export async function openDiaryCreate() {
         const dateVal = document.getElementById('d-date').value;
         const timeVal = document.getElementById('d-time').value;
         const subworkId = document.getElementById('d-subwork').value;
+        const startTime = document.getElementById('d-start-time').value;
+        const endTime = document.getElementById('d-end-time').value;
         const createdAt = new Date().toISOString(); // Всегда текущее время
         const text = document.getElementById('d-comment').value.trim();
         const hours = parseFloat(document.getElementById('d-hours').value) || 0;
@@ -156,7 +158,7 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null }]).select().single();
+            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null }]).select().single();
             if (entryError) throw entryError;
 
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
