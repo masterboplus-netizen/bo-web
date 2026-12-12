@@ -199,7 +199,7 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt }]).select().single();
+            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null }]).select().single();
             if (entryError) throw entryError;
 
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
