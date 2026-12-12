@@ -85,8 +85,6 @@ export async function openDiaryCreate() {
                 ${renderPhotosBlock()}
 
                 <div style="margin-bottom:20px;">
-                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Кто выполнял</label>
-                    <div style="background:var(--bg3); padding:12px; border-radius:8px; max-height:120px; overflow-y:auto;">${workersHtml}</div>
                 </div>
 
                 <div style="margin-bottom:15px;">
@@ -117,7 +115,6 @@ export async function openDiaryCreate() {
         const text = document.getElementById('d-comment').value.trim();
         const hours = parseFloat(document.getElementById('d-hours').value) || 0;
 
-        const selectedWorkers = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
         
         // Собираем данные из блоков
         const works = collectWorks();
@@ -140,9 +137,9 @@ export async function openDiaryCreate() {
 
             if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
 
-            const workersToInsert = selectedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
+            
             if (!selectedWorkers.includes(user.id)) workersToInsert.push({ diary_id: entry.id, worker_id: user.id });
-            await supabase.from('diary_workers').insert(workersToInsert);
+            await supabase.from('diary_workers').insert([{ diary_id: entry.id, worker_id: user.id }]);
 
             const events = [];
             incidents.forEach(i => events.push({ diary_id: entry.id, type: 'incident', description: i.description, cost: i.cost }));
