@@ -7,12 +7,7 @@ export async function renderRefSubworks() {
     // Получаем этапы вместе с названием родительской работы
     const { data: subworks, error } = await supabase
         .from('ref_subworks')
-        .select(`
-            id,
-            name,
-            work_id,
-            ref_works ( name )
-        `)
+        .select('id, name, work_id, sort_order, ref_works ( name )')
         .order('sort_order', { ascending: true });
 
     if (error) {
