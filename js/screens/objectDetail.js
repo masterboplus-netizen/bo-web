@@ -53,7 +53,10 @@ export async function openObject(objectId) {
             <div style="padding: 15px 10px 20px 10px; max-width: 100%; margin: 0 auto;">
                 <div style="background: var(--bg2); border-radius: 16px; padding: 20px; margin-bottom: 20px; width: 100%; box-sizing: border-box; border: 1px solid var(--bg3); box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
                     <div style="margin-bottom: 15px;">
-                        <h2 style="margin: 0; font-size: 22px; color: var(--fg);">${escapeHtml(obj.name)}</h2>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                            <h2 style="margin: 0; font-size: 22px; color: var(--fg);">${escapeHtml(obj.name)}</h2>
+                            ${obj.code ? `<span style="background: rgba(0, 122, 255, 0.15); color: var(--accent); padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; border: 1px solid rgba(0, 122, 255, 0.3);">${obj.code}</span>` : ''}
+                        </div>
                         <span class="badge" style="background: ${statusColor}; margin-top: 8px; display: inline-block;">${statusText}</span>
                     </div>
 
