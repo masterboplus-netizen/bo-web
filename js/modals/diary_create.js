@@ -1,3 +1,5 @@
+import { openDateModal } from './diary_blocks/date_modal.js';
+import { openTimeModal } from './diary_blocks/time_modal.js';
 import { getTodayDateString, getCurrentTimeString } from '../api/datetime_utils.js';
 import { supabase } from '../api/supabase.js';
 import { getCurrentUser } from '../api/auth.js';
@@ -47,13 +49,15 @@ export async function openDiaryCreate() {
             <div style="background:var(--bg2); border-radius:12px; padding:15px; border:1px solid var(--bg3);">
                 
                 <div style="display:flex; gap:10px; margin-bottom:12px;">
-                    <div style="flex:1;">
+                    <div style="flex:1;" onclick="window.openDateModal(document.getElementById('d-date').value, (val) => { document.getElementById('d-date').value = val; document.getElementById('date-btn').innerText = val; })">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Дата</label>
-                        <input type="date" id="d-date" value="${getTodayDateString()}" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;">
+                        <input type="hidden" id="d-date" value="${getTodayDateString()}">
+                        <div id="date-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getTodayDateString()}</div>
                     </div>
-                    <div style="flex:1;">
+                    <div style="flex:1;" onclick="window.openTimeModal(document.getElementById('d-time').value, (val) => { document.getElementById('d-time').value = val; document.getElementById('time-btn').innerText = val; })">
                         <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Время</label>
-                        <input type="time" id="d-time" value="${getCurrentTimeString()}" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;">
+                        <input type="hidden" id="d-time" value="${getCurrentTimeString()}">
+                        <div id="time-btn" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; cursor:pointer; box-sizing:border-box;">${getCurrentTimeString()}</div>
                     </div>
                 </div>
 
