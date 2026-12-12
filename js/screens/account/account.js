@@ -1,3 +1,4 @@
+import { openSettings } from './menu_settings.js';
 import { openAccountProfile } from './profile.js';
 console.log('ACCOUNT.JS ЗАГРУЖЕН. openAccountProfile:', typeof openAccountProfile);
 
