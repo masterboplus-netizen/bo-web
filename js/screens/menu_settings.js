@@ -31,9 +31,13 @@ export function openMenuSettings() {
             <h2 style="color: var(--fg); margin-bottom: 20px;">Настройка меню</h2>
 
             <div style="background: var(--bg2); border-radius: 12px; padding: 20px; margin-bottom: 20px;">
-                <div onclick="window.openWidgetSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                <div onclick="window.openWidgetSettings()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--bg3);">
                     <span style="color: var(--fg);">Виджет</span>
                     <span style="color: var(--fg-dim);">Настроить →</span>
+                </div>
+                <div onclick="window.toggleTheme()" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                    <span style="color: var(--fg);">Тема оформления</span>
+                    <span style="color: var(--fg-dim);">Светлая / Темная</span>
                 </div>
             </div>
         </div>
