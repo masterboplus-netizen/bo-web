@@ -6,7 +6,6 @@ export async function openDiaryCreate() {
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка формы...</div>';
 
-    // Загружаем справочники
     const { data: objects } = await supabase.from('objects').select('id, name');
     const { data: works } = await supabase.from('ref_works').select('id, name, unit').order('name');
     const { data: profiles } = await supabase.from('profiles').select('id, name');
@@ -28,7 +27,6 @@ export async function openDiaryCreate() {
     let workersHtml = '';
     if (profiles) profiles.forEach(p => workersHtml += `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; font-size:14px; color:var(--fg);"><input type="checkbox" class="worker-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--accent);">${p.name || 'Мастер'}</label>`);
 
-    // Форма
     container.innerHTML = `
         <div style="padding: 15px 15px 100px 15px; max-width: 600px; margin: 0 auto;">
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
@@ -38,6 +36,22 @@ export async function openDiaryCreate() {
 
             <div style="background:var(--bg2); border-radius:12px; padding:15px; border:1px solid var(--bg3);">
                 
+                <div style="display:flex; gap:10px; margin-bottom:12px;">
+                    <div style="flex:1;">
+                        <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Дата</label>
+                        <input type="date" id="d-date" value="${getTodayDateString()}" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Время</label>
+                        <input type="time" id="d-time" value="${getCurrentTimeString()}" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Этап работы</label>
+                    <select id="d-subwork" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;">${subworkOptions}</select>
+                </div>
+
                 <div style="margin-bottom:12px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Объект</label>
                     <select id="d-object" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; -webkit-appearance:none; appearance:none; font-family: inherit;">${objectOptions}</select>
@@ -53,35 +67,30 @@ export async function openDiaryCreate() {
                     <input id="d-hours" type="number" step="0.5" placeholder="0" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px; box-sizing:border-box;">
                 </div>
 
-                <!-- Работы -->
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Работы</label>
                     <div id="d-works" style="display:flex; flex-direction:column; gap:8px;"></div>
                     <button onclick="window.addDWork()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить работу</button>
                 </div>
 
-                <!-- Инциденты -->
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:#ff453a; margin-bottom:5px; display:block;">Инциденты (пробил, сломал)</label>
                     <div id="d-incidents" style="display:flex; flex-direction:column; gap:8px;"></div>
                     <button onclick="window.addDIncident()" style="background:rgba(255,69,58,0.1); border:1px dashed #ff453a; padding:10px; border-radius:8px; color:#ff453a; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить инцидент</button>
                 </div>
 
-                <!-- Закупки -->
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:#2196f3; margin-bottom:5px; display:block;">Не хватает (Закупка)</label>
                     <div id="d-needs" style="display:flex; flex-direction:column; gap:8px;"></div>
                     <button onclick="window.addDNeed()" style="background:rgba(33,150,243,0.1); border:1px dashed #2196f3; padding:10px; border-radius:8px; color:#2196f3; width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить материал</button>
                 </div>
 
-                <!-- Простои -->
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Простои (соседи, нет ключа)</label>
                     <div id="d-blocks" style="display:flex; flex-direction:column; gap:8px;"></div>
                     <button onclick="window.addDBlock()" style="background:transparent; border:1px dashed var(--fg-dim); padding:10px; border-radius:8px; color:var(--fg); width:100%; margin-top:8px; font-size:14px; cursor:pointer; display:flex; justify-content:center; align-items:center; gap:5px;">+ Добавить простой</button>
                 </div>
 
-                <!-- Фото -->
                 <div style="margin-bottom:15px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Фото</label>
                     <div style="display:flex; gap:10px; margin-bottom:10px;">
@@ -93,7 +102,6 @@ export async function openDiaryCreate() {
                     <div id="d-photo-preview" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
                 </div>
 
-                <!-- Бригада -->
                 <div style="margin-bottom:20px;">
                     <label style="font-size:13px; color:var(--fg-dim); margin-bottom:5px; display:block;">Кто выполнял</label>
                     <div style="background:var(--bg3); padding:12px; border-radius:8px; max-height:120px; overflow-y:auto;">${workersHtml}</div>
@@ -104,7 +112,6 @@ export async function openDiaryCreate() {
         </div>
     `;
 
-    // --- Логика добавления строк ---
     window.addDWork = () => document.getElementById('d-works').insertAdjacentHTML('beforeend', `
         <div style="display:flex; gap:8px; align-items:center;" class="d-work-row">
             <select class="d-work-select" style="flex:2; padding:10px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:14px; -webkit-appearance:none;">${workOptions}</select>
@@ -138,7 +145,6 @@ export async function openDiaryCreate() {
         </div>
     `);
 
-    // --- Фото ---
     let selectedFiles = [];
     const handleFiles = (files) => {
         Array.from(files).forEach(file => {
@@ -152,7 +158,6 @@ export async function openDiaryCreate() {
     document.getElementById('d-photo-camera').onchange = (e) => handleFiles(e.target.files);
     document.getElementById('d-photo-gallery').onchange = (e) => handleFiles(e.target.files);
 
-    // --- Сохранение ---
     document.getElementById('d-save-btn').onclick = async () => {
         const btn = document.getElementById('d-save-btn');
         const objectId = document.getElementById('d-object').value;
