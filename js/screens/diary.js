@@ -49,7 +49,6 @@ export async function renderDiary() {
                                 <span style="color: var(--fg-dim); font-size: 12px;">${date}</span>
                                 ${entry.report_number ? `<span style="background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid var(--accent);">${entry.report_number}</span>` : ''}
                             </div>
-                            ${entry.report_number ? `<span style="background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid var(--accent);">${entry.report_number}</span>` : }
                         </div>
                         <span style="color: var(--accent); font-size: 12px; font-weight: 600;">${objectName}</span>
                     </div>
