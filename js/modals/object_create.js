@@ -30,7 +30,7 @@ export function openNewObject() {
             <div style="display: flex; flex-direction: column; gap: 15px;">
                 <div>
                     <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Название *</label>
-                    <input type="text" id="new-obj-name" oninput="window.updateObjPrefix()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Название объекта">
+                    <input type="text" id="new-obj-name" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;" placeholder="Название объекта">
                 </div>
                 <div>
                     <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Код объекта (префикс для отчетов)</label>
@@ -115,8 +115,7 @@ export async function saveNewObject() {
 
     try {
         // Вызываем функцию, которая уже сама создает объект и добавляет владельца в object_members
-        const prefixInput = document.getElementById('new-obj-code');
-            const prefix = prefixInput ? prefixInput.value.trim() : generateObjectPrefix(name);
+        const prefix = generateObjectPrefix(name);
             await createObjectWithOwner(name, address, budget, prefix);
         window.openObjects();
     } catch (err) {
