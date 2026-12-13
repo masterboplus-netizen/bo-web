@@ -148,3 +148,20 @@ window.openInvite = function(objectId) {
         console.error('Контейнер app-content не найден');
     }
 };
+
+// Принудительно добавляем функцию редактирования
+window.openObjectEdit = function(id) {
+    const menu = document.getElementById('obj-action-menu');
+    if (menu) menu.remove();
+    
+    import('./objectEdit.js').then(mod => {
+        if (mod && mod.openObjectEdit) {
+            mod.openObjectEdit(id);
+        } else {
+            alert('Функция редактирования не найдена в objectEdit.js');
+        }
+    }).catch(e => {
+        console.error('Ошибка загрузки objectEdit.js:', e);
+        alert('Ошибка: ' + e.message);
+    });
+};
