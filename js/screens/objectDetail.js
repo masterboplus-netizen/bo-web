@@ -131,7 +131,7 @@ window.deleteObjectById = async function(id) {
         } catch (e) {
             alert('Ошибка: ' + e.message);
         }
-    }
+    });
 };
 
 
