@@ -177,11 +177,11 @@ window.openGalleryMoreMenu = function() {
 window.openArchive = function() {
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
-    import('./archive_grid.js').then(x => x.renderArchiveScreen());
+    window.switchGalleryTab('archive');
 };
 
 window.openTrash = function() {
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
-    import('./trash_grid.js').then(m => m.renderTrashScreen());
+    window.switchGalleryTab('trash');
 };
