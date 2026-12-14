@@ -54,13 +54,9 @@ window.renderMainMenu = function() {
 
 // --- Единый роутер экранов ---
 
-function hideGalleryCapsule() {
-    const cap = document.getElementById('gallery-tabs-capsule');
-    if (cap) cap.remove();
-}
 
 async function navigateTo(screenId, modulePath, renderFuncName) {
-    hideGalleryCapsule();
+    
     saveCurrentScreen(screenId);
     window.setNavActive(screenId);
     const content = document.getElementById('app-content');
@@ -99,7 +95,7 @@ window.openObjects = async function() {
     } catch(e) { alert('Ошибка Объекты: ' + e.message); }
 };
 
-window.openMenu = function() { hideGalleryCapsule(); openMenu(); };
+window.openMenu = function() {  openMenu(); };
 window.openNewTask = async function() { try { const mod = await import('./modals/task_create.js'); if (mod && mod.openNewTask) mod.openNewTask(); } catch(e) { alert('Ошибка формы задачи: ' + e.message); } };
 window.openNewObject = async function() { try { const mod = await import('./modals/object_create.js'); if (mod && mod.openNewObject) mod.openNewObject(); } catch(e) { alert('Ошибка формы объекта: ' + e.message); } };
 window.openDiaryCreate = async function() { try { const mod = await import('./modals/diary_create.js'); if (mod && mod.openDiaryCreate) mod.openDiaryCreate(); } catch(e) { alert('Ошибка формы дневника: ' + e.message); } };
@@ -108,7 +104,7 @@ window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ош�
 
 
 window.openAccount = async function() {
-    hideGalleryCapsule();
+    
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка...</div>';
     try {

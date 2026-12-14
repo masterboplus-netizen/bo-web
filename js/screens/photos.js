@@ -48,7 +48,7 @@ export async function renderPhotos() {
     // Добавляем капсулу в body, чтобы она была поверх всего
 
     
-    document.body.insertAdjacentHTML("beforeend", capsuleHtml);
+    
     window.updateGalleryTabs(currentTab);
 
     if (currentTab === 'albums') return renderAlbumsTab();
