@@ -44,7 +44,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
                 </div>
             </div>
             <div style="display: flex; gap: 15px; pointer-events: auto; justify-content: flex-end; width: 80px; align-items: center;">
-                <button onclick="window.showStub('Меню', 'more')" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
+                <button onclick="window.openGalleryMoreMenu()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; padding: 0; line-height: 1;">⋮</button>
             </div>
         </div>
     `;

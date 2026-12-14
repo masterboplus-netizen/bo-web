@@ -141,3 +141,36 @@ window.openFullGallery = function(index) {
 };
 
 window.renderPhotos = renderPhotos;
+
+// Меню "Три точки" в Галерее
+window.openGalleryMoreMenu = function() {
+    const overlay = document.createElement('div');
+    overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;';
+    
+    overlay.innerHTML = \`
+        <div style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
+            <div style="width:40px; height:4px; background:var(--bg3); border-radius:2px; margin:0 auto 20px;"></div>
+            
+            <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg3); border-radius:12px; margin-bottom:10px; cursor:pointer;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span style="color:var(--fg); font-size:16px;">Корзина</span>
+            </div>
+
+            <button onclick="this.closest('div').parentElement.remove()" style="width:100%; padding:15px; background:transparent; color:var(--fg-dim); border:none; font-size:16px; margin-top:10px; cursor:pointer;">Отмена</button>
+        </div>
+    \`;
+    document.body.appendChild(overlay);
+
+    // Закрытие по клику на фон
+    overlay.onclick = (e) => {
+        if (e.target === overlay) overlay.remove();
+    };
+};
+
+// Заглушка для Корзины (пока)
+window.openTrash = function() {
+    alert('Раздел "Корзина" в разработке');
+    // Закрываем меню, если оно открыто
+    const menu = document.querySelector('.gallery-menu-overlay');
+    if (menu) menu.remove();
+};
