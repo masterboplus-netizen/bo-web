@@ -147,7 +147,7 @@ window.openGalleryMoreMenu = function() {
     const overlay = document.createElement('div');
     overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;';
     
-    overlay.innerHTML = \`
+    overlay.innerHTML = `
         <div style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
             <div style="width:40px; height:4px; background:var(--bg3); border-radius:2px; margin:0 auto 20px;"></div>
             
@@ -158,7 +158,7 @@ window.openGalleryMoreMenu = function() {
 
             <button onclick="this.closest('div').parentElement.remove()" style="width:100%; padding:15px; background:transparent; color:var(--fg-dim); border:none; font-size:16px; margin-top:10px; cursor:pointer;">Отмена</button>
         </div>
-    \`;
+    `;
     document.body.appendChild(overlay);
 
     // Закрытие по клику на фон
