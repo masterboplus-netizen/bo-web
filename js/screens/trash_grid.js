@@ -1,10 +1,7 @@
 import { getPublicUrl, restorePhotoFromTrash, deletePhotoPermanently, fetchTrashPhotos } from '../api/photos.js';
 
 function findGalleryContainer() {
-    return document.getElementById('gallery-container') ||
-           document.querySelector('.gallery-container') ||
-           document.querySelector('main') ||
-           document.body;
+    return document.getElementById('app-content');
 }
 
 function getHeaderHtml(count) {
@@ -27,7 +24,7 @@ export async function renderTrashScreen() {
         loadError = e;
     }
 
-    let html = `<div id="trash-screen-root" style="max-width: 800px; margin: 0 auto; padding-bottom: 40px; min-height: 100vh; background: var(--bg);">`;
+    let html = `<div id="trash-screen-root" style="max-width: 800px; margin: 0 auto; padding-bottom: 40px; background: var(--bg);">`;
     html += getHeaderHtml(photos.length);
 
     if (loadError) {
@@ -50,16 +47,10 @@ export async function renderTrashScreen() {
     }
     html += `</div>`;
 
-    // Скрываем капсулу табов, пока открыта корзина (если она в body)
-    const capsule = document.getElementById('global-gallery-capsule-container');
-    if (capsule) capsule.style.display = 'none';
-
     container.innerHTML = html;
 }
 
 window.closeTrash = function() {
-    const capsule = document.getElementById('global-gallery-capsule-container');
-    if (capsule) capsule.style.display = '';
     if (window.renderPhotos) window.renderPhotos();
 };
 
