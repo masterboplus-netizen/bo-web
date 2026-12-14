@@ -1,4 +1,4 @@
-import { getPublicUrl, deletePhotoPermanently, movePhotoToTrash } from '../api/photos.js';
+import { getPublicUrl, deletePhotoPermanently, movePhotoToTrash, movePhotoToArchive } from '../api/photos.js';
 
 export function renderSkeleton(container) {
     let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
@@ -109,4 +109,26 @@ window.deleteSelectedPhotos = async function() {
     if (window.exitSelectMode) window.exitSelectMode();
     if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось переместить: ' + failed.length + ' фото');
+};
+
+window.archiveSelectedPhotos = async function() {
+    if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
+    const ids = Array.from(window._selectedPhotos);
+    if (!confirm('Переместить в архив ' + ids.length + ' фото?')) return;
+    const failed = [];
+    for (const id of ids) {
+        try {
+            await movePhotoToArchive(id);
+        } catch (e) {
+            console.error('ARCHIVE ERROR:', id, e);
+            failed.push(id);
+        }
+    }
+    if (Array.isArray(window._galleryPhotos)) {
+        window._galleryPhotos = window._galleryPhotos.filter(p => !ids.includes(p.id));
+    }
+    localStorage.removeItem('gallery_cache');
+    if (window.exitSelectMode) window.exitSelectMode();
+    if (window.renderPhotos) await window.renderPhotos();
+    if (failed.length) alert('Не удалось архивировать: ' + failed.length + ' фото');
 };

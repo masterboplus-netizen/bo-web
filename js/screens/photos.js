@@ -161,6 +161,9 @@ window.openGalleryMoreMenu = function() {
             <div onclick="window.openTrash()" style="display:flex; align-items:center; padding:12px 14px; cursor:pointer; border-radius:8px;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
                 <span style="color:var(--fg); font-size:15px;">Корзина</span>
             </div>
+            <div onclick="window.openArchive()" style="display:flex; align-items:center; padding:12px 14px; cursor:pointer; border-radius:8px;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
+                <span style="color:var(--fg); font-size:15px;">Архив</span>
+            </div>
         </div>
     `;
 
@@ -171,6 +174,12 @@ window.openGalleryMoreMenu = function() {
 
 
 // Заглушка для Корзины (пока)
+window.openArchive = function() {
+    const menu = document.getElementById('gallery-menu-overlay');
+    if (menu) menu.remove();
+    import('./archive_grid.js').then(x => x.renderArchiveScreen());
+};
+
 window.openTrash = function() {
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();

@@ -1,7 +1,7 @@
 import { db } from './supabase.js';
 
 export async function fetchAllPhotos() {
-    const { data, error } = await db.from('photos').select('*').is('deleted_at', null).order('created_at', { ascending: false });
+    const { data, error } = await db.from('photos').select('*').is('deleted_at', null).is('archived_at', null).order('created_at', { ascending: false });
     if (error) throw error;
     // Возвращаем как есть, но гарантируем, что photo_url есть
     return (data || []).map(p => ({
@@ -70,6 +70,31 @@ export async function fetchTrashPhotos() {
         .select('*')
         .not('deleted_at', 'is', null)
         .order('deleted_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+}
+
+// ==== АРХИВ ====
+export async function movePhotoToArchive(photoId) {
+    const { error } = await db.from('photos')
+        .update({ archived_at: new Date().toISOString() })
+        .eq('id', photoId);
+    if (error) throw error;
+}
+
+export async function restorePhotoFromArchive(photoId) {
+    const { error } = await db.from('photos')
+        .update({ archived_at: null })
+        .eq('id', photoId);
+    if (error) throw error;
+}
+
+export async function fetchArchivedPhotos() {
+    const { data, error } = await db.from('photos')
+        .select('*')
+        .not('archived_at', 'is', null)
+        .is('deleted_at', null)
+        .order('archived_at', { ascending: false });
     if (error) throw error;
     return data || [];
 }
