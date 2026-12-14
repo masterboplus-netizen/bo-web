@@ -209,16 +209,52 @@ window._promptName = function(title, placeholder, onOk) {
 window.shareSelectedPhotos = async function() {
     const ids = Array.from(window._selectedPhotos || []);
     if (!ids.length) return;
+
     const { getPublicUrl } = await import('../api/photos.js');
-    const photos = (window._galleryPhotos || window._trashPhotos || window._archivedPhotos || []).filter(p => ids.includes(p.id));
-    const urls = photos.map(p => getPublicUrl(p.storage_path)).filter(Boolean);
-    if (navigator.share && urls.length) {
-        try { await navigator.share({ title: 'Фото', urls }); return; } catch(e) {}
+    const photos = (window._galleryPhotos || window._trashPhotos || window._archivedPhotos || [])
+        .filter(p => ids.includes(p.id));
+
+    // Собираем File-объекты из публичных URL
+    const files = [];
+    for (const p of photos) {
+        const url = getPublicUrl(p.storage_path);
+        if (!url) continue;
+        try {
+            const resp = await fetch(url);
+            const blob = await resp.blob();
+            const name = p.storage_path.split('/').pop() || 'photo.jpg';
+            const type = blob.type || 'image/jpeg';
+            files.push(new File([blob], name, { type }));
+        } catch (e) {
+            console.error('SHARE FETCH ERROR:', p.id, e);
+        }
     }
-    if (navigator.clipboard) {
-        await navigator.clipboard.writeText(urls.join('\n'));
-        alert('Ссылки скопированы в буфер обмена');
+
+    if (!files.length) {
+        alert('Не удалось подготовить фото для отправки');
+        return;
     }
+
+    // Проверяем поддержку файлов
+    if (navigator.canShare && navigator.canShare({ files })) {
+        try {
+            await navigator.share({ files, title: 'Фото' });
+            return;
+        } catch (e) {
+            if (e.name !== 'AbortError') console.error('SHARE ERROR:', e);
+        }
+    }
+
+    // Fallback: скачать файлы (если файлы не поддерживаются)
+    for (const f of files) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(f);
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }
+    alert('Браузер не поддерживает отправку файлов — фото скачаны');
 };
 
 window.addSelectedToAlbum = async function() {
