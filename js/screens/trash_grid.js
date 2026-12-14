@@ -27,15 +27,11 @@ export async function renderTrashScreen() {
         html += `<div style="text-align:center; color:var(--fg-dim); padding:40px 0;">Корзина пуста</div>`;
     } else {
         html += `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">`;
-        photos.forEach(p => {
+        photos.forEach((p, i) => {
             const url = getPublicUrl(p.storage_path);
-            html += `<div style="position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--bg3);">
+            html += `<div class="photo-cell" data-id="${p.id}" data-index="${i}" data-mode="trash-full" style="position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--bg3);">
                 <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;">
-                <div style="position:absolute; bottom:0; left:0; right:0; display:flex; gap:4px; padding:6px; background:linear-gradient(transparent, rgba(0,0,0,0.85));">
-                    <button onclick="window.restoreFromTrash(${p.id})" style="flex:1; padding:6px; background:var(--accent); color:#fff; border:none; border-radius:6px; font-size:11px; cursor:pointer;">Вернуть</button>
-                    <button onclick="window.deleteFromTrash(${p.id})" style="flex:1; padding:6px; background:#ff453a; color:#fff; border:none; border-radius:6px; font-size:11px; cursor:pointer;">Удалить</button>
-                </div>
-            </div>`;
+                </div>`;
         });
         html += `</div>`;
     }

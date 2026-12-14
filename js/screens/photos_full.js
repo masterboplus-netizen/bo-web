@@ -1,6 +1,6 @@
 import { getPublicUrl } from '../api/photos.js';
 
-export function renderFullGallery(container, photos, index) {
+export function renderFullGallery(container, photos, index, mode = 'gallery-full') {
     const photo = photos[index];
     if (!photo) { window.openPhotos(); return; }
     const url = getPublicUrl(photo.storage_path);

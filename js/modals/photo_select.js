@@ -17,7 +17,7 @@ window.enterSelectMode = function() {
         if (menuBtn) menuBtn.style.display = 'none';
     }
     document.querySelectorAll('.photo-cell .checkmark').forEach(c => c.style.display = 'flex');
-    window.showPhotoActionSheet();
+    window.showPhotoActionSheet(photoCell.dataset.mode || 'gallery');
 };
 
 window.exitSelectMode = function() {
@@ -54,7 +54,7 @@ window.handlePhotoClick = function(globalIdx, el, photoId) {
     if (window._selectedPhotos.size === 0) window.exitSelectMode();
 };
 
-window.showPhotoActionSheet = function() {
+window.showPhotoActionSheet = function(mode = 'gallery') {
     const oldSheet = document.getElementById('photo-action-sheet');
     if (oldSheet) oldSheet.remove();
     if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
@@ -62,7 +62,7 @@ window.showPhotoActionSheet = function() {
     const sheet = document.createElement('div');
     sheet.id = 'photo-action-sheet';
     sheet.style.cssText = "position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg2); border-top: 1px solid var(--border); z-index: 10005; padding: 15px 0 30px 0; display: flex; gap: 15px; overflow-x: auto; scrollbar-width: none; animation: slideUp 0.3s ease; box-shadow: 0 -4px 20px rgba(0,0,0,0.5);";
-    
+
     if (!document.getElementById('sheet-anim-style')) {
         const style = document.createElement('style');
         style.id = 'sheet-anim-style';
@@ -70,14 +70,27 @@ window.showPhotoActionSheet = function() {
         document.head.appendChild(style);
     }
 
-    // ВОТ ВСЕ КНОПКИ, КОТОРЫЕ ДОЛЖНЫ БЫТЬ
-    const actions = [
-        { icon: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>', text: 'Поделиться', action: () => alert('Поделиться') },
-        { icon: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>', text: 'В альбом', action: () => alert('В альбом') },
-        { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'В корзину', action: () => window.deleteSelectedPhotos() },
-        { icon: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>', text: 'В архив', action: () => window.archiveSelectedPhotos() },
-        { icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', text: 'В личную папку', action: () => alert('В личную папку') }
-    ];
+    let actions;
+    if (mode === 'trash-full') {
+        actions = [
+            { icon: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>', text: 'Вернуть', action: () => window.restoreSelectedFromTrash() },
+            { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'Удалить', action: () => window.deleteSelectedFromTrash() }
+        ];
+    } else if (mode === 'archive-full') {
+        actions = [
+            { icon: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>', text: 'Восстановить', action: () => window.restoreSelectedFromArchive() },
+            { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'В корзину', action: () => window.moveSelectedArchiveToTrash() },
+            { icon: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', text: 'Удалить', action: () => window.deleteSelectedFromArchive() }
+        ];
+    } else {
+        actions = [
+            { icon: '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>', text: 'Поделиться', action: () => window.shareSelectedPhotos() },
+            { icon: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>', text: 'В альбом', action: () => window.addSelectedToAlbum() },
+            { icon: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', text: 'В папку', action: () => window.addSelectedToFolder() },
+            { icon: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', text: 'В корзину', action: () => window.deleteSelectedPhotos() },
+            { icon: '<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>', text: 'В архив', action: () => window.archiveSelectedPhotos() }
+        ];
+    }
 
     actions.forEach(item => {
         const btn = document.createElement('div');
@@ -129,7 +142,10 @@ document.addEventListener('pointerup', function(e) {
             if (window._selectMode) {
                 window.handlePhotoClick(globalIdx, photoCell, photoId);
             } else {
-                if (window.openFullGallery) window.openFullGallery(globalIdx);
+                const mode = photoCell.dataset.mode;
+                if (mode === 'trash-full' && window.openTrashFull) window.openTrashFull(globalIdx);
+                else if (mode === 'archive-full' && window.openArchiveFull) window.openArchiveFull(globalIdx);
+                else if (window.openFullGallery) window.openFullGallery(globalIdx);
             }
         }
     }
