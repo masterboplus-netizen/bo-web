@@ -41,7 +41,16 @@ export async function renderArchiveScreen() {
 }
 
 window.closeArchive = function() {
-    if (window.renderPhotos) window.renderPhotos();
+    if (window._selectedPhotos) window._selectedPhotos.clear();
+    window._selectMode = false;
+    const sheet = document.getElementById('photo-action-sheet');
+    if (sheet) sheet.remove();
+    window._currentSection = 'gallery';
+    window._galleryTab = 'photos';
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = '';
+    if (window.switchGalleryTab) window.switchGalleryTab('photos');
+    else if (window.renderPhotos) window.renderPhotos();
 };
 
 window.restoreFromArchive = function(id) {

@@ -57,7 +57,8 @@ export async function renderPhotos() {
     if (currentTab === 'albums') return renderAlbumsTab();
     if (currentTab === 'folders') return renderFoldersTab();
 
-    window._galleryTab = 'photos'; 
+    window._galleryTab = 'photos';
+window._currentSection = 'gallery'; 
     if (window.setNavActive) window.setNavActive('photos');
 
     const container = document.getElementById('app-content');
@@ -91,13 +92,15 @@ window.switchGalleryTab = function(tab) {
     const sheet = document.getElementById('photo-action-sheet');
     if (sheet) sheet.remove();
 
+    window._currentSection = 'gallery';
     window._galleryTab = tab;
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = '';
+
     window.updateGalleryTabs(tab);
     if (tab === 'photos') renderPhotos();
     else if (tab === 'albums') renderAlbumsTab();
     else if (tab === 'folders') renderFoldersTab();
-    else if (tab === 'trash') import('./trash_grid.js').then(m => m.renderTrashScreen());
-    else if (tab === 'archive') import('./archive_grid.js').then(m => m.renderArchiveScreen());
 };
 
 window.handleGalleryScroll = function(e) {
@@ -184,11 +187,25 @@ window.openGalleryMoreMenu = function() {
 window.openArchive = function() {
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
-    window.switchGalleryTab('archive');
+    if (window._selectedPhotos) window._selectedPhotos.clear();
+    window._selectMode = false;
+    const sheet = document.getElementById('photo-action-sheet');
+    if (sheet) sheet.remove();
+    window._currentSection = 'archive';
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = 'none';
+    import('./archive_grid.js').then(m => m.renderArchiveScreen());
 };
 
 window.openTrash = function() {
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
-    window.switchGalleryTab('trash');
+    if (window._selectedPhotos) window._selectedPhotos.clear();
+    window._selectMode = false;
+    const sheet = document.getElementById('photo-action-sheet');
+    if (sheet) sheet.remove();
+    window._currentSection = 'trash';
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = 'none';
+    import('./trash_grid.js').then(m => m.renderTrashScreen());
 };
