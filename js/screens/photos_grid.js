@@ -33,7 +33,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
     let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 120px;">`;
 
     html += `
-        <div id="gallery-sticky-header" style="position: sticky; top: 0; z-index: 100; background: rgba(13, 17, 23, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 10px; margin: 0 -10px 10px -10px; pointer-events: none;">
+        <div id="gallery-sticky-header" style="position: sticky; top: 0; z-index: 100; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 10px; margin: 0 -10px 10px -10px; pointer-events: none;">
             <div style="display: flex; align-items: center; gap: 15px; pointer-events: auto; width: 80px;">
                 <button onclick="window.exitSelectMode()" style="background: transparent; border: none; color: white; font-size: 24px; cursor: pointer; line-height: 1; padding: 0; ${selectMode ? 'display: block;' : 'display: none;'}">✕</button>
                 <span class="select-counter" style="font-size: 18px; color: white; ${selectMode ? 'display: block;' : 'display: none;'}">${selectedPhotos ? selectedPhotos.size : 0}</span>
