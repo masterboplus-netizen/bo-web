@@ -8,7 +8,7 @@ function closeModal() {
 function askConfirm(title, onOk) {
     closeModal();
     if (window.showConfirm) window.showConfirm(title, () => onOk());
-    else if (confirm(title)) onOk();
+    else { onOk(); }
 }
 
 export async function renderArchiveScreen() {

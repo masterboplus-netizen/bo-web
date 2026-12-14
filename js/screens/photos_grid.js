@@ -92,9 +92,9 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 window.deleteSelectedPhotos = async function() {
     if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
     const ids = Array.from(window._selectedPhotos);
-    if (!confirm('Переместить в корзину ' + ids.length + ' фото?')) return;
-    const failed = [];
-    for (const id of ids) {
+    const doMove = async () => {
+        const failed = [];
+        for (const id of ids) {
         try {
             await movePhotoToTrash(id);
         } catch (e) {
@@ -109,14 +109,20 @@ window.deleteSelectedPhotos = async function() {
     if (window.exitSelectMode) window.exitSelectMode();
     if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось переместить: ' + failed.length + ' фото');
+    };
+    if (window.showConfirm) {
+        window.showConfirm('Переместить в корзину ' + ids.length + ' фото?', doMove);
+    } else if (confirm('Переместить в корзину ' + ids.length + ' фото?')) {
+        await doMove();
+    }
 };
 
 window.archiveSelectedPhotos = async function() {
     if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
     const ids = Array.from(window._selectedPhotos);
-    if (!confirm('Переместить в архив ' + ids.length + ' фото?')) return;
-    const failed = [];
-    for (const id of ids) {
+    const doMove = async () => {
+        const failed = [];
+        for (const id of ids) {
         try {
             await movePhotoToArchive(id);
         } catch (e) {
@@ -131,4 +137,10 @@ window.archiveSelectedPhotos = async function() {
     if (window.exitSelectMode) window.exitSelectMode();
     if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось архивировать: ' + failed.length + ' фото');
+    };
+    if (window.showConfirm) {
+        window.showConfirm('Переместить в архив ' + ids.length + ' фото?', doMove);
+    } else if (confirm('Переместить в архив ' + ids.length + ' фото?')) {
+        await doMove();
+    }
 };
