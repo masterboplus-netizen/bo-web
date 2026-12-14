@@ -1,5 +1,6 @@
 // Управление режимом выделения фото и шторкой
 
+import { deletePhotoPermanently } from '../api/photos.js';
 window._selectedPhotos = new Set();
 window._selectMode = false;
 window._longPressTimer = null;
