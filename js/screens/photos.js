@@ -146,18 +146,14 @@ window.renderPhotos = renderPhotos;
 window.openGalleryMoreMenu = function() {
     const overlay = document.createElement('div');
     overlay.id = "gallery-menu-overlay";
-    overlay.style = "position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;";
+    overlay.style = "position:fixed; top:0; left:0; right:0; bottom:0; z-index:99998;";
     
     overlay.innerHTML = `
-        <div style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
-            <div style="width:40px; height:4px; background:var(--bg3); border-radius:2px; margin:0 auto 20px;"></div>
-            
-            <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg3); border-radius:12px; margin-bottom:10px; cursor:pointer;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                <span style="color:var(--fg); font-size:16px;">Корзина</span>
+        <div style="position:absolute; top:60px; right:20px; background:var(--bg2); border-radius:12px; padding:10px; border:1px solid var(--bg3); box-shadow:0 4px 12px rgba(0,0,0,0.5); min-width:180px;">
+            <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:12px; padding:12px; cursor:pointer; border-radius:8px; transition:background 0.2s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                <span style="color:var(--fg); font-size:15px;">Корзина</span>
             </div>
-
-            <button onclick="this.closest('div').parentElement.remove()" style="width:100%; padding:15px; background:transparent; color:var(--fg-dim); border:none; font-size:16px; margin-top:10px; cursor:pointer;">Отмена</button>
         </div>
     `;
     document.body.appendChild(overlay);
