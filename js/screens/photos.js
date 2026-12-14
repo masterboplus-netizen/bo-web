@@ -145,10 +145,11 @@ window.renderPhotos = renderPhotos;
 // Меню "Три точки" в Галерее
 window.openGalleryMoreMenu = function() {
     const overlay = document.createElement('div');
-    overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;';
+    overlay.id = "gallery-menu-overlay";
+    overlay.style = "position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;";
     
     overlay.innerHTML = `
-        <div id="gallery-menu-overlay" style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
+        <div style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
             <div style="width:40px; height:4px; background:var(--bg3); border-radius:2px; margin:0 auto 20px;"></div>
             
             <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg3); border-radius:12px; margin-bottom:10px; cursor:pointer;">
