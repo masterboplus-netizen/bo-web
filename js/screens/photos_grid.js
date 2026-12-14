@@ -102,8 +102,11 @@ window.deleteSelectedPhotos = async function() {
             failed.push(id);
         }
     }
+    if (Array.isArray(window._galleryPhotos)) {
+        window._galleryPhotos = window._galleryPhotos.filter(p => !ids.includes(p.id));
+    }
     localStorage.removeItem('gallery_cache');
     if (window.exitSelectMode) window.exitSelectMode();
-    if (window.renderPhotos) window.renderPhotos();
+    if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось удалить: ' + failed.length + ' фото');
 };

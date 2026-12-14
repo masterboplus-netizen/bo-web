@@ -37,7 +37,8 @@ export async function unlinkPhoto(photoId, linkType, linkId) {
 }
 
 export async function deletePhotoPermanently(photoId) {
-    await db.from('photo_links').delete().eq('photo_id', photoId);
+    const { error: linkErr } = await db.from('photo_links').delete().eq('photo_id', photoId);
+    if (linkErr) throw linkErr;
     const { error } = await db.from('photos').delete().eq('id', photoId);
     if (error) throw error;
 }
