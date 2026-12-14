@@ -99,6 +99,9 @@ window.deleteSelectedPhotos = async function() {
             for (const id of ids) {
                 await deletePhotoPermanently(id);
             }
+            // Очищаем кэш, чтобы renderPhotos загрузил свежие данные
+            localStorage.removeItem('gallery_cache');
+            
             if (window.exitSelectMode) window.exitSelectMode();
             if (window.renderPhotos) window.renderPhotos();
         } catch (e) {
