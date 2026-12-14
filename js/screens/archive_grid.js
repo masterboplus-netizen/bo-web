@@ -12,6 +12,7 @@ export async function renderArchiveScreen() {
     let photos = [];
     let loadError = null;
     try { photos = await fetchArchivedPhotos(); } catch (e) { loadError = e; }
+    window._archivedPhotos = photos;
 
     let html = `<div style="max-width:800px; margin:0 auto; padding-bottom:120px;">`;
     html += `<div style="display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--bg3);">
@@ -57,3 +58,8 @@ window.archiveToTrash = function(id) {
 };
 
 window.renderArchiveScreen = renderArchiveScreen;
+
+window.openArchiveFull = function(index) {
+    const container = document.getElementById('app-content');
+    import('./photos_full.js').then(m => m.renderFullGallery(container, window._archivedPhotos || [], index, 'archive-full'));
+};
