@@ -37,6 +37,7 @@ export async function renderPhotos() {
                 <button onclick="window.switchGalleryTab('photos')" id="tab-btn-photos" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${(window._galleryTab || 'photos') === 'photos' ? 'var(--accent)' : 'transparent'}; color: ${(window._galleryTab || 'photos') === 'photos' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; font-weight: bold; cursor: pointer;">Фото</button>
                 <button onclick="window.switchGalleryTab('albums')" id="tab-btn-albums" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${(window._galleryTab || 'photos') === 'albums' ? 'var(--accent)' : 'transparent'}; color: ${(window._galleryTab || 'photos') === 'albums' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; cursor: pointer;">Альбомы</button>
                 <button onclick="window.switchGalleryTab('folders')" id="tab-btn-folders" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${(window._galleryTab || 'photos') === 'folders' ? 'var(--accent)' : 'transparent'}; color: ${(window._galleryTab || 'photos') === 'folders' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; cursor: pointer;">Папки</button>
+            <button onclick="window.switchGalleryTab('trash')" id="tab-btn-trash" style="flex: 1; padding: 10px 12px; border-radius: 20px; border: none; background: ${(window._galleryTab || 'photos') === 'trash' ? 'var(--accent)' : 'transparent'}; color: ${(window._galleryTab || 'photos') === 'trash' ? 'white' : 'var(--fg-dim)'}; font-size: 13px; cursor: pointer;">Корзина</button>
             </div>
         </div>
     `;
@@ -166,8 +167,7 @@ window.openGalleryMoreMenu = function() {
 
 // Заглушка для Корзины (пока)
 window.openTrash = function() {
-    alert('Раздел "Корзина" в разработке');
-    // Закрываем меню, если оно открыто
     const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
+    window.switchGalleryTab('trash');
 };
