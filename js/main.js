@@ -247,3 +247,4 @@ window.showConfirm = function(title, onConfirm) {    const overlay = document.cr
     };
 // Принудительная загрузка настроек для глобального доступа
 import('./screens/menu_settings.js').catch(e => console.error('Ошибка загрузки меню настроек:', e));
+};
