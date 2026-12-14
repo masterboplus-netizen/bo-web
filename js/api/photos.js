@@ -1,7 +1,7 @@
 import { db } from './supabase.js';
 
 export async function fetchAllPhotos() {
-    const { data, error } = await db.from('photos').select('*').order('created_at', { ascending: false });
+    const { data, error } = await db.from('photos').select('*').is('deleted_at', null).order('created_at', { ascending: false });
     if (error) throw error;
     // Возвращаем как есть, но гарантируем, что photo_url есть
     return (data || []).map(p => ({
@@ -47,4 +47,29 @@ export function getPublicUrl(storagePath) {
     if (!storagePath) return '';
     const { data } = db.storage.from('photos').getPublicUrl(storagePath);
     return data ? data.publicUrl : '';
+}
+
+// ==== КОРЗИНА (soft-delete) ====
+
+export async function movePhotoToTrash(photoId) {
+    const { error } = await db.from('photos')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', photoId);
+    if (error) throw error;
+}
+
+export async function restorePhotoFromTrash(photoId) {
+    const { error } = await db.from('photos')
+        .update({ deleted_at: null })
+        .eq('id', photoId);
+    if (error) throw error;
+}
+
+export async function fetchTrashPhotos() {
+    const { data, error } = await db.from('photos')
+        .select('*')
+        .not('deleted_at', 'is', null)
+        .order('deleted_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
 }
