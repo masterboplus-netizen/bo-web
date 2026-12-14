@@ -38,6 +38,7 @@ export async function renderTrashScreen() {
     }
     html += `</div></div>`;
     container.innerHTML = html;
+    attachTrashLongPress(container, 'trash-full');
 }
 
 window.closeTrash = function() {
@@ -74,3 +75,37 @@ window.openTrashFull = function(index) {
     const container = document.getElementById('app-content');
     import('./photos_full.js').then(m => m.renderFullGallery(container, window._trashPhotos || [], index, 'trash-full'));
 };
+
+function attachTrashLongPress(container, mode) {
+    let timer = null;
+    let isLong = false;
+    container.querySelectorAll('.photo-cell').forEach(cell => {
+        cell.addEventListener('pointerdown', (e) => {
+            isLong = false;
+            timer = setTimeout(() => {
+                isLong = true;
+                const id = cell.dataset.id;
+                const idx = parseInt(cell.dataset.index);
+                if (!window._selectedPhotos) window._selectedPhotos = new Set();
+                window._selectedPhotos.clear();
+                window._selectedPhotos.add(id);
+                if (window.showPhotoActionSheet) window.showPhotoActionSheet(mode);
+                if (navigator.vibrate) navigator.vibrate(50);
+            }, 500);
+        }, { passive: true });
+
+        cell.addEventListener('pointerup', (e) => {
+            if (timer) { clearTimeout(timer); timer = null; }
+            if (!isLong) {
+                const idx = parseInt(cell.dataset.index);
+                if (mode === 'trash-full' && window.openTrashFull) window.openTrashFull(idx);
+                else if (mode === 'archive-full' && window.openArchiveFull) window.openArchiveFull(idx);
+            }
+            isLong = false;
+        }, { passive: true });
+
+        cell.addEventListener('pointermove', () => {
+            if (timer) { clearTimeout(timer); timer = null; }
+        }, { passive: true });
+    });
+}
