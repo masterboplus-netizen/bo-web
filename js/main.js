@@ -1,4 +1,9 @@
 
+function hideGalleryCapsule() {
+    const container = document.getElementById('global-gallery-capsule-container');
+    if (container) container.innerHTML = '';
+}
+
 // Проверка темы при запуске
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme === 'light') document.body.classList.add('light-theme');
@@ -56,6 +61,7 @@ window.renderMainMenu = function() {
 
 
 async function navigateTo(screenId, modulePath, renderFuncName) {
+    hideGalleryCapsule();
     
     saveCurrentScreen(screenId);
     window.setNavActive(screenId);

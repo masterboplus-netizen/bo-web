@@ -42,13 +42,16 @@ export async function renderPhotos() {
     `;
 
     // Вставляем капсулу в контейнер (после того как отработали вкладки)
-    const oldCapsule = document.getElementById('gallery-tabs-capsule');
-    if (oldCapsule) oldCapsule.remove();
+    
     
     // Добавляем капсулу в body, чтобы она была поверх всего
 
     
     
+    const capsuleContainer = document.getElementById('global-gallery-capsule-container');
+    if (capsuleContainer) {
+        capsuleContainer.innerHTML = capsuleHtml;
+    }
     window.updateGalleryTabs(currentTab);
 
     if (currentTab === 'albums') return renderAlbumsTab();
