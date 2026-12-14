@@ -1,4 +1,4 @@
-import { getPublicUrl } from '../api/photos.js';
+import { getPublicUrl, deletePhotoPermanently } from '../api/photos.js';
 
 export function renderSkeleton(container) {
     let html = `<div style="max-width: 800px; margin: 0 auto; padding-bottom: 100px;">`;
@@ -90,23 +90,20 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 }
 
 window.deleteSelectedPhotos = async function() {
-    console.log('DELETE DEBUG: selectedPhotos =', window._selectedPhotos);
-    if (typeof window._selectedPhotos === "undefined" || window._selectedPhotos.size === 0) return;
-    
-    window.showConfirm('Отправить в корзину?', async () => {
-        const ids = Array.from(window._selectedPhotos);
+    if (!window._selectedPhotos || window._selectedPhotos.size === 0) return;
+    const ids = Array.from(window._selectedPhotos);
+    if (!confirm('Отправить в корзину ' + ids.length + ' фото?')) return;
+    const failed = [];
+    for (const id of ids) {
         try {
-            const { deletePhotoPermanently } = await import("../api/photos.js");
-            for (const id of ids) {
-                await deletePhotoPermanently(id);
-            }
-            // Очищаем кэш, чтобы renderPhotos загрузил свежие данные
-            localStorage.removeItem('gallery_cache');
-            
-            if (window.exitSelectMode) window.exitSelectMode();
-            if (window.renderPhotos) window.renderPhotos();
+            await deletePhotoPermanently(id);
         } catch (e) {
-            alert("Ошибка удаления: " + e.message); console.error("DELETE ERROR:", e); console.error(e);
+            console.error('DELETE ERROR:', id, e);
+            failed.push(id);
         }
-    });
+    }
+    localStorage.removeItem('gallery_cache');
+    if (window.exitSelectMode) window.exitSelectMode();
+    if (window.renderPhotos) window.renderPhotos();
+    if (failed.length) alert('Не удалось удалить: ' + failed.length + ' фото');
 };
