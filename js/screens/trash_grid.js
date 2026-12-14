@@ -30,8 +30,8 @@ export async function renderTrashScreen() {
         html += `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">`;
         photos.forEach((p, i) => {
             const url = getPublicUrl(p.storage_path);
-            html += `<div class="photo-cell" data-id="${p.id}" data-index="${i}" data-mode="trash-full" style="position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--bg3);">
-                <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block;">
+            html += `<div class="photo-cell" data-id="${p.id}" data-index="${i}" data-mode="trash-full" style="position:relative; aspect-ratio:1; user-select:none; -webkit-touch-callout:none; border-radius:8px; overflow:hidden; background:var(--bg3);">
+                <img src="${url}" style="width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; -webkit-touch-callout:none; user-select:none; -webkit-user-drag:none;">
                 </div>`;
         });
         html += `</div>`;
