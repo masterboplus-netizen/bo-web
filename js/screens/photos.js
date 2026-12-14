@@ -92,6 +92,9 @@ window.switchGalleryTab = function(tab) {
     if (tab === 'photos') renderPhotos(); 
     else if (tab === 'albums') renderAlbumsTab();
     else if (tab === 'folders') renderFoldersTab();
+    else if (tab === 'trash') {
+        import('./trash_grid.js').then(m => m.renderTrashTab());
+    }
 };
 
 window.handleGalleryScroll = function(e) {
