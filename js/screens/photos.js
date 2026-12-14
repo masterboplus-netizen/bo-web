@@ -148,7 +148,7 @@ window.openGalleryMoreMenu = function() {
     overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99998; display:flex; align-items:flex-end; justify-content:center;';
     
     overlay.innerHTML = `
-        <div style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
+        <div id="gallery-menu-overlay" style="background:var(--bg2); width:100%; max-width:400px; border-radius:20px 20px 0 0; padding:20px; padding-bottom:40px; border-top:1px solid var(--bg3);">
             <div style="width:40px; height:4px; background:var(--bg3); border-radius:2px; margin:0 auto 20px;"></div>
             
             <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg3); border-radius:12px; margin-bottom:10px; cursor:pointer;">
@@ -171,6 +171,6 @@ window.openGalleryMoreMenu = function() {
 window.openTrash = function() {
     alert('Раздел "Корзина" в разработке');
     // Закрываем меню, если оно открыто
-    const menu = document.querySelector('.gallery-menu-overlay');
+    const menu = document.getElementById('gallery-menu-overlay');
     if (menu) menu.remove();
 };
