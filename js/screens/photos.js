@@ -144,25 +144,25 @@ window.renderPhotos = renderPhotos;
 
 // Меню "Три точки" в Галерее
 window.openGalleryMoreMenu = function() {
+    const old = document.getElementById('gallery-menu-overlay');
+    if (old) old.remove();
+
     const overlay = document.createElement('div');
-    overlay.id = "gallery-menu-overlay";
+    overlay.id = 'gallery-menu-overlay';
     overlay.style = "position:fixed; top:0; left:0; right:0; bottom:0; z-index:99998;";
-    
+
     overlay.innerHTML = `
-        <div style="position:absolute; top:60px; right:20px; background:var(--bg2); border-radius:12px; padding:10px; border:1px solid var(--bg3); box-shadow:0 4px 12px rgba(0,0,0,0.5); min-width:180px;">
-            <div onclick="window.openTrash()" style="display:flex; align-items:center; gap:12px; padding:12px; cursor:pointer; border-radius:8px; transition:background 0.2s;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        <div style="position:absolute; top:56px; right:12px; background:var(--bg2); border-radius:12px; padding:6px; border:1px solid var(--bg3); box-shadow:0 6px 20px rgba(0,0,0,0.6); min-width:150px;">
+            <div onclick="window.openTrash()" style="display:flex; align-items:center; padding:12px 14px; cursor:pointer; border-radius:8px;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
                 <span style="color:var(--fg); font-size:15px;">Корзина</span>
             </div>
         </div>
     `;
-    document.body.appendChild(overlay);
 
-    // Закрытие по клику на фон
-    overlay.onclick = (e) => {
-        if (e.target === overlay) overlay.remove();
-    };
+    document.body.appendChild(overlay);
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 };
+
 
 // Заглушка для Корзины (пока)
 window.openTrash = function() {
