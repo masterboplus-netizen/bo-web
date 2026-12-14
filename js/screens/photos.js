@@ -129,19 +129,12 @@ window.handleGalleryScroll = function(e) {
     }
 };
 
-window.openPhotos = function() { 
-    window._galleryTab = 'photos'; 
-    
-    // Показываем капсулу (разворачиваем)
-    
-    // Разворачиваем правую капсулу (меню), если она была свернута
-    const toggleBtn = document.getElementById('toggle-capsule');
-    if (toggleBtn && window._capsuleWasExpanded) {
-        toggleBtn.click();
-        window._capsuleWasExpanded = false;
-    }
-    
-    window.renderPhotos(); 
+window.openPhotos = function() {
+    if (window._selectedPhotos) window._selectedPhotos.clear();
+    window._selectMode = false;
+    const sheet = document.getElementById('photo-action-sheet');
+    if (sheet) sheet.remove();
+    if (window.renderPhotos) window.renderPhotos();
 };
 
 window.openFullGallery = function(index) { 
