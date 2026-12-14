@@ -110,11 +110,7 @@ window.deleteSelectedPhotos = async function() {
     if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось переместить: ' + failed.length + ' фото');
     };
-    if (window.showConfirm) {
-        window.showConfirm('Переместить в корзину ' + ids.length + ' фото?', doMove);
-    } else if (confirm('Переместить в корзину ' + ids.length + ' фото?')) {
-        await doMove();
-    }
+    window.showConfirm('Переместить в корзину ' + ids.length + ' фото?', doMove);
 };
 
 window.archiveSelectedPhotos = async function() {
@@ -138,9 +134,5 @@ window.archiveSelectedPhotos = async function() {
     if (window.renderPhotos) await window.renderPhotos();
     if (failed.length) alert('Не удалось архивировать: ' + failed.length + ' фото');
     };
-    if (window.showConfirm) {
-        window.showConfirm('Переместить в архив ' + ids.length + ' фото?', doMove);
-    } else if (confirm('Переместить в архив ' + ids.length + ' фото?')) {
-        await doMove();
-    }
+    window.showConfirm('Переместить в архив ' + ids.length + ' фото?', doMove);
 };
