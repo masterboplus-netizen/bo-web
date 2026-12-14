@@ -1,28 +1,40 @@
 import { getPublicUrl, restorePhotoFromTrash, deletePhotoPermanently, fetchTrashPhotos } from '../api/photos.js';
 
-export async function renderTrashTab() {
-    const container = document.getElementById('gallery-container') ||
-                      document.querySelector('.gallery-container') ||
-                      document.querySelector('main') ||
-                      document.body;
+function findGalleryContainer() {
+    return document.getElementById('gallery-container') ||
+           document.querySelector('.gallery-container') ||
+           document.querySelector('main') ||
+           document.body;
+}
+
+function getHeaderHtml(count) {
+    return `
+    <div id="trash-screen-header" style="position: sticky; top: 0; z-index: 200; background: rgba(13,17,23,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 12px; border-bottom: 1px solid var(--bg3);">
+        <button onclick="window.closeTrash()" style="background: transparent; border: none; color: var(--fg); font-size: 22px; cursor: pointer; padding: 6px 10px; line-height: 1;">←</button>
+        <div style="flex: 1; font-size: 17px; font-weight: 600; color: var(--fg);">Корзина</div>
+        ${count > 0 ? `<button onclick="window.emptyTrash()" style="background: #ff453a; color: white; border: none; border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer;">Очистить всё</button>` : ``}
+    </div>`;
+}
+
+export async function renderTrashScreen() {
+    const container = findGalleryContainer();
 
     let photos = [];
+    let loadError = null;
     try {
         photos = await fetchTrashPhotos();
     } catch (e) {
-        container.innerHTML = `<div style="color:#ff453a; padding:20px;">Ошибка загрузки корзины: ${e.message}</div>`;
-        return;
+        loadError = e;
     }
 
-    let html = `<div style="max-width:800px; margin:0 auto; padding-bottom:120px;">`;
+    let html = `<div id="trash-screen-root" style="max-width: 800px; margin: 0 auto; padding-bottom: 40px; min-height: 100vh; background: var(--bg);">`;
+    html += getHeaderHtml(photos.length);
 
-    if (photos.length === 0) {
+    if (loadError) {
+        html += `<div style="color:#ff453a; padding:20px;">Ошибка загрузки корзины: ${loadError.message}</div>`;
+    } else if (photos.length === 0) {
         html += `<div style="text-align:center; color:var(--fg-dim); margin-top:60px;">Корзина пуста</div>`;
     } else {
-        html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 15px;">
-            <span style="color:var(--fg);">Удалено: ${photos.length}</span>
-            <button onclick="window.emptyTrash()" style="background:#ff453a; color:white; border:none; border-radius:10px; padding:8px 14px; cursor:pointer;">Очистить всё</button>
-        </div>`;
         html += `<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:10px;">`;
         photos.forEach(p => {
             const url = getPublicUrl(p.storage_path);
@@ -37,14 +49,25 @@ export async function renderTrashTab() {
         html += `</div>`;
     }
     html += `</div>`;
+
+    // Скрываем капсулу табов, пока открыта корзина (если она в body)
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = 'none';
+
     container.innerHTML = html;
 }
+
+window.closeTrash = function() {
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) capsule.style.display = '';
+    if (window.renderPhotos) window.renderPhotos();
+};
 
 window.restoreFromTrash = async function(id) {
     if (!confirm('Восстановить фото?')) return;
     try {
         await restorePhotoFromTrash(id);
-        renderTrashTab();
+        renderTrashScreen();
     } catch (e) { alert('Ошибка восстановления: ' + e.message); }
 };
 
@@ -52,7 +75,7 @@ window.deleteFromTrash = async function(id) {
     if (!confirm('Удалить фото навсегда?')) return;
     try {
         await deletePhotoPermanently(id);
-        renderTrashTab();
+        renderTrashScreen();
     } catch (e) { alert('Ошибка удаления: ' + e.message); }
 };
 
@@ -61,8 +84,9 @@ window.emptyTrash = async function() {
     try {
         const photos = await fetchTrashPhotos();
         for (const p of photos) await deletePhotoPermanently(p.id);
-        renderTrashTab();
+        renderTrashScreen();
     } catch (e) { alert('Ошибка очистки: ' + e.message); }
 };
 
-window.renderTrashTab = renderTrashTab;
+window.renderTrashScreen = renderTrashScreen;
+window.renderTrashTab = renderTrashScreen; // совместимость
