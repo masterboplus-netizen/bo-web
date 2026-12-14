@@ -147,12 +147,17 @@ window.openGalleryMoreMenu = function() {
     const old = document.getElementById('gallery-menu-overlay');
     if (old) old.remove();
 
+    // Находим кнопку ⋮, чтобы поставить меню ровно под ней
+    const btn = document.querySelector('#gallery-sticky-header button[onclick*="openGalleryMoreMenu"]');
+    const rect = btn ? btn.getBoundingClientRect() : { bottom: 100, right: window.innerWidth - 12 };
+
     const overlay = document.createElement('div');
     overlay.id = 'gallery-menu-overlay';
     overlay.style = "position:fixed; top:0; left:0; right:0; bottom:0; z-index:99998;";
 
+    const menuLeft = Math.max(12, rect.right - 160);
     overlay.innerHTML = `
-        <div style="position:absolute; top:56px; right:12px; background:var(--bg2); border-radius:12px; padding:6px; border:1px solid var(--bg3); box-shadow:0 6px 20px rgba(0,0,0,0.6); min-width:150px;">
+        <div style="position:fixed; top:${rect.bottom + 6}px; left:${menuLeft}px; background:var(--bg2); border-radius:12px; padding:6px; border:1px solid var(--bg3); box-shadow:0 6px 20px rgba(0,0,0,0.6); width:160px;">
             <div onclick="window.openTrash()" style="display:flex; align-items:center; padding:12px 14px; cursor:pointer; border-radius:8px;" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background='transparent'">
                 <span style="color:var(--fg); font-size:15px;">Корзина</span>
             </div>
@@ -162,6 +167,7 @@ window.openGalleryMoreMenu = function() {
     document.body.appendChild(overlay);
     overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
 };
+
 
 
 // Заглушка для Корзины (пока)
