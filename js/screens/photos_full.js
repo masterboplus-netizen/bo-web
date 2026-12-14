@@ -54,4 +54,10 @@ export function renderFullGallery(container, photos, index, mode = 'gallery-full
             </div>
         </div>
     `;
+    // Плавно показываем шторку действий для этого фото
+    window._selectedPhotos = new Set([photo.id]);
+    setTimeout(function() {
+        if (window.showPhotoActionSheet) window.showPhotoActionSheet(mode);
+    }, 50);
+
 }

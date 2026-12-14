@@ -158,3 +158,100 @@ document.addEventListener('pointermove', function(e) {
         window._longPressTimer = null;
     }
 }, { passive: true });
+
+// ==== Универсальная модалка выбора: список + "Новый" ====
+window._pickFromList = function(title, items, kind, onPick, onCreate) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:10010; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px;';
+    let html = `<div style="width:100%; max-width:420px; max-height:70vh; background:var(--bg2); border-radius:16px; overflow:hidden; display:flex; flex-direction:column;">
+        <div style="padding:14px 16px; border-bottom:1px solid var(--bg3); font-weight:600; color:var(--fg);">${title}</div>
+        <div style="overflow-y:auto; padding:8px;">`;
+    (items || []).forEach(it => {
+        html += `<div class="pick-item" data-id="${it.id}" style="padding:12px 14px; cursor:pointer; border-radius:8px; color:var(--fg);">${it.name || it.title || 'Без названия'}</div>`;
+    });
+    html += `<div class="pick-new" style="padding:12px 14px; cursor:pointer; border-radius:8px; color:var(--accent); font-weight:600; border-top:1px solid var(--bg3);">+ Новый ${kind === 'album' ? 'альбом' : 'папка'}</div>`;
+    html += `</div></div>`;
+    overlay.innerHTML = html;
+    overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+    document.body.appendChild(overlay);
+
+    overlay.querySelectorAll('.pick-item').forEach(el => {
+        el.onclick = async () => { overlay.remove(); await onPick(el.dataset.id); };
+    });
+    overlay.querySelector('.pick-new').onclick = () => {
+        overlay.remove();
+        window._promptName(kind === 'album' ? 'Новый альбом' : 'Новая папка', 'Имя', onCreate);
+    };
+};
+
+// ==== Модалка ввода названия ====
+window._promptName = function(title, placeholder, onOk) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:10011; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px;';
+    overlay.innerHTML = `<div style="width:100%; max-width:380px; background:var(--bg2); border-radius:16px; padding:20px;">
+        <div style="font-weight:600; margin-bottom:12px; color:var(--fg);">${title}</div>
+        <input id="_prompt-name-input" placeholder="${placeholder}" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); font-size:15px;" />
+        <div style="display:flex; gap:10px; margin-top:16px;">
+            <button id="_prompt-cancel" style="flex:1; padding:12px; border-radius:10px; border:none; background:var(--bg3); color:var(--fg);">Отмена</button>
+            <button id="_prompt-ok" style="flex:1; padding:12px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-weight:600;">OK</button>
+        </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('#_prompt-name-input');
+    input.focus();
+    overlay.querySelector('#_prompt-cancel').onclick = () => overlay.remove();
+    overlay.querySelector('#_prompt-ok').onclick = async () => {
+        const name = input.value.trim();
+        if (!name) return;
+        overlay.remove();
+        await onOk(name);
+    };
+};
+
+// ==== РЕАЛЬНЫЕ ДЕЙСТВИЯ (share / альбом / папка) ====
+window.shareSelectedPhotos = async function() {
+    const ids = Array.from(window._selectedPhotos || []);
+    if (!ids.length) return;
+    const { getPublicUrl } = await import('../api/photos.js');
+    const photos = (window._galleryPhotos || window._trashPhotos || window._archivedPhotos || []).filter(p => ids.includes(p.id));
+    const urls = photos.map(p => getPublicUrl(p.storage_path)).filter(Boolean);
+    if (navigator.share && urls.length) {
+        try { await navigator.share({ title: 'Фото', urls }); return; } catch(e) {}
+    }
+    if (navigator.clipboard) {
+        await navigator.clipboard.writeText(urls.join('\n'));
+        alert('Ссылки скопированы в буфер обмена');
+    }
+};
+
+window.addSelectedToAlbum = async function() {
+    const m = await import('../api/albums_folders.js');
+    const photosApi = await import('../api/photos.js');
+    const albums = await m.fetchAlbums();
+    window._pickFromList('В альбом', albums, 'album', async (albumId) => {
+        const ids = Array.from(window._selectedPhotos || []);
+        for (const id of ids) await photosApi.linkPhoto(id, 'album', albumId);
+        if (window.exitSelectMode) window.exitSelectMode();
+    }, async (name) => {
+        const newAlbum = await m.createAlbum(name, null);
+        const ids = Array.from(window._selectedPhotos || []);
+        for (const id of ids) await photosApi.linkPhoto(id, 'album', newAlbum.id);
+        if (window.exitSelectMode) window.exitSelectMode();
+    });
+};
+
+window.addSelectedToFolder = async function() {
+    const m = await import('../api/albums_folders.js');
+    const photosApi = await import('../api/photos.js');
+    const folders = await m.fetchFolders();
+    window._pickFromList('В папку', folders, 'folder', async (folderId) => {
+        const ids = Array.from(window._selectedPhotos || []);
+        for (const id of ids) await photosApi.linkPhoto(id, 'folder', folderId);
+        if (window.exitSelectMode) window.exitSelectMode();
+    }, async (name) => {
+        const newFolder = await m.createFolder(name);
+        const ids = Array.from(window._selectedPhotos || []);
+        for (const id of ids) await photosApi.linkPhoto(id, 'folder', newFolder.id);
+        if (window.exitSelectMode) window.exitSelectMode();
+    });
+};
