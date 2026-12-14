@@ -91,15 +91,18 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 
 window.deleteSelectedPhotos = async function() {
     if (typeof window._selectedPhotos === "undefined" || window._selectedPhotos.size === 0) return;
-    const ids = Array.from(window._selectedPhotos);
-    try {
-        const { deletePhotoPermanently } = await import("../api/photos.js");
-        for (const id of ids) {
-            await deletePhotoPermanently(id);
+    
+    window.showConfirm('Отправить в корзину?', async () => {
+        const ids = Array.from(window._selectedPhotos);
+        try {
+            const { deletePhotoPermanently } = await import("../api/photos.js");
+            for (const id of ids) {
+                await deletePhotoPermanently(id);
+            }
+            if (window.exitSelectMode) window.exitSelectMode();
+            if (window.renderPhotos) window.renderPhotos();
+        } catch (e) {
+            alert("Ошибка удаления: " + e.message); console.error("DELETE ERROR:", e); console.error(e);
         }
-        if (window.exitSelectMode) window.exitSelectMode();
-        if (window.renderPhotos) window.renderPhotos();
-    } catch (e) {
-        alert("Ошибка удаления: " + e.message); console.error("DELETE ERROR:", e); console.error(e);
-    }
+    });
 };
