@@ -90,6 +90,7 @@ export function renderGrid(container, photos, filter, selectMode, selectedPhotos
 }
 
 window.deleteSelectedPhotos = async function() {
+    console.log('DELETE DEBUG: selectedPhotos =', window._selectedPhotos);
     if (typeof window._selectedPhotos === "undefined" || window._selectedPhotos.size === 0) return;
     
     window.showConfirm('Отправить в корзину?', async () => {
