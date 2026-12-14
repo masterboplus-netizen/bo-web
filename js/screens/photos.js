@@ -85,12 +85,19 @@ export async function renderPhotos() {
     }
 }
 
-window.switchGalleryTab = function(tab) { 
-    window._galleryTab = tab; 
+window.switchGalleryTab = function(tab) {
+    if (window._selectedPhotos) window._selectedPhotos.clear();
+    window._selectMode = false;
+    const sheet = document.getElementById('photo-action-sheet');
+    if (sheet) sheet.remove();
+
+    window._galleryTab = tab;
     window.updateGalleryTabs(tab);
-    if (tab === 'photos') renderPhotos(); 
+    if (tab === 'photos') renderPhotos();
     else if (tab === 'albums') renderAlbumsTab();
     else if (tab === 'folders') renderFoldersTab();
+    else if (tab === 'trash') import('./trash_grid.js').then(m => m.renderTrashScreen());
+    else if (tab === 'archive') import('./archive_grid.js').then(m => m.renderArchiveScreen());
 };
 
 window.handleGalleryScroll = function(e) {
