@@ -95,6 +95,18 @@ window.openNotepad = () => navigateTo('notepad', './screens/notepad.js', 'render
 window.openSocial = () => navigateTo('social', './social/index.js', 'renderSocialScreen');
 window.openPhotos = () => navigateTo('photos', './screens/photos.js', 'renderPhotos');
 
+
+window.openMeasurements = async function() {
+    saveCurrentScreen('measurements');
+    window.setNavActive('measurements');
+    document.getElementById('app-content').innerHTML = '';
+    try {
+        const mod = await import('./screens/measurements.js');
+        if (mod && mod.renderMeasurements) mod.renderMeasurements();
+        else console.error('renderMeasurements не найдена');
+    } catch(e) { alert('Ошибка Замеры: ' + e.message); }
+};
+
 window.openObjects = async function() {
     saveCurrentScreen('objects');
     window.setNavActive('objects');
@@ -246,6 +258,16 @@ const originalRenderMainMenu = window.renderMainMenu;
 window.renderMainMenu = function() {
     if (originalRenderMainMenu) originalRenderMainMenu();
     initMainWidgets();
+};
+
+
+window.openRefMaterialConsumption = async function() {
+    if (window.saveCurrentScreen) window.saveCurrentScreen('ref_material_consumption');
+    if (window.setNavActive) window.setNavActive('refs');
+    try {
+        const mod = await import('./screens/ref_material_consumption.js');
+        if (mod && mod.renderRefMaterialConsumption) mod.renderRefMaterialConsumption();
+    } catch(e) { alert('Ошибка Расход материала: ' + e.message); }
 };
 
 // --- Этапы работ (Справочник) ---
