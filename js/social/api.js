@@ -1,5 +1,5 @@
 import { db } from '../api/supabase.js';
-import { searchUsers, displayName } from '../api/user_search.js';
+import { searchUsers, searchUsersSmart, displayName } from '../api/user_search.js';
 
 export const BOT_ID = '1d4c5ee8-abff-4eb3-9ad2-e90f80434e54';
 
@@ -126,4 +126,4 @@ export async function createGroupChat(title, memberIds) {
   return data;
 }
 
-export { searchUsers };
+export { searchUsers, searchUsersSmart };

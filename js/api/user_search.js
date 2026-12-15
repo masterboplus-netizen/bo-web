@@ -9,41 +9,91 @@ export function displayName(profile) {
 }
 
 /**
- * searchUsers(query, options)
- * options = {
- *   limit: number (default 15),
- *   excludeIds: string[],
- *   role: string | null,        // например 'плиточник' или 'worker' — ищем по подстроке
- *   company_id: string | null,  // точное совпадение
- *   city: string | null,        // подстрока
- *   includeEmail: boolean       // по умолчанию false
- * }
+ * Универсальный поиск через RPC search_profiles.
+ * Поддерживает:
+ *  - query: текст (имя, фамилия, username, display_id, город, должность, название навыка)
+ *  - skillId: точный id из ref_skills
+ *  - companyId: uuid компании
+ */
+export async function searchProfiles({ query = null, skillId = null, companyId = null, limit = 20 } = {}) {
+    if (!query && !skillId && !companyId) return [];
+
+    const { data, error } = await db.rpc('search_profiles', {
+        p_query: query || null,
+        p_skill_id: skillId || null,
+        p_company_id: companyId || null,
+        p_limit: limit,
+    });
+    if (error) throw error;
+
+    return (data || []).map(u => ({
+        ...u,
+        position: u.position_text,
+        displayName: displayName(u),
+    }));
+}
+
+/**
+ * Поиск по названию навыка (например, «плитка» → «Укладка плитки»).
+ * Возвращает id из ref_skills.
+ */
+export async function findSkillByName(name) {
+    if (!name || name.trim().length < 2) return null;
+    const { data, error } = await db
+        .from('ref_skills')
+        .select('id, name, category')
+        .ilike('name', `%${name.trim()}%`)
+        .limit(1);
+    if (error) throw error;
+    return data && data.length ? data[0] : null;
+}
+
+/**
+ * Умный поиск для UI/чата:
+ *  - сначала пробуем найти навык по запросу (ref_skills.name ilike);
+ *  - если нашли — ищем по skill_id (через RPC);
+ *  - если нет — ищем по тексту (p_query).
+ */
+export async function searchUsersSmart(query, options = {}) {
+    const q = (query || '').trim().replace(/^@/, '');
+    if (q.length < 2) return [];
+
+    // 1. пытаемся найти навык
+    let skill = null;
+    try {
+        skill = await findSkillByName(q);
+    } catch (e) {
+        console.warn('findSkillByName error:', e);
+    }
+
+    if (skill) {
+        const bySkill = await searchProfiles({ skillId: skill.id, companyId: options.company_id || null, limit: options.limit || 20 });
+        if (bySkill.length) return bySkill;
+        // если по навыку никого — падаем на текстовый поиск
+    }
+
+    // 2. текстовый поиск через RPC
+    return await searchProfiles({
+        query: q,
+        companyId: options.company_id || null,
+        limit: options.limit || 20,
+    });
+}
+
+/**
+ * Прямой поиск по таблице profiles (без RPC) — оставлен для совместимости
+ * и быстрых проверок. Поддерживает телефон (phone_public) и email (если появится).
  */
 export async function searchUsers(query, options = {}) {
-    const {
-        limit = 15,
-        excludeIds = [],
-        role = null,
-        company_id = null,
-        city = null,
-        includeEmail = false,
-    } = options;
-
+    const { limit = 15, excludeIds = [], role = null, company_id = null, city = null } = options;
     const q = (query || '').trim().replace(/^@/, '');
-
-    // Если запроса нет, но есть фильтр (роль/компания/город) — ищем по фильтру
     const hasQuery = q.length >= 2;
-    const hasFilter = role || company_id || city;
-    if (!hasQuery && !hasFilter) return [];
+    if (!hasQuery && !role && !company_id && !city) return [];
 
-    const fields = [
-        'id', 'display_id', 'first_name', 'last_name',
-        'username', 'avatar_url', 'phone', 'phone_public',
-        'city', 'company_id', 'position', 'role',
-    ];
-    if (includeEmail) fields.push('email');
-
-    let builder = db.from('profiles').select(fields.join(',')).limit(limit + excludeIds.length);
+    let builder = db
+        .from('profiles')
+        .select('id, display_id, first_name, last_name, username, avatar_url, phone, phone_public, city, company_id, position, role')
+        .limit(limit + excludeIds.length);
 
     if (hasQuery) {
         const orFilters = [
@@ -52,21 +102,15 @@ export async function searchUsers(query, options = {}) {
             `last_name.ilike.%${q}%`,
             `display_id.ilike.%${q}%`,
             `city.ilike.%${q}%`,
-            `role.ilike.%${q}%`,       // поиск по названию роли (плиточник и т.п.)
             `position.ilike.%${q}%`,
+            `role.ilike.%${q}%`,
         ];
-
         const digits = q.replace(/[^0-9]/g, '');
         if (digits.length >= 4) {
             orFilters.push(`and(phone_public.eq.true,phone.ilike.%${digits}%)`);
         }
-        if (includeEmail && q.includes('@')) {
-            orFilters.push(`email.ilike.%${q}%`);
-        }
-
         builder = builder.or(orFilters.join(','));
     }
-
     if (role) builder = builder.ilike('role', `%${role}%`);
     if (company_id) builder = builder.eq('company_id', company_id);
     if (city) builder = builder.ilike('city', `%${city}%`);
@@ -80,7 +124,7 @@ export async function searchUsers(query, options = {}) {
         .map(u => ({ ...u, displayName: displayName(u) }));
 }
 
-// Короткая карточка пользователя для UI (чат, бригады, объекты)
+// Короткая карточка пользователя для UI
 export async function getUserBrief(userId) {
     if (!userId) return null;
     const { data, error } = await db

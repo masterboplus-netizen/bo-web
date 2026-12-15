@@ -1,6 +1,6 @@
 import {
   fetchUserChats, fetchMessages, sendMessageToDB, BOT_ID,
-  getCurrentUserId, getOrCreateDirectChat, createGroupChat, searchUsers
+  getCurrentUserId, getOrCreateDirectChat, createGroupChat, searchUsers, searchUsersSmart
 } from './api.js';
 import { db } from '../api/supabase.js';
 import { MasterBossBrain } from '../brain/index.js';
@@ -100,7 +100,7 @@ function openNewChatModal(container) {
             if (q.trim().length < 2) { results.innerHTML = ''; return; }
             results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Поиск...</div>';
             try {
-                const users = await searchUsers(q);
+                const users = await searchUsersSmart(q);
                 if (!users.length) { results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>'; return; }
                 results.innerHTML = users.map(u => `
                   <div data-uid="${u.id}" data-name="${u.displayName}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
@@ -113,6 +113,7 @@ function openNewChatModal(container) {
                         ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
                       </div>
                       ${(u.city || u.position || u.role) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${[u.city, u.position || u.role].filter(Boolean).join(' · ')}</div>` : ''}
+                      ${(u.skills && u.skills.length) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.skills.slice(0,3).join(', ')}${u.skills.length > 3 ? '…' : ''}</div>` : ''}
                     </div>
                   </div>
                 `).join('');
@@ -174,7 +175,7 @@ function openNewGroupModal(container) {
             if (q.trim().length < 2) { results.innerHTML = ''; return; }
             results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Поиск...</div>';
             try {
-                const users = await searchUsers(q);
+                const users = await searchUsersSmart(q);
                 if (!users.length) { results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>'; return; }
                 results.innerHTML = users.map(u => `
                   <div data-uid="${u.id}" data-name="${u.displayName}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
@@ -187,6 +188,7 @@ function openNewGroupModal(container) {
                         ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
                       </div>
                       ${(u.city || u.position || u.role) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${[u.city, u.position || u.role].filter(Boolean).join(' · ')}</div>` : ''}
+                      ${(u.skills && u.skills.length) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.skills.slice(0,3).join(', ')}${u.skills.length > 3 ? '…' : ''}</div>` : ''}
                     </div>
                   </div>
                 `).join('');
