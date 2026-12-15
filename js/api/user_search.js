@@ -39,11 +39,7 @@ export async function searchProfiles({ query = null, skillId = null, companyId =
  */
 export async function findSkillByName(name) {
     if (!name || name.trim().length < 2) return null;
-    const { data, error } = await db
-        .from('ref_skills')
-        .select('id, name, category')
-        .ilike('name', `%${name.trim()}%`)
-        .limit(1);
+    const { data, error } = await db.rpc('find_skill', { p_query: name.trim() });
     if (error) throw error;
     return data && data.length ? data[0] : null;
 }
