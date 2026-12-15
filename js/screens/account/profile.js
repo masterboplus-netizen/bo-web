@@ -1,8 +1,10 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany, fetchRefSkills, fetchUserRefSkills, saveUserRefSkills } from './profile_api.js';
 import { POSITIONS, SKILL_CATEGORIES } from './profile_constants.js';
 
 let currentProfile = null;
 let currentSkills = [];
+let refSkills = [];
+let userRefSkillIds = [];
 let currentCompanies = [];
 let isEditMode = false;
 
@@ -14,6 +16,8 @@ export async function openAccountProfile() {
     try {
         currentProfile = await fetchProfile();
         currentSkills = await fetchSkills(currentProfile.id);
+        refSkills = await fetchRefSkills();
+        userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         currentCompanies = await fetchCompanies();
 
         if (!currentProfile.username) {
@@ -22,7 +26,28 @@ export async function openAccountProfile() {
 
         renderProfile(container);
     } catch (e) {
-        container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
+        
+    const skillsByCategory = {};
+    refSkills.forEach(s => {
+        const cat = s.category || 'Прочее';
+        if (!skillsByCategory[cat]) skillsByCategory[cat] = [];
+        skillsByCategory[cat].push(s);
+    });
+    const skillsHtml = Object.keys(skillsByCategory).map(cat => `
+        <div style="margin-bottom:8px;">
+            <div style="font-size:12px; color:var(--fg-dim); margin-bottom:4px;">${cat}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${skillsByCategory[cat].map(s => `
+                    <label style="display:inline-flex; align-items:center; gap:4px; background:var(--bg3); border-radius:10px; padding:5px 10px; font-size:13px; cursor:pointer;">
+                        <input type="checkbox" class="ref-skill-cb" value="${s.id}" ${userRefSkillIds.includes(s.id) ? 'checked' : ''} style="accent-color:var(--accent);">
+                        ${s.name}
+                    </label>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+
+    container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
     }
 }
 
@@ -107,6 +132,11 @@ function renderProfile(container) {
                         <option value="">Выберите</option>
                         ${posOptions}
                     </select>
+                </div>
+
+                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
+                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:8px;">Навыки</div>
+                    ${skillsHtml || '<div style="color:var(--fg-dim); font-size:13px;">Справочник навыков пуст</div>'}
                 </div>
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
@@ -316,6 +346,8 @@ window.saveProf = async function(btn) {
         };
         
         await saveProfile(updates);
+            const selectedSkillIds = Array.from(document.querySelectorAll('.ref-skill-cb:checked')).map(cb => Number(cb.value));
+            await saveUserRefSkills(currentProfile.id, selectedSkillIds);
         currentProfile = await fetchProfile();
         window.showToast('✅ Профиль сохранен');
         setTimeout(() => renderProfile(document.getElementById('app-content')), 500);
@@ -382,6 +414,8 @@ window.saveNewSkill = async function() {
         });
         document.getElementById('add-skill-modal').remove();
         currentSkills = await fetchSkills(currentProfile.id);
+        refSkills = await fetchRefSkills();
+        userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
         window.showToast('Ошибка: ' + e.message);
@@ -393,6 +427,8 @@ window.removeSkill = async function(id) {
     try {
         await deleteSkill(id);
         currentSkills = await fetchSkills(currentProfile.id);
+        refSkills = await fetchRefSkills();
+        userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
         window.showToast('Ошибка удаления: ' + e.message);

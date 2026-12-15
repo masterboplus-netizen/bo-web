@@ -119,3 +119,37 @@ export async function createCompany(name) {
     }
     return data[0];
 }
+
+// ===== НАВЫКИ ИЗ СПРАВОЧНИКА (ref_skills / profile_ref_skills) =====
+export async function fetchRefSkills() {
+    const { data, error } = await db
+        .from('ref_skills')
+        .select('id, name, category')
+        .order('category', { ascending: true })
+        .order('name', { ascending: true });
+    if (error) throw error;
+    return data || [];
+}
+
+export async function fetchUserRefSkills(profileId) {
+    const { data, error } = await db
+        .from('profile_ref_skills')
+        .select('skill_id')
+        .eq('profile_id', profileId);
+    if (error) throw error;
+    return (data || []).map(r => r.skill_id);
+}
+
+export async function saveUserRefSkills(profileId, skillIds) {
+    const { error: delErr } = await db
+        .from('profile_ref_skills')
+        .delete()
+        .eq('profile_id', profileId);
+    if (delErr) throw delErr;
+    if (skillIds && skillIds.length) {
+        const rows = skillIds.map(id => ({ profile_id: profileId, skill_id: id }));
+        const { error: insErr } = await db.from('profile_ref_skills').insert(rows);
+        if (insErr) throw insErr;
+    }
+    return true;
+}
