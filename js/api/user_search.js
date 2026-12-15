@@ -2,6 +2,11 @@
 // Используется в чате, бригадах, объектах, ассистенте.
 import { db } from './supabase.js';
 
+async function getCurrentUserId() {
+    const { data: { user } } = await db.auth.getUser();
+    return user ? user.id : null;
+}
+
 export function displayName(profile) {
     if (!profile) return 'Пользователь';
     const full = [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim();
@@ -54,6 +59,9 @@ export async function searchUsersSmart(query, options = {}) {
     const q = (query || '').trim().replace(/^@/, '');
     if (q.length < 2) return [];
 
+    const me = await getCurrentUserId();
+    const excludeSelf = (arr) => (arr || []).filter(u => u.id !== me);
+
     // 1. пытаемся найти навык
     let skill = null;
     try {
@@ -63,17 +71,17 @@ export async function searchUsersSmart(query, options = {}) {
     }
 
     if (skill) {
-        const bySkill = await searchProfiles({ skillId: skill.id, companyId: options.company_id || null, limit: options.limit || 20 });
+        const bySkill = excludeSelf(await searchProfiles({ skillId: skill.id, companyId: options.company_id || null, limit: options.limit || 20 }));
         if (bySkill.length) return bySkill;
         // если по навыку никого — падаем на текстовый поиск
     }
 
     // 2. текстовый поиск через RPC
-    return await searchProfiles({
+    return excludeSelf(await searchProfiles({
         query: q,
         companyId: options.company_id || null,
         limit: options.limit || 20,
-    });
+    }));
 }
 
 /**
