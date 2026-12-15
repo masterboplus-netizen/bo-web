@@ -27,6 +27,24 @@ export async function openAccountProfile() {
         renderProfile(container);
     } catch (e) {
         
+
+
+    container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
+    }
+}
+
+// ==========================================
+// РЕЖИМ ПРОСМОТРА
+// ==========================================
+
+
+// ==========================================
+// РЕЖИМ РЕДАКТИРОВАНИЯ
+// ==========================================
+
+
+function renderProfile(container) {
+    const p = currentProfile;
     const skillsByCategory = {};
     refSkills.forEach(s => {
         const cat = s.category || 'Прочее';
@@ -46,23 +64,6 @@ export async function openAccountProfile() {
             </div>
         </div>
     `).join('');
-
-    container.innerHTML = `<div style="padding:20px; color:red;">Ошибка: ${e.message}</div>`;
-    }
-}
-
-// ==========================================
-// РЕЖИМ ПРОСМОТРА
-// ==========================================
-
-
-// ==========================================
-// РЕЖИМ РЕДАКТИРОВАНИЯ
-// ==========================================
-
-
-function renderProfile(container) {
-    const p = currentProfile;
     const posOptions = POSITIONS.map(pos => 
         `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
     ).join('');
