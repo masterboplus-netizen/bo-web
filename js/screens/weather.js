@@ -37,8 +37,8 @@ export function renderWeatherScreen() {
 
     const dailyHtml = data.daily.map((d, i) => `
       <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--bg3);">
-        <div style="width:50px; color:var(--fg); font-weight:600;">${i === 0 ? 'Сегодня' : dayLabel(d.date)}</div>
-        <div style="font-size:20px;">${d.icon}</div>
+        <div style="width:72px; flex-shrink:0; color:var(--fg); font-weight:600; font-size:13px; white-space:nowrap;">${i === 0 ? 'Сегодня' : dayLabel(d.date)}</div>
+        <div style="font-size:20px; margin:0 10px; flex-shrink:0;">${d.icon}</div>
         <div style="flex:1; color:var(--fg-dim); font-size:13px; margin-left:10px;">${d.text}</div>
         <div style="color:var(--fg); font-weight:600;">${d.max}° <span style="color:var(--fg-dim);">/ ${d.min}°</span></div>
       </div>
