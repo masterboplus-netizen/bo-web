@@ -207,22 +207,6 @@ function renderProfile(container) {
 
                 
 
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-                    <h3 style="color:var(--fg); margin:0; font-size:16px;">Навыки</h3>
-                    <button onclick="window.openAddSkillModal()" style="background:var(--accent); color:white; border:none; border-radius:8px; padding:6px 12px; font-size:12px; cursor:pointer;">+ Добавить</button>
-                </div>
-                <div id="skills-list-edit">
-                    ${currentSkills.map(sk => `
-                        <div style="background:var(--bg3); border-radius:10px; padding:12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
-                            <div>
-                                <div style="color:var(--fg); font-weight:600; font-size:14px;">${sk.profession}</div>
-                                <div style="color:var(--fg-dim); font-size:12px;">${sk.category}${sk.rank ? ', ' + sk.rank : ''}</div>
-                            </div>
-                            <button onclick="window.removeSkill('${sk.id}')" style="background:transparent; border:none; color:#ff4444; cursor:pointer; font-size:16px;">✕</button>
-                        </div>
-                    `).join('')}
-                </div>
-
                 <button id="prof-save-btn" onclick="window.saveProf(this)" style="background:var(--accent); color:white; border:none; border-radius:10px; padding:14px; font-size:16px; font-weight:600; cursor:pointer; margin-top:10px;">
                     Сохранить
                 </button>
