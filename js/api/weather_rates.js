@@ -108,8 +108,11 @@ export async function getRatesData() {
     const v = data.Valute?.[code];
     if (!v) return null;
     const diff = v.Value - v.Previous;
-    const arrow = diff > 0.005 ? '↑' : diff < -0.005 ? '↓' : '';
-    return { code, value: v.Value.toFixed(2), arrow };
+    // направление: 'up' | 'down' | 'flat'
+    let dir = 'flat';
+    if (diff > 0.005) dir = 'up';
+    else if (diff < -0.005) dir = 'down';
+    return { code, value: v.Value.toFixed(2), dir };
   };
 
   return [formatRate('USD'), formatRate('EUR')].filter(Boolean);

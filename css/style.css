@@ -111,3 +111,203 @@ body.light-theme {
 body.light-theme #app-header { background: #ffffff; border-bottom: 1px solid #d1d1d6; }
 body.light-theme .nav-item.active { color: #007aff; }
 body.light-theme input, body.light-theme select, body.light-theme textarea { color: #1c1c1e; }
+
+/* ===== Главная: приветствие, дата/время, погода, курсы ===== */
+.mb-home-head {
+  padding: 8px 16px 0;
+  box-sizing: border-box;
+}
+
+.mb-home-title {
+  margin: 0 0 18px;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #E5E9F0;
+  letter-spacing: 0.2px;
+}
+
+/* Дата слева, время справа */
+.mb-datetime {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 auto 14px;
+  max-width: 520px;
+}
+
+.mb-datetime-left {
+  min-width: 0;
+}
+
+.mb-date {
+  color: #E5E9F0;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+
+.mb-weekday {
+  color: #929BAA;
+  font-size: 13px;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.mb-datetime-right {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.mb-time {
+  color: #E5E9F0;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+/* Общая карточка */
+.mb-card {
+  background: #171C26;
+  border: 1px solid #292F3B;
+  border-radius: 15px;
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* Погода */
+.mb-weather {
+  position: relative;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.mb-weather-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mb-weather-icon {
+  font-size: 20px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.mb-weather-city {
+  color: #E5E9F0;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mb-weather-sub {
+  color: #929BAA;
+  font-size: 13px;
+  line-height: 1.3;
+  padding-left: 28px; /* под иконку */
+}
+
+.mb-weather-change {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #929BAA;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mb-weather-change:active {
+  color: #FF963D;
+}
+
+/* Курсы */
+.mb-rates {
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 46px;
+}
+
+.mb-rates-loading {
+  color: #929BAA;
+  font-size: 13px;
+}
+
+.mb-rate-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.mb-rate-flag {
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.mb-rate-code {
+  color: #929BAA;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.mb-rate-value {
+  color: #E5E9F0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mb-rate-arrow {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mb-rate-arrow-up { color: #43C98B; }
+.mb-rate-arrow-down { color: #ff6b6b; }
+.mb-rate-arrow-flat { color: #929BAA; }
+
+.mb-rate-divider {
+  width: 1px;
+  height: 18px;
+  background: #292F3B;
+  flex-shrink: 0;
+}
+
+/* Светлая тема (если включена) — мягкая адаптация */
+body.light-theme .mb-home-title,
+body.light-theme .mb-date,
+body.light-theme .mb-time,
+body.light-theme .mb-weather-city,
+body.light-theme .mb-rate-value {
+  color: var(--fg);
+}
+body.light-theme .mb-weekday,
+body.light-theme .mb-weather-sub,
+body.light-theme .mb-rate-code,
+body.light-theme .mb-weather-change {
+  color: var(--fg-dim);
+}
