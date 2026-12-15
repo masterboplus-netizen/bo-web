@@ -76,3 +76,52 @@ export async function createObjectWithOwner(name, address = '', budget = 0, code
 export async function createObject(name, address, budget) {
     return createObjectWithOwner(name, address, budget, code);
 }
+
+// ===== УЧАСТНИКИ ОБЪЕКТА (с профилем и должностью) =====
+export async function fetchObjectMembers(objectId) {
+    const { data: members, error } = await db
+        .from('object_members')
+        .select('user_id, role_name, position_id, can_view_tasks, can_create_tasks, can_view_finance, can_view_diary, can_view_photos')
+        .eq('object_id', objectId);
+    if (error) throw error;
+    if (!members || !members.length) return [];
+
+    const userIds = [...new Set(members.map(m => m.user_id).filter(Boolean))];
+    const positionIds = [...new Set(members.map(m => m.position_id).filter(Boolean))];
+
+    let profilesById = {};
+    if (userIds.length) {
+        const { data: profiles, error: pErr } = await db
+            .from('profiles')
+            .select('id, first_name, last_name, username, avatar_url')
+            .in('id', userIds);
+        if (pErr) throw pErr;
+        (profiles || []).forEach(p => { profilesById[p.id] = p; });
+    }
+
+    let positionsById = {};
+    if (positionIds.length) {
+        const { data: positions, error: posErr } = await db
+            .from('ref_positions')
+            .select('id, name')
+            .in('id', positionIds);
+        if (posErr) throw posErr;
+        (positions || []).forEach(p => { positionsById[p.id] = p.name; });
+    }
+
+    return members.map(m => ({
+        ...m,
+        profile: profilesById[m.user_id] || null,
+        position_name: m.position_id ? (positionsById[m.position_id] || null) : null,
+    }));
+}
+
+export async function updateMemberPosition(objectId, userId, positionId) {
+    const { error } = await db
+        .from('object_members')
+        .update({ position_id: positionId || null })
+        .eq('object_id', objectId)
+        .eq('user_id', userId);
+    if (error) throw error;
+    return true;
+}

@@ -1,5 +1,6 @@
 import { db } from '../api/supabase.js';
-import { fetchObject, updateObject, deleteObject } from '../api/objects.js';
+import { fetchObject, updateObject, deleteObject, fetchObjectMembers, updateMemberPosition } from '../api/objects.js';
+import { fetchRefPositions } from './account/profile_api.js';
 import { renderInviteScreen } from './invite.js';
 
 function escapeHtml(text) {
@@ -13,6 +14,16 @@ export async function openObject(objectId) {
     try {
         const obj = await fetchObject(objectId);
         if (!obj) throw new Error('Объект не найден');
+
+        const { data: { user } } = await db.auth.getUser();
+        const currentUserId = user ? user.id : null;
+        let members = [];
+        let refPositions = [];
+        try { members = await fetchObjectMembers(objectId); } catch (e) { console.warn('members load error', e); }
+        try { refPositions = await fetchRefPositions(); } catch (e) { console.warn('positions load error', e); }
+        const isOwner = currentUserId && obj.created_by === currentUserId;
+        const posNameById = {};
+        (refPositions || []).forEach(p => { posNameById[p.id] = p.name; });
 
         let statusColor = obj.status === 'active' ? 'var(--accent)' : 'var(--fg-dim)';
         let statusText = obj.status === 'active' ? 'В работе' : 'Завершен';
@@ -76,9 +87,50 @@ export async function openObject(objectId) {
                         Пригласить участника
                     </button>
                 </div>
+
+                <div style="background: var(--bg2); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--bg3);">
+                    <div style="font-size: 15px; font-weight: 600; color: var(--fg); margin-bottom: 12px;">Участники (${members.length})</div>
+                    ${members.length ? members.map(m => {
+                        const name = m.profile ? ([m.profile.first_name, m.profile.last_name].filter(Boolean).join(' ') || m.profile.username || 'Пользователь') : 'Пользователь';
+                        const roleBadge = m.role_name === 'owner' ? 'Владелец' : 'Участник';
+                        const posName = m.position_name || (m.position_id ? posNameById[m.position_id] : '') || '';
+                        const isSelf = m.user_id === currentUserId;
+                        return `
+                        <div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--bg3);">
+                            <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                                ${m.profile?.avatar_url ? `<img src="${m.profile.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (name[0] || '?')}
+                            </div>
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-size:14px; color:var(--fg); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name}${isSelf ? ' (вы)' : ''}</div>
+                                <div style="font-size:12px; color:var(--fg-dim);">${roleBadge}${posName ? ' · ' + posName : ''}</div>
+                            </div>
+                            ${isOwner ? `
+                                <select data-member-uid="${m.user_id}" style="background:var(--bg3); color:var(--fg); border:1px solid var(--border); border-radius:8px; font-size:12px; padding:4px 6px; max-width:130px;">
+                                    <option value="">Без должности</option>
+                                    ${(refPositions || []).map(p => `<option value="${p.id}" ${Number(m.position_id) === Number(p.id) ? 'selected' : ''}>${p.name}</option>`).join('')}
+                                </select>
+                            ` : ''}
+                        </div>`;
+                    }).join('') : '<div style="color:var(--fg-dim); font-size:13px;">Участников пока нет</div>'}
+                </div>
             </div>
         `;
         container.innerHTML = html;
+
+        // Обработчики смены должности (только для владельца)
+        container.querySelectorAll('select[data-member-uid]').forEach(sel => {
+            sel.addEventListener('change', async () => {
+                const uid = sel.getAttribute('data-member-uid');
+                const val = sel.value ? Number(sel.value) : null;
+                try {
+                    await updateMemberPosition(obj.id, uid, val);
+                    window.showToast?.('Должность обновлена');
+                    openObject(obj.id);
+                } catch (e) {
+                    alert('Ошибка обновления должности: ' + e.message);
+                }
+            });
+        });
     } catch (e) {
         console.error("❌ Ошибка открытия объекта:", e);
         document.getElementById('app-content').innerHTML = `<div style="color: red; text-align: center; margin-top: 50px;">Ошибка: ${e.message}</div>`;
