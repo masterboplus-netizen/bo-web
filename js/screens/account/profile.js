@@ -1,9 +1,10 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany, fetchRefSkills, fetchUserRefSkills, saveUserRefSkills } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany, fetchRefSkills, fetchUserRefSkills, saveUserRefSkills, fetchRefPositions } from './profile_api.js';
 import { POSITIONS, SKILL_CATEGORIES } from './profile_constants.js';
 
 let currentProfile = null;
 let currentSkills = [];
 let refSkills = [];
+let refPositions = [];
 let userRefSkillIds = [];
 let currentCompanies = [];
 let isEditMode = false;
@@ -17,6 +18,7 @@ export async function openAccountProfile() {
         currentProfile = await fetchProfile();
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
+        refPositions = await fetchRefPositions();
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         currentCompanies = await fetchCompanies();
 
@@ -132,7 +134,7 @@ function renderProfile(container) {
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Должность</div>
-                    <select id="prof-position" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
+                    <select id="prof-position-id" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
                         <option value="">Выберите</option>
                         ${posOptions}
                     </select>
@@ -335,7 +337,8 @@ window.saveProf = async function(btn) {
             phone: phoneVal,
             phone_public: document.getElementById('prof-phone-public').checked,
             company_id: companyId || null,
-            position: document.getElementById('prof-position').value,
+            position_id: document.getElementById('prof-position-id').value ? Number(document.getElementById('prof-position-id').value) : null,
+            position: (refPositions.find(rp => String(rp.id) === document.getElementById('prof-position-id').value) || {}).name || '',
             role: document.getElementById('prof-role').value,
             country: document.getElementById('prof-country').value,
             city: document.getElementById('prof-city').value,
@@ -420,6 +423,7 @@ window.saveNewSkill = async function() {
         document.getElementById('add-skill-modal').remove();
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
+        refPositions = await fetchRefPositions();
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
@@ -433,6 +437,7 @@ window.removeSkill = async function(id) {
         await deleteSkill(id);
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
+        refPositions = await fetchRefPositions();
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
@@ -477,7 +482,7 @@ window.openPositionSelector = function(currentValue) {
 };
 
 window.selectPosition = function(pos) {
-    document.getElementById('prof-position').value = pos;
+    document.getElementById('prof-position-id').value = pos;
     document.getElementById('position-selector').remove();
 };
 

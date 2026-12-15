@@ -153,3 +153,13 @@ export async function saveUserRefSkills(profileId, skillIds) {
     }
     return true;
 }
+
+// ===== ДОЛЖНОСТИ ИЗ СПРАВОЧНИКА (ref_positions) =====
+export async function fetchRefPositions() {
+    const { data, error } = await db
+        .from('ref_positions')
+        .select('id, name')
+        .order('name', { ascending: true });
+    if (error) throw error;
+    return data || [];
+}
