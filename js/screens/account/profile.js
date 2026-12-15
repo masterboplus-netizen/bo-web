@@ -352,6 +352,7 @@ window.saveProf = async function(btn) {
         await saveProfile(updates);
             const selectedSkillIds = Array.from(document.querySelectorAll('.ref-skill-cb:checked')).map(cb => Number(cb.value));
             await saveUserRefSkills(currentProfile.id, selectedSkillIds);
+            userRefSkillIds = selectedSkillIds;
         currentProfile = await fetchProfile();
         window.showToast('✅ Профиль сохранен');
         setTimeout(() => renderProfile(document.getElementById('app-content')), 500);
