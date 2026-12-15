@@ -104,8 +104,8 @@ export function openWidgetSettings() {
             const existing = cfg.find(c => c.id === id);
             const isCurrentlyActive = existing ? existing.enabled : false;
 
-            if (!isCurrentlyActive && activeCount >= 6) {
-                alert('Максимум 6 кнопок в настройках (плюс Меню = 7 в виджете).');
+            if (!isCurrentlyActive && activeCount >= 5) {
+                alert('Максимум 5 кнопок в настройках (плюс Меню и Бо).');
                 return;
             }
             if (isCurrentlyActive && activeCount <= 2) {
