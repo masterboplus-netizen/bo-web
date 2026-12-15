@@ -104,7 +104,7 @@ function openNewChatModal(container) {
                 if (!users.length) { results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>'; return; }
                 results.innerHTML = users.map(u => `
                   <div data-uid="${u.id}" data-name="${u.displayName}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
-                    <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                    <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
                       ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (u.displayName[0] || '?')}
                     </div>
                     <div style="min-width:0;">
@@ -112,6 +112,7 @@ function openNewChatModal(container) {
                       <div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                         ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
                       </div>
+                      ${(u.city || u.position || u.role) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${[u.city, u.position || u.role].filter(Boolean).join(' · ')}</div>` : ''}
                     </div>
                   </div>
                 `).join('');
@@ -177,7 +178,7 @@ function openNewGroupModal(container) {
                 if (!users.length) { results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>'; return; }
                 results.innerHTML = users.map(u => `
                   <div data-uid="${u.id}" data-name="${u.displayName}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
-                    <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden;">
+                    <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
                       ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (u.displayName[0] || '?')}
                     </div>
                     <div style="min-width:0;">
@@ -185,6 +186,7 @@ function openNewGroupModal(container) {
                       <div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                         ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
                       </div>
+                      ${(u.city || u.position || u.role) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${[u.city, u.position || u.role].filter(Boolean).join(' · ')}</div>` : ''}
                     </div>
                   </div>
                 `).join('');
