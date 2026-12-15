@@ -112,18 +112,37 @@ export async function fetchUserChats() {
     }));
 }
 
-// Поиск пользователей (для создания личного чата)
+// Поиск пользователей (для создания личного/группового чата)
 export async function searchUsers(query) {
     if (!query || query.trim().length < 2) return [];
-    const q = query.trim();
+    const q = query.trim().replace(/^@/, '');
+
+    // базовые поля: имя, фамилия, username, display_id
+    const baseFilters = [
+        `username.ilike.%${q}%`,
+        `first_name.ilike.%${q}%`,
+        `last_name.ilike.%${q}%`,
+        `display_id.ilike.%${q}%`,
+    ];
+
+    // телефон — только если цифры и phone_public = true
+    const digits = q.replace(/[^0-9]/g, '');
+    const phoneFilter = digits.length >= 4
+        ? `and(phone_public.eq.true,phone.ilike.%${digits}%)`
+        : null;
+
+    const orQuery = [...baseFilters, phoneFilter].filter(Boolean).join(',');
+
     const { data, error } = await db
         .from('profiles')
-        .select('id, first_name, last_name, username, avatar_url')
-        .or(`first_name.ilike.%${q}%,last_name.ilike.%${q}%,username.ilike.%${q}%`)
-        .limit(10);
+        .select('id, display_id, first_name, last_name, username, avatar_url, phone, phone_public')
+        .or(orQuery)
+        .limit(15);
     if (error) throw error;
+
     const me = await getCurrentUserId();
-    return (data || []).filter(u => u.id !== me && u.id !== BOT_ID)
+    return (data || [])
+        .filter(u => u.id !== me && u.id !== BOT_ID)
         .map(u => ({ ...u, displayName: displayName(u) }));
 }
 

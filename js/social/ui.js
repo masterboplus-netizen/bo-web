@@ -103,13 +103,15 @@ function openNewChatModal(container) {
                 const users = await searchUsers(q);
                 if (!users.length) { results.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>'; return; }
                 results.innerHTML = users.map(u => `
-                  <div data-uid="${u.id}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
+                  <div data-uid="${u.id}" data-name="${u.displayName}" style="padding:10px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:10px;">
                     <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden;">
                       ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (u.displayName[0] || '?')}
                     </div>
-                    <div>
-                      <div style="font-size:15px; font-weight:600;">${u.displayName}</div>
-                      ${u.username ? `<div style="font-size:12px; color:var(--fg-dim);">@${u.username}</div>` : ''}
+                    <div style="min-width:0;">
+                      <div style="font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.displayName}</div>
+                      <div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
+                      </div>
                     </div>
                   </div>
                 `).join('');
@@ -178,7 +180,12 @@ function openNewGroupModal(container) {
                     <div style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden;">
                       ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (u.displayName[0] || '?')}
                     </div>
-                    <div style="font-size:15px; font-weight:600;">${u.displayName}</div>
+                    <div style="min-width:0;">
+                      <div style="font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.displayName}</div>
+                      <div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                        ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
+                      </div>
+                    </div>
                   </div>
                 `).join('');
                 results.querySelectorAll('[data-uid]').forEach(el => {
