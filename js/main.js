@@ -244,7 +244,6 @@ window.openRefEstimateWorks = async function() {
 const originalRenderMainMenu = window.renderMainMenu;
 window.renderMainMenu = function() {
     if (originalRenderMainMenu) originalRenderMainMenu();
-    setTimeout(() => startClock('main-date-display'), 100);
     initMainWidgets();
 };
 
