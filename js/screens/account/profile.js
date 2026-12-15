@@ -59,7 +59,7 @@ function renderProfile(container) {
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                 ${skillsByCategory[cat].map(s => `
                     <label style="display:inline-flex; align-items:center; gap:4px; background:var(--bg3); border-radius:10px; padding:5px 10px; font-size:13px; cursor:pointer;">
-                        <input type="checkbox" class="ref-skill-cb" value="${s.id}" ${(userRefSkillIds || []).includes(s.id) ? 'checked' : ''} style="accent-color:var(--accent);">
+                        <input type="checkbox" class="ref-skill-cb" value="${s.id}" ${(userRefSkillIds || []).map(Number).includes(Number(s.id)) ? 'checked' : ''} style="accent-color:var(--accent);">
                         ${s.name}
                     </label>
                 `).join('')}

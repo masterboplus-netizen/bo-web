@@ -137,7 +137,7 @@ export async function fetchUserRefSkills(profileId) {
         .select('skill_id')
         .eq('profile_id', profileId);
     if (error) throw error;
-    return (data || []).map(r => r.skill_id);
+    return (data || []).map(r => Number(r.skill_id));
 }
 
 export async function saveUserRefSkills(profileId, skillIds) {
