@@ -34,6 +34,18 @@ async function geocodeCity(cityName) {
   return { lat: r.latitude, lon: r.longitude, name: r.name };
 }
 
+async function reverseGeocode(lat, lon) {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=ru`;
+    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+    const data = await res.json();
+    const a = data.address || {};
+    return a.city || a.town || a.village || a.municipality || a.state || null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function detectByGeolocation() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) return resolve(null);
@@ -41,16 +53,9 @@ function detectByGeolocation() {
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         clearTimeout(timer);
-        try {
-          const { latitude, longitude } = pos.coords;
-          const url = `https://geocoding-api.open-meteo.com/v1/search?name=&latitude=${latitude}&longitude=${longitude}&count=1&language=ru&format=json`;
-          const res = await fetch(url);
-          const data = await res.json();
-          const name = data.results?.[0]?.name;
-          resolve({ lat: latitude, lon: longitude, name: name || null });
-        } catch (e) {
-          resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: null });
-        }
+        const { latitude, longitude } = pos.coords;
+        const name = await reverseGeocode(latitude, longitude);
+        resolve({ lat: latitude, lon: longitude, name });
       },
       () => { clearTimeout(timer); resolve(null); },
       { timeout: 5000, maximumAge: 600000 }

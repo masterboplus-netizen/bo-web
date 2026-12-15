@@ -52,13 +52,24 @@ function buildMainInfoHtml() {
         </div>
       </div>
 
-      <div id="main-weather-card" class="mb-card mb-weather">
-        <div class="mb-weather-main">
-          <span id="main-weather-icon" class="mb-weather-icon">🌡️</span>
-          <span id="main-weather-city" class="mb-weather-city">Загрузка...</span>
+      <div id="main-weather-card" class="mb-weather-card">
+        <div class="mb-weather-top">
+          <div class="mb-weather-city-wrap">
+            <svg class="mb-pin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="main-weather-city" class="mb-weather-city">Загрузка...</span>
+          </div>
+          <button id="change-city-btn" class="mb-weather-change">Изменить город</button>
         </div>
-        <div id="main-weather-sub" class="mb-weather-sub">…</div>
-        <button id="change-city-btn" class="mb-weather-change">сменить</button>
+        <div class="mb-weather-bottom">
+          <div class="mb-weather-left">
+            <div class="mb-weather-temp-row">
+              <span id="main-weather-temp" class="mb-weather-temp">--</span>
+              <span id="main-weather-text" class="mb-weather-text">…</span>
+            </div>
+            <div id="main-weather-feels" class="mb-weather-feels">…</div>
+          </div>
+          <span id="main-weather-icon" class="mb-weather-icon">🌡️</span>
+        </div>
       </div>
 
       <div id="main-rates-card" class="mb-card mb-rates">
@@ -74,15 +85,18 @@ function renderWeather(w) {
 
   if (!w) {
     document.getElementById('main-weather-city').textContent = 'Погода недоступна';
-    document.getElementById('main-weather-sub').textContent = '';
+    document.getElementById('main-weather-temp').textContent = '--';
+    document.getElementById('main-weather-text').textContent = '';
+    document.getElementById('main-weather-feels').textContent = '';
     return;
   }
 
+  document.getElementById('main-weather-city').textContent = w.cityName;
+  document.getElementById('main-weather-temp').textContent = `${w.temp}°`;
+  document.getElementById('main-weather-text').textContent = w.text;
+  document.getElementById('main-weather-feels').textContent =
+    w.feels != null ? `Ощущается как ${w.feels}°` : '';
   document.getElementById('main-weather-icon').textContent = w.icon;
-  document.getElementById('main-weather-city').textContent =
-    `${w.cityName} · ${w.temp} °C`;
-  document.getElementById('main-weather-sub').textContent =
-    `${w.text}${w.feels != null ? ` · Ощущается ${w.feels} °C` : ''}`;
 
   const btn = document.getElementById('change-city-btn');
   if (btn) {
