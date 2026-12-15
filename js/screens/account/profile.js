@@ -45,8 +45,10 @@ export async function openAccountProfile() {
 
 function renderProfile(container) {
     const p = currentProfile;
+
+    // ===== Навыки из справочника (ref_skills / profile_ref_skills) =====
     const skillsByCategory = {};
-    refSkills.forEach(s => {
+    (refSkills || []).forEach(s => {
         const cat = s.category || 'Прочее';
         if (!skillsByCategory[cat]) skillsByCategory[cat] = [];
         skillsByCategory[cat].push(s);
@@ -57,13 +59,14 @@ function renderProfile(container) {
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
                 ${skillsByCategory[cat].map(s => `
                     <label style="display:inline-flex; align-items:center; gap:4px; background:var(--bg3); border-radius:10px; padding:5px 10px; font-size:13px; cursor:pointer;">
-                        <input type="checkbox" class="ref-skill-cb" value="${s.id}" ${userRefSkillIds.includes(s.id) ? 'checked' : ''} style="accent-color:var(--accent);">
+                        <input type="checkbox" class="ref-skill-cb" value="${s.id}" ${(userRefSkillIds || []).includes(s.id) ? 'checked' : ''} style="accent-color:var(--accent);">
                         ${s.name}
                     </label>
                 `).join('')}
             </div>
         </div>
     `).join('');
+
     const posOptions = POSITIONS.map(pos => 
         `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
     ).join('');
