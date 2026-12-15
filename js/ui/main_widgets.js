@@ -1,5 +1,6 @@
 // ===== ВИДЖЕТЫ ГЛАВНОЙ: ПРИВЕТСТВИЕ, ДАТА/ВРЕМЯ, ПОГОДА, КУРСЫ =====
-import { getWeatherData, getRatesData, setWeatherCity } from '../api/weather_rates.js';
+import { getWeatherData, setWeatherCity } from '../api/weather.js';
+import { getRatesData } from '../api/rates.js';
 
 const MONTHS_RU = [
   'января','февраля','марта','апреля','мая','июня',
