@@ -1,4 +1,5 @@
 import { createInvitation } from '../api/invitations.js';
+import { fetchRefPositions } from '../account/profile_api.js';
 
 export function renderInviteScreen(container, objectId) {
     container.innerHTML = `
@@ -43,6 +44,14 @@ export function renderInviteScreen(container, objectId) {
         </div>
     `;
 
+    (async () => {
+        try {
+            const positions = await fetchRefPositions();
+            const sel = document.getElementById('invite-position');
+            if (sel) sel.innerHTML = '<option value="">Не указана</option>' + positions.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        } catch (e) { console.error('ref_positions error:', e); }
+    })();
+
     document.getElementById('generate-link-btn').addEventListener('click', async () => {
         const btn = document.getElementById('generate-link-btn');
         btn.disabled = true;
@@ -57,7 +66,8 @@ export function renderInviteScreen(container, objectId) {
                 can_view_finance: document.getElementById('perm-finance').checked,
             };
 
-            const link = await createInvitation(objectId, perms);
+            const positionId = document.getElementById('invite-position')?.value ? Number(document.getElementById('invite-position').value) : null;
+            const link = await createInvitation(objectId, perms, 'member', positionId);
             
             document.getElementById('invite-result').style.display = 'block';
             document.getElementById('invite-link-text').textContent = link;

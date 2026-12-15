@@ -1,7 +1,7 @@
 import { db } from './supabase.js';
 
 // Создать приглашение (вызывается из invite.js)
-export async function createInvitation(objectId, permissions, roleName = 'member') {
+export async function createInvitation(objectId, permissions, roleName = 'member', positionId = null) {
     const { data: userData, error: userError } = await db.auth.getUser();
     if (userError || !userData.user) throw new Error('Не авторизован');
 
@@ -11,6 +11,7 @@ export async function createInvitation(objectId, permissions, roleName = 'member
             object_id: objectId,
             created_by: userData.user.id,
             role_name: roleName,
+            position_id: positionId,
             can_view_tasks: permissions.can_view_tasks ?? true,
             can_create_tasks: permissions.can_create_tasks ?? false,
             can_view_finance: permissions.can_view_finance ?? false,
