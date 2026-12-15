@@ -23,14 +23,22 @@ async function renderChatList(container) {
         const chats = await fetchUserChats();
         let html = `
           <div style="display: flex; flex-direction: column; height: 100%; background: var(--bg);">
-            <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display:flex; justify-content:space-between; align-items:center;">
-              <h3 style="margin: 0; font-size: 20px;">Чаты</h3>
-              <div style="display:flex; gap:8px;">
-                <button id="new-direct-btn" title="Личный чат" style="background:var(--accent); color:white; border:none; border-radius:50%; width:36px; height:36px; font-size:22px; cursor:pointer;">+</button>
-                <button id="new-group-btn" title="Групповой чат" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer;">👥</button>
+            <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2);">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="margin: 0; font-size: 20px;">Чаты</h3>
+                <button id="new-group-btn" title="Новая группа" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer;">👥</button>
+              </div>
+              <div style="position:relative;">
+                <input id="chat-search-input" type="text" placeholder="Поиск пользователей..." autocomplete="off"
+                  style="width:100%; box-sizing:border-box; padding:10px 12px 10px 34px; background:var(--bg3); color:var(--fg); border:1px solid var(--bg3); border-radius:12px; font-size:15px; outline:none;">
+                <svg style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--fg-dim);"
+                  width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
               </div>
             </div>
-            <div style="flex: 1; overflow-y: auto;">`;
+            <div id="chat-search-results" style="display:none; padding: 10px 15px;"></div>
+            <div id="chat-list-body" style="flex: 1; overflow-y: auto;">`;
 
         if (chats.length === 0) {
             html += '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Нет чатов</div>';
@@ -63,8 +71,61 @@ async function renderChatList(container) {
         container.innerHTML = html;
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
 
-        document.getElementById('new-direct-btn')?.addEventListener('click', () => openNewChatModal(container));
         document.getElementById('new-group-btn')?.addEventListener('click', () => openNewGroupModal(container));
+
+        // Живой поиск пользователей
+        const searchInput = document.getElementById('chat-search-input');
+        const searchResults = document.getElementById('chat-search-results');
+        const listBody = document.getElementById('chat-list-body');
+        let timer = null;
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(async () => {
+                const q = searchInput.value.trim();
+                if (q.length < 2) {
+                    searchResults.style.display = 'none';
+                    searchResults.innerHTML = '';
+                    listBody.style.display = '';
+                    return;
+                }
+                listBody.style.display = 'none';
+                searchResults.style.display = '';
+                searchResults.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Поиск...</div>';
+                try {
+                    const users = await searchUsersSmart(q);
+                    if (!users.length) {
+                        searchResults.innerHTML = '<div style="color:var(--fg-dim); padding:10px;">Не найдено</div>';
+                        return;
+                    }
+                    searchResults.innerHTML = users.map(u => `
+                      <div data-uid="${u.id}" style="padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; display:flex; align-items:center; gap:10px;">
+                        <div style="width:40px; height:40px; border-radius:50%; background:var(--bg3); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0;">
+                          ${u.avatar_url ? `<img src="${u.avatar_url}" style="width:100%;height:100%;object-fit:cover;">` : (u.displayName[0] || '?')}
+                        </div>
+                        <div style="min-width:0; flex:1;">
+                          <div style="font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.displayName}</div>
+                          <div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            ${u.username ? '@' + u.username : ''}${u.username && u.display_id ? ' · ' : ''}${u.display_id ? 'ID ' + u.display_id : ''}
+                          </div>
+                          ${(u.city || u.position || u.role) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${[u.city, u.position || u.role].filter(Boolean).join(' · ')}</div>` : ''}
+                          ${(u.skills && u.skills.length) ? `<div style="font-size:12px; color:var(--fg-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.skills.slice(0,3).join(', ')}${u.skills.length > 3 ? '…' : ''}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('');
+                    searchResults.querySelectorAll('[data-uid]').forEach(el => {
+                        el.addEventListener('click', async () => {
+                            const uid = el.getAttribute('data-uid');
+                            const me = await getCurrentUserId();
+                            const chatId = await getOrCreateDirectChat(me, uid);
+                            window.openChat(chatId);
+                        });
+                    });
+                } catch (e) {
+                    searchResults.innerHTML = `<div style="color:#ff6b6b; padding:10px;">Ошибка: ${e.message}</div>`;
+                }
+            }, 350);
+        });
     } catch (e) {
         console.error('CHAT LIST ERROR:', e);
         container.innerHTML = `<div style="color: red; padding: 20px; font-size: 14px;"><b>Ошибка загрузки чатов:</b><br>${e.message}</div>`;
