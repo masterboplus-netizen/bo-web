@@ -27,6 +27,7 @@ import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
 import './brain/index.js';
+import { initMainWidgets } from './ui/main_widgets.js';
 
 console.log('🚀 main.js успешно загружен!');
 
@@ -244,6 +245,7 @@ const originalRenderMainMenu = window.renderMainMenu;
 window.renderMainMenu = function() {
     if (originalRenderMainMenu) originalRenderMainMenu();
     setTimeout(() => startClock('main-date-display'), 100);
+    initMainWidgets();
 };
 
 // --- Этапы работ (Справочник) ---
