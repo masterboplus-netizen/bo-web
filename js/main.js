@@ -37,6 +37,12 @@ window.setNavActive = function(tabId) {
     document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
     const el = document.getElementById('nav-' + tabId);
     if (el) el.classList.add('active');
+
+    // Капсула Галереи (Фото/Альбомы/Папки) видна только в разделе Галереи
+    const capsule = document.getElementById('global-gallery-capsule-container');
+    if (capsule) {
+        capsule.style.display = (tabId === 'photos') ? '' : 'none';
+    }
 };
 
 window.hideSplash = () => {
