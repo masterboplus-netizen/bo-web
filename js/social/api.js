@@ -1,4 +1,5 @@
 import { db } from '../api/supabase.js';
+import { searchUsers, displayName } from '../api/user_search.js';
 
 export const BOT_ID = '1d4c5ee8-abff-4eb3-9ad2-e90f80434e54';
 
@@ -66,11 +67,6 @@ export async function fetchMessages(chatId) {
 }
 
 // Имя пользователя из профиля
-function displayName(profile) {
-    if (!profile) return 'Пользователь';
-    const full = [profile.first_name, profile.last_name].filter(Boolean).join(' ').trim();
-    return full || profile.username || 'Пользователь';
-}
 
 // Все чаты пользователя с данными собеседника (для direct) и названием
 export async function fetchUserChats() {
@@ -112,39 +108,6 @@ export async function fetchUserChats() {
     }));
 }
 
-// Поиск пользователей (для создания личного/группового чата)
-export async function searchUsers(query) {
-    if (!query || query.trim().length < 2) return [];
-    const q = query.trim().replace(/^@/, '');
-
-    // базовые поля: имя, фамилия, username, display_id
-    const baseFilters = [
-        `username.ilike.%${q}%`,
-        `first_name.ilike.%${q}%`,
-        `last_name.ilike.%${q}%`,
-        `display_id.ilike.%${q}%`,
-    ];
-
-    // телефон — только если цифры и phone_public = true
-    const digits = q.replace(/[^0-9]/g, '');
-    const phoneFilter = digits.length >= 4
-        ? `and(phone_public.eq.true,phone.ilike.%${digits}%)`
-        : null;
-
-    const orQuery = [...baseFilters, phoneFilter].filter(Boolean).join(',');
-
-    const { data, error } = await db
-        .from('profiles')
-        .select('id, display_id, first_name, last_name, username, avatar_url, phone, phone_public')
-        .or(orQuery)
-        .limit(15);
-    if (error) throw error;
-
-    const me = await getCurrentUserId();
-    return (data || [])
-        .filter(u => u.id !== me && u.id !== BOT_ID)
-        .map(u => ({ ...u, displayName: displayName(u) }));
-}
 
 // Текущий пользователь
 export async function getCurrentUserId() {
@@ -162,3 +125,5 @@ export async function createGroupChat(title, memberIds) {
   if (error) throw error;
   return data;
 }
+
+export { searchUsers };
