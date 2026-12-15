@@ -107,6 +107,29 @@ window.openMeasurements = async function() {
     } catch(e) { alert('Ошибка Замеры: ' + e.message); }
 };
 
+
+window.openWeatherScreen = async function() {
+    saveCurrentScreen('weather');
+    window.setNavActive('weather');
+    document.getElementById('app-content').innerHTML = '';
+    try {
+        const mod = await import('./screens/weather.js');
+        if (mod && mod.renderWeatherScreen) mod.renderWeatherScreen();
+        else console.error('renderWeatherScreen не найдена');
+    } catch(e) { alert('Ошибка Погода: ' + e.message); }
+};
+
+window.openRatesScreen = async function() {
+    saveCurrentScreen('rates');
+    window.setNavActive('rates');
+    document.getElementById('app-content').innerHTML = '';
+    try {
+        const mod = await import('./screens/rates.js');
+        if (mod && mod.renderRatesScreen) mod.renderRatesScreen();
+        else console.error('renderRatesScreen не найдена');
+    } catch(e) { alert('Ошибка Курсы: ' + e.message); }
+};
+
 window.openObjects = async function() {
     saveCurrentScreen('objects');
     window.setNavActive('objects');

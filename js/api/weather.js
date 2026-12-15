@@ -108,3 +108,79 @@ export async function getWeatherData() {
 export function setWeatherCity(city) {
   localStorage.setItem(WEATHER_CITY_KEY, city.trim());
 }
+
+// ===== РАСШИРЕННЫЙ ПРОГНОЗ (для экрана Погода) =====
+export async function getWeatherForecast(cityNameArg) {
+  let coords = null;
+  let cityName = cityNameArg || localStorage.getItem(WEATHER_CITY_KEY);
+
+  if (cityName) coords = await geocodeCity(cityName);
+  if (!coords) {
+    coords = await detectByGeolocation();
+    if (coords && coords.name) {
+      cityName = coords.name;
+      localStorage.setItem(WEATHER_CITY_KEY, cityName);
+    }
+  }
+  if (!coords) {
+    cityName = 'Москва';
+    coords = await geocodeCity('Москва');
+    localStorage.setItem(WEATHER_CITY_KEY, cityName);
+  }
+  if (!coords) return null;
+
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}` +
+    `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,pressure_msl` +
+    `&hourly=temperature_2m,weather_code` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
+    `&timezone=auto&forecast_days=7`;
+  const res = await fetch(url);
+  const data = await res.json();
+
+  const cur = data.current || {};
+  const curCode = WEATHER_CODES[cur.weather_code] || { text: '', icon: '🌡️' };
+
+  const now = new Date();
+  const hourly = [];
+  if (data.hourly && data.hourly.time) {
+    const idxNow = data.hourly.time.findIndex(t => new Date(t) >= now);
+    const start = idxNow >= 0 ? idxNow : 0;
+    for (let i = start; i < Math.min(start + 24, data.hourly.time.length); i++) {
+      const c = WEATHER_CODES[data.hourly.weather_code?.[i]] || { text: '', icon: '🌡️' };
+      hourly.push({
+        time: data.hourly.time[i],
+        temp: Math.round(data.hourly.temperature_2m[i]),
+        icon: c.icon,
+      });
+    }
+  }
+
+  const daily = [];
+  if (data.daily && data.daily.time) {
+    for (let i = 0; i < data.daily.time.length; i++) {
+      const c = WEATHER_CODES[data.daily.weather_code?.[i]] || { text: '', icon: '🌡️' };
+      daily.push({
+        date: data.daily.time[i],
+        min: Math.round(data.daily.temperature_2m_min[i]),
+        max: Math.round(data.daily.temperature_2m_max[i]),
+        icon: c.icon,
+        text: c.text,
+      });
+    }
+  }
+
+  return {
+    cityName,
+    current: {
+      temp: Math.round(cur.temperature_2m),
+      feels: cur.apparent_temperature != null ? Math.round(cur.apparent_temperature) : null,
+      text: curCode.text,
+      icon: curCode.icon,
+      wind: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) : null,
+      humidity: cur.relative_humidity_2m != null ? Math.round(cur.relative_humidity_2m) : null,
+      pressure: cur.pressure_msl != null ? Math.round(cur.pressure_msl) : null,
+    },
+    hourly,
+    daily,
+  };
+}
