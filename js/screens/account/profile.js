@@ -133,25 +133,8 @@ function renderProfile(container) {
                 </div>
 
                 <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Должность</div>
-                    <select id="prof-position-id" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                        <option value="">Выберите</option>
-                        ${posOptions}
-                    </select>
-                </div>
-
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
                     <div style="color:var(--fg-dim); font-size:11px; margin-bottom:8px;">Навыки</div>
                     ${skillsHtml || '<div style="color:var(--fg-dim); font-size:13px;">Справочник навыков пуст</div>'}
-                </div>
-
-                <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:12px;">
-                    <div style="color:var(--fg-dim); font-size:11px; margin-bottom:4px;">Роль в системе</div>
-                    <select id="prof-role" style="width:100%; background:transparent; border:none; color:var(--fg); font-size:15px; outline:none;">
-                        <option value="master" ${p.role === 'master' ? 'selected' : ''}>Мастер / Прораб</option>
-                        <option value="customer" ${p.role === 'customer' ? 'selected' : ''}>Заказчик</option>
-                        <option value="manager" ${p.role === 'manager' ? 'selected' : ''}>Менеджер</option>
-                    </select>
                 </div>
 
                 <div style="display:flex; gap:10px;">
@@ -321,10 +304,7 @@ window.saveProf = async function(btn) {
             phone: phoneVal,
             phone_public: document.getElementById('prof-phone-public').checked,
             company_id: companyId || null,
-            position_id: document.getElementById('prof-position-id').value ? Number(document.getElementById('prof-position-id').value) : null,
-            position: (refPositions.find(rp => String(rp.id) === document.getElementById('prof-position-id').value) || {}).name || '',
-            role: document.getElementById('prof-role').value,
-            country: document.getElementById('prof-country').value,
+                                    country: document.getElementById('prof-country').value,
             city: document.getElementById('prof-city').value,
             experience_years: parseInt(document.getElementById('prof-experience').value) || 0,
             social_links: document.getElementById('prof-social').value,
