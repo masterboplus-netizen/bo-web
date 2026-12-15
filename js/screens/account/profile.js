@@ -69,8 +69,8 @@ function renderProfile(container) {
         </div>
     `).join('');
 
-    const posOptions = POSITIONS.map(pos => 
-        `<option value="${pos}" ${p.position === pos ? 'selected' : ''}>${pos}</option>`
+    const posOptions = (refPositions || []).map(rp => 
+        `<option value="${rp.id}" ${p.position_id != null && Number(p.position_id) === Number(rp.id) ? 'selected' : ''}>${rp.name}</option>`
     ).join('');
 
     const companyOptions = currentCompanies.map(c => 
