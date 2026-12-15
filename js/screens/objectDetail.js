@@ -112,7 +112,6 @@ window.openObjectActions = function(id, name) {
 };
 
 window.deleteObjectById = async function(id) {
-    {
         try {
             const { error } = await db.from('objects').delete().eq('id', id);
             if (error) throw error;
