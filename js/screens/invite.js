@@ -1,5 +1,5 @@
 import { createInvitation } from '../api/invitations.js';
-import { fetchRefPositions } from '../account/profile_api.js';
+import { fetchRefPositions } from './account/profile_api.js';
 
 export function renderInviteScreen(container, objectId) {
     container.innerHTML = `
