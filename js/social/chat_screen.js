@@ -43,6 +43,9 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             appContent.style.display = 'flex';
             appContent.style.flexDirection = 'column';
             appContent.style.boxSizing = 'border-box';
+            appContent.style.flexGrow = '0';
+            appContent.style.flexShrink = '0';
+            appContent.style.flexBasis = 'auto';
         }
 
         let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
@@ -203,7 +206,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 appContent.style.padding = '10px 20px 20px 20px';
                 appContent.style.overflow = 'auto';
                 appContent.style.height = 'auto';
+                appContent.style.maxHeight = '';
                 appContent.style.display = 'block';
+                appContent.style.flexGrow = '';
+                appContent.style.flexShrink = '';
+                appContent.style.flexBasis = '';
             }
             if (typeof ctx.onBack === 'function') ctx.onBack(); else if (typeof window.renderSocialScreen === 'function') window.renderSocialScreen();
         };
