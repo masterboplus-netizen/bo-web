@@ -1,10 +1,11 @@
-import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany, fetchRefSkills, fetchUserRefSkills, saveUserRefSkills, fetchRefPositions } from './profile_api.js';
+import { fetchProfile, saveProfile, generateUsername, uploadAvatar, compressImage, fetchSkills, addSkill, deleteSkill, isUsernameAvailable, fetchCompanies, createCompany, fetchRefSkills, fetchUserRefSkills, saveUserRefSkills, fetchRefPositions, fetchMessengerSettings, saveMessengerSettings } from './profile_api.js';
 import { POSITIONS, SKILL_CATEGORIES } from './profile_constants.js';
 
 let currentProfile = null;
 let currentSkills = [];
 let refSkills = [];
 let refPositions = [];
+let messengerSettings = {};
 let userRefSkillIds = [];
 let currentCompanies = [];
 let isEditMode = false;
@@ -19,6 +20,7 @@ export async function openAccountProfile() {
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
         refPositions = await fetchRefPositions();
+        messengerSettings = await fetchMessengerSettings(currentProfile.id);
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         currentCompanies = await fetchCompanies();
 
@@ -44,6 +46,16 @@ export async function openAccountProfile() {
 // РЕЖИМ РЕДАКТИРОВАНИЯ
 // ==========================================
 
+
+
+function renderMessengerToggle(key, label, checked) {
+    return `
+      <label style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--bg3); cursor:pointer;">
+        <span style="color:var(--fg); font-size:14px;">${label}</span>
+        <input type="checkbox" class="msgr-toggle" data-key="${key}" ${checked ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--accent);">
+      </label>
+    `;
+}
 
 function renderProfile(container) {
     const p = currentProfile;
@@ -319,6 +331,12 @@ window.saveProf = async function(btn) {
         await saveProfile(updates);
             const selectedSkillIds = Array.from(document.querySelectorAll('.ref-skill-cb:checked')).map(cb => Number(cb.value));
             await saveUserRefSkills(currentProfile.id, selectedSkillIds);
+            const msgrSettings = {};
+            document.querySelectorAll('.msgr-toggle').forEach(cb => {
+                msgrSettings[cb.getAttribute('data-key')] = cb.checked;
+            });
+            await saveMessengerSettings(currentProfile.id, msgrSettings);
+            messengerSettings = { ...messengerSettings, ...msgrSettings };
             userRefSkillIds = selectedSkillIds;
         currentProfile = await fetchProfile();
         window.showToast('✅ Профиль сохранен');
@@ -388,6 +406,7 @@ window.saveNewSkill = async function() {
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
         refPositions = await fetchRefPositions();
+        messengerSettings = await fetchMessengerSettings(currentProfile.id);
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
@@ -402,6 +421,7 @@ window.removeSkill = async function(id) {
         currentSkills = await fetchSkills(currentProfile.id);
         refSkills = await fetchRefSkills();
         refPositions = await fetchRefPositions();
+        messengerSettings = await fetchMessengerSettings(currentProfile.id);
         userRefSkillIds = await fetchUserRefSkills(currentProfile.id);
         renderProfile(document.getElementById('app-content'));
     } catch (e) {
