@@ -16,6 +16,14 @@ function renderMessageHtml(msg) {
     if (msg.attachment_type === 'image' && msg.attachment_url) {
         return `<div style="${style}; padding: 6px;"><img src="${msg.attachment_url}" style="max-width: 220px; border-radius: 10px; display:block; cursor:pointer;" onclick="window.open('${msg.attachment_url}','_blank')"></div>`;
     }
+    if (msg.attachment_type === 'video' && msg.attachment_url) {
+        return `<div style="${style}; padding: 6px;"><video src="${msg.attachment_url}" controls style="max-width: 220px; border-radius: 10px; display:block;"></video></div>`;
+    }
+    if (msg.attachment_type === 'file' && msg.attachment_url) {
+        const meta = typeof msg.attachment_meta === 'string' ? JSON.parse(msg.attachment_meta) : (msg.attachment_meta || {});
+        const size = meta.size ? (meta.size > 1048576 ? (meta.size/1048576).toFixed(1)+' МБ' : Math.round(meta.size/1024)+' КБ') : '';
+        return `<div style="${style}; cursor:pointer;" onclick="window.open('${msg.attachment_url}','_blank')"><div style="font-size:12px; opacity:.75; margin-bottom:2px;">📄 Файл</div><div style="font-weight:600;">${meta.name || 'файл'}${size ? ' · ' + size : ''}</div></div>`;
+    }
     if (msg.attachment_type === 'object' || msg.attachment_type === 'task') {
         const meta = typeof msg.attachment_meta === 'string' ? JSON.parse(msg.attachment_meta) : (msg.attachment_meta || {});
         const title = msg.attachment_type === 'object' ? (meta.name || 'Объект') : (meta.title || 'Задача');

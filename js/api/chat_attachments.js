@@ -61,3 +61,23 @@ window.openAttachment = function (type, metaJson) {
         }
     } catch (e) { console.warn('openAttachment error', e); }
 };
+
+// Загрузить видео (без сжатия) в photos
+export async function uploadChatVideo(file, chatId) {
+    const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+    const fileName = `chat/${chatId}/${Date.now()}.${ext}`;
+    const { error } = await db.storage.from('photos').upload(fileName, file, { contentType: file.type || 'video/mp4' });
+    if (error) throw error;
+    const { data } = db.storage.from('photos').getPublicUrl(fileName);
+    return data.publicUrl;
+}
+
+// Загрузить документ (PDF, Excel, Word, txt) в photos
+export async function uploadChatFile(file, chatId) {
+    const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+    const fileName = `chat/${chatId}/${Date.now()}_${(file.name || 'file').replace(/[^\w.\-]+/g, '_')}`;
+    const { error } = await db.storage.from('photos').upload(fileName, file, { contentType: file.type || 'application/octet-stream' });
+    if (error) throw error;
+    const { data } = db.storage.from('photos').getPublicUrl(fileName);
+    return data.publicUrl;
+}
