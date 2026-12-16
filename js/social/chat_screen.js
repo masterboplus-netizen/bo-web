@@ -1,0 +1,216 @@
+import { db } from '../api/supabase.js';
+import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId } from './api.js';
+import { MasterBossBrain } from '../brain/index.js';
+import { onPresenceChange, isUserOnline } from './presence.js';
+
+let currentChannel = null;
+
+function formatLastSeen(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return 'был(а) только что';
+    if (diff < 3600) return `был(а) ${Math.floor(diff/60)} мин назад`;
+    if (diff < 86400) return `был(а) ${Math.floor(diff/3600)} ч назад`;
+    return `был(а) ${d.toLocaleDateString('ru-RU')}`;
+}
+
+export async function renderChatScreen(container, chatId, ctx = {}) {
+    // ctx: { onBack: function }
+    }
+
+export async function renderChatScreen(container, chatId, ctx = {}) {
+    container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
+
+    const currentUserId = await getCurrentUserId();
+
+    if (currentChannel) {
+        currentChannel.unsubscribe();
+        currentChannel = null;
+    }
+
+    try {
+        const { data: chatInfo } = await db.from('chats').select('type, title').eq('id', chatId).single();
+        const chatType = chatInfo?.type || 'direct';
+        const isBotChat = chatType === 'bot';
+        const title = isBotChat ? 'Бо ассистент'
+            : chatType === 'group' ? (chatInfo?.title || 'Групповой чат')
+            : 'Личный чат';
+
+        const messages = await fetchMessages(chatId);
+        const appContent = document.getElementById('app-content');
+        if (appContent) {
+            appContent.style.padding = '0';
+            appContent.style.overflow = 'hidden';
+            appContent.style.height = 'calc(100vh - 80px)';
+            appContent.style.display = 'flex';
+            appContent.style.flexDirection = 'column';
+        }
+
+        let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
+            <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
+                <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
+                <div style="flex: 1;">
+                    <div style="font-weight: bold; font-size: 16px;">${title}</div>
+                    <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
+                </div>
+            </div>
+            <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px;">`;
+        if (messages.length === 0) {
+            html += '<div style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
+        } else {
+            messages.forEach(msg => {
+                const isUser = msg.sender_id === currentUserId;
+                const style = isUser
+                    ? 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;'
+                    : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
+                html += `<div style="${style}">${msg.text}</div>`;
+            });
+        }
+        html += `</div>
+            <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; padding: 12px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
+                <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </div>
+        </div>`;
+        container.innerHTML = html;
+
+        // Статус собеседника в шапке (только для direct)
+        if (chatType === 'direct') {
+            (async () => {
+                try {
+                    const { data: peerRow } = await db
+                        .from('chat_members')
+                        .select('profile_id, profiles!inner(id, last_seen)')
+                        .eq('chat_id', chatId)
+                        .neq('profile_id', currentUserId)
+                        .limit(1)
+                        .maybeSingle();
+                    const peerId = peerRow?.profile_id;
+                    const peerLastSeen = peerRow?.profiles?.last_seen || null;
+                    const statusEl = document.getElementById('chat-peer-status');
+                    if (statusEl && peerId) {
+                        const render = () => {
+                            if (isUserOnline(peerId)) statusEl.innerHTML = '<span style="color:#43C98B;">в сети</span>';
+                            else if (peerLastSeen) statusEl.textContent = formatLastSeen(peerLastSeen);
+                            else statusEl.textContent = '';
+                        };
+                        render();
+                        onPresenceChange(render);
+                    }
+                } catch (e) { console.warn('peer status error', e); }
+            })();
+        }
+
+        const history = document.getElementById('social-chat-history');
+        const input = document.getElementById('social-chat-input');
+        const btn = document.getElementById('social-chat-send');
+        history.scrollTop = history.scrollHeight;
+
+        currentChannel = db.channel('realtime-messages')
+            .on('postgres_changes', {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'messages',
+                filter: `chat_id=eq.${chatId}`
+            }, (payload) => {
+                const newMsg = payload.new;
+                const isUser = newMsg.sender_id === currentUserId;
+                const msgDiv = document.createElement('div');
+                msgDiv.style.cssText = isUser
+                    ? 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;'
+                    : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
+                msgDiv.textContent = newMsg.text;
+                history.appendChild(msgDiv);
+                history.scrollTop = history.scrollHeight;
+            })
+            .subscribe();
+
+        btn.onclick = async () => {
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            const msgDiv = document.createElement('div');
+            msgDiv.style.cssText = 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;';
+            msgDiv.textContent = text;
+            history.appendChild(msgDiv);
+            history.scrollTop = history.scrollHeight;
+            await sendMessageToDB(chatId, currentUserId, text);
+
+            if (!isBotChat) return; // для direct/group бот не отвечает
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'chat-loading';
+            loadingDiv.style.cssText = 'align-self: flex-start; color: var(--fg-dim); font-style: italic; padding: 10px;';
+            loadingDiv.textContent = 'Бо думает...';
+            history.appendChild(loadingDiv);
+            history.scrollTop = history.scrollHeight;
+
+            let botResponse = '';
+            let result = null;
+            try {
+                const historyData = await db.from('messages')
+                    .select('sender_id, text')
+                    .eq('chat_id', chatId)
+                    .order('created_at', { ascending: false })
+                    .limit(10);
+
+                const historyForBrain = historyData.data.reverse().map(m => ({
+                    role: m.sender_id === currentUserId ? 'user' : 'assistant',
+                    text: m.text
+                }));
+
+                result = await MasterBossBrain.handle(text, {
+                    tenant_id: 1,
+                    object_id: 1,
+                    room_id: 5,
+                    history: historyForBrain
+                });
+                document.getElementById('chat-loading')?.remove();
+
+                if (result.status === 'error') {
+                    botResponse = '⚠️ Ошибка: ' + (result.errors ? result.errors.join(', ') : 'Неизвестная ошибка');
+                } else if (result.results && result.results.length > 0) {
+                    botResponse = result.results.map(r => r.status === 'ok' ? '✅ ' + r.message : '⚠️ ' + r.message).join('<br>');
+                } else {
+                    botResponse = '🤔 Мозг не вернул действий.';
+                }
+            } catch (e) {
+                document.getElementById('chat-loading')?.remove();
+                botResponse = '❌ Ошибка связи с мозгом: ' + e.message;
+            }
+
+            const botDiv = document.createElement('div');
+            botDiv.style.cssText = 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
+            botDiv.innerHTML = botResponse;
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight;
+
+            if (result.results && result.results.some(r => r.is_navigation)) {
+                setTimeout(() => {
+                    if (window.closeChat) window.closeChat();
+                }, 500);
+            }
+
+            await sendMessageToDB(chatId, BOT_ID, botResponse);
+        };
+
+        window.closeChat = () => {
+            if (currentChannel) currentChannel.unsubscribe();
+            currentChannel = null;
+            currentChat = null;
+            const appContent = document.getElementById('app-content');
+            if (appContent) {
+                appContent.style.padding = '10px 20px 20px 20px';
+                appContent.style.overflow = 'auto';
+                appContent.style.height = 'auto';
+                appContent.style.display = 'block';
+            }
+            if (ctx.onBack) ctx.onBack();
+        };
+    } catch (e) {
+        container.innerHTML = `<div style="color: red; padding: 20px;">Ошибка загрузки: ${e.message}</div>`;
+    }
+}
