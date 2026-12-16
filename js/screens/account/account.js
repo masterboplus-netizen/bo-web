@@ -71,6 +71,7 @@ export function openAccountSection(id) {
         messenger: async () => { const { openMessengerSettings } = await import('./messenger.js'); openMessengerSettings(); },
         subscription:  'window.openAccountSubscription',
         help:          'window.openAccountHelp',
+        logout:             async () => { const { db } = await import('../../api/supabase.js'); await db.auth.signOut(); location.reload(); },
         danger:        'window.openAccountDanger',
     };
     const fn = map[id];
