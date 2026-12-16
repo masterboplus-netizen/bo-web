@@ -147,6 +147,7 @@ export function renderLogin(container) {
                         errorDiv.style.display = 'block';
                         errorDiv.style.color = '#2ecc71';
                         errorDiv.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту.';
+                        if (!isLoginMode) toggleLink.click();
                     }
                 } catch (err) {
                     errDiv.style.display = 'block';
