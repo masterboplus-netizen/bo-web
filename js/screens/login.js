@@ -31,6 +31,9 @@ export function renderLogin(container) {
                 </button>
             </div>
 
+                    <div id="login-password-confirm-wrapper" style="display: none; margin-bottom: 12px;">
+                        <input id="login-password-confirm" type="password" placeholder="Повторите пароль" style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                    </div>
                 <div id="login-name-wrapper" style="display: none;">
                     <input id="login-name" type="text" placeholder="Ваше имя" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 </div>
