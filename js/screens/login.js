@@ -16,7 +16,10 @@ export function renderLogin(container) {
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
 
                 <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
-                <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                <div style="position: relative; margin-bottom: 12px;">
+                <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px 44px 14px 14px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                <button type="button" id="login-toggle-password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--fg-dim); cursor: pointer; font-size: 18px; padding: 4px; line-height: 1;">👁</button>
+            </div>
 
                 <div id="login-name-wrapper" style="display: none;">
                     <input id="login-name" type="text" placeholder="Ваше имя" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
@@ -42,6 +45,15 @@ export function renderLogin(container) {
     const nameWrapper = document.getElementById('login-name-wrapper');
     const toggleText = document.getElementById('login-toggle-text');
     const toggleLink = document.getElementById('login-toggle-link');
+    const pwdInput = document.getElementById('login-password');
+    const togglePwdBtn = document.getElementById('login-toggle-password');
+    if (pwdInput && togglePwdBtn) {
+        togglePwdBtn.onclick = () => {
+            const isPwd = pwdInput.type === 'password';
+            pwdInput.type = isPwd ? 'text' : 'password';
+            togglePwdBtn.textContent = isPwd ? '🙈' : '👁';
+        };
+    }
     const submitBtn = document.getElementById('login-submit');
     const errorDiv = document.getElementById('login-error');
 
