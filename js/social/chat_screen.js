@@ -157,41 +157,45 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 html += renderMessageHtml(msg);
             });
         }
-        html += `</div>
-            if (isPendingForMe) {
-                html += `
-                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
-                    <button id="accept-request" style="flex:1; padding:12px; border-radius:12px; background:#2ecc71; color:#fff; border:none; font-weight:600; cursor:pointer;">Принять</button>
-                    <button id="block-request" style="flex:1; padding:12px; border-radius:12px; background:#e74c3c; color:#fff; border:none; font-weight:600; cursor:pointer;">Заблокировать</button>
-                </div>`;
-            } else if (blockedInDirect) {
-                html += `
-                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; color:var(--fg-dim); flex-shrink: 0;">
-                    Вы заблокированы этим пользователем
-                </div>`;
-            } else if (chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'blocked') {
-                html += `
-                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display:flex; gap:10px; align-items:center; flex-shrink:0;">
-                    <div style="flex:1; color:var(--fg-dim);">Вы заблокировали пользователя</div>
-                    <button id="unblock-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:var(--fg); border:none; cursor:pointer;">Разблокировать</button>
-                </div>`;
-            } else {
+        html += `</div>`;
+
+        const isPendingForMe = chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'pending';
+        if (chatType === 'direct' && isPendingForMe) {
+            html += `
+            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                <button id="accept-request" style="flex:1; padding:12px; border-radius:12px; background:#2ecc71; color:#fff; border:none; font-weight:600; cursor:pointer;">Принять</button>
+                <button id="block-request" style="flex:1; padding:12px; border-radius:12px; background:#e74c3c; color:#fff; border:none; font-weight:600; cursor:pointer;">Заблокировать</button>
+            </div>`;
+        } else if (chatType === 'direct' && blockedInDirect) {
+            html += `
+            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; color:var(--fg-dim); flex-shrink: 0;">
+                Вы заблокированы этим пользователем
+            </div>`;
+        } else if (chatType === 'direct' && chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'blocked') {
+            html += `
+            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display:flex; gap:10px; align-items:center; flex-shrink:0;">
+                <div style="flex:1; color:var(--fg-dim);">Вы заблокировали пользователя</div>
+                <button id="unblock-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:var(--fg); border:none; cursor:pointer;">Разблокировать</button>
+            </div>`;
+        } else {
+            html += `
             <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
                 <button id="social-chat-attach" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">📎</button>
                 <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; padding: 12px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
                 <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
-            </div>
-            
-            if (chatType === 'group') {
-                html += `
-                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; flex-shrink:0;">
-                    <button id="leave-group-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:#e74c3c; border:none; cursor:pointer;">Выйти из группы</button>
-                </div>`;
-            }
-}
             </div>`;
+        }
+
+        if (chatType === 'group') {
+            html += `
+            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; flex-shrink:0;">
+                <button id="leave-group-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:#e74c3c; border:none; cursor:pointer;">Выйти из группы</button>
+            </div>`;
+        }
+
+        html += `</div>`;
 
         container.innerHTML = html;
 
