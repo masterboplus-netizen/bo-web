@@ -58,7 +58,7 @@ export async function openMessengerSettings() {
                     settings[cb.getAttribute('data-key')] = cb.checked;
                 });
                 await saveMessengerSettings(profile.id, settings);
-                window.showToast?.('Настройки мессенджера сохранены');
+                window.showToast?.('✅ Настройки мессенджера сохранены');
                 btn.disabled = false; btn.textContent = 'Сохранить';
             } catch (e) {
                 alert('Ошибка: ' + e.message);
