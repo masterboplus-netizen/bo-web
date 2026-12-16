@@ -163,3 +163,29 @@ export async function fetchRefPositions() {
     if (error) throw error;
     return data || [];
 }
+
+// ===== НАСТРОЙКИ МЕССЕНДЖЕРА / ПОИСКА =====
+export const MESSENGER_SETTINGS_KEYS = [
+    'show_online', 'notify_messages',
+    'search_name', 'search_city', 'search_position',
+    'search_skills', 'search_company', 'search_username',
+];
+
+export async function fetchMessengerSettings(profileId) {
+    const { data, error } = await db
+        .from('profiles')
+        .select(MESSENGER_SETTINGS_KEYS.join(','))
+        .eq('id', profileId)
+        .single();
+    if (error) throw error;
+    return data || {};
+}
+
+export async function saveMessengerSettings(profileId, settings) {
+    const { error } = await db
+        .from('profiles')
+        .update(settings)
+        .eq('id', profileId);
+    if (error) throw error;
+    return true;
+}
