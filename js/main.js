@@ -26,7 +26,8 @@ import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
 import { initAssistantCapsule } from './ui/assistant_capsule.js';
-import { initPresence } from './social/presence.js'; 
+import { initPresence } from './social/presence.js';
+import { initPush } from './api/push.js'; 
 import './brain/index.js';
 import { initMainWidgets } from './ui/main_widgets.js';
 import './screens/menu_settings.js';
@@ -211,6 +212,7 @@ async function startApp() {
     window.renderMainMenu();
 
     try { initPresence(); } catch (e) { console.error('Presence init error:', e); }
+    try { initPush(); } catch (e) { console.error('Push init error:', e); }
 
     setTimeout(() => {
         try { initFloatingMenu(); } catch(e) { console.error('Ошибка виджета:', e); }
