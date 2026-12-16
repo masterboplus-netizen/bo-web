@@ -40,7 +40,7 @@ export function renderInviteScreen(container, objectId) {
                 <button id="copy-link-btn" style="width: 100%; padding: 10px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">Скопировать ссылку</button>
             </div>
 
-            <button onclick="window.history.back()" style="margin-top: 20px; width: 100%; padding: 12px; background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">Назад</button>
+            <button onclick="window.openObject('${objectId}')" style="margin-top: 20px; width: 100%; padding: 12px; background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;">Назад</button>
         </div>
     `;
 
