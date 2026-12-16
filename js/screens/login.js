@@ -43,7 +43,7 @@ export function renderLogin(container) {
 <p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0 0 10px 0;">
                         <a href="#" id="login-forgot-link" style="color: var(--fg-dim); text-decoration: none; font-size: 13px;">Забыли пароль?</a>
                     </p>
-                                        <span id="login-toggle-text">Нет аккаунта?</span> 
+                                         
                     <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
                 </p>
             </div>
@@ -114,7 +114,7 @@ export function renderLogin(container) {
         isLoginMode = !isLoginMode;
 
         nameWrapper.style.display = isLoginMode ? 'none' : 'block';
-        toggleText.textContent = isLoginMode ? 'Нет аккаунта?' : 'Уже есть аккаунт?';
+        toggleText.textContent = '';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
         submitBtn.textContent = isLoginMode ? 'Войти' : 'Зарегистрироваться';
         errorDiv.style.display = 'none';
