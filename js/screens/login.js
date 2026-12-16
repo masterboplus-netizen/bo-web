@@ -248,3 +248,60 @@ export function renderLogin(container) {
         }
     });
 }
+
+// ===== ЭКРАН "НОВЫЙ ПАРОЛЬ" (после перехода по ссылке из письма) =====
+export function renderNewPasswordScreen(container) {
+    container.innerHTML = `
+        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box;">
+            <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                <div style="text-align: center; font-size: 18px; font-weight: 700; color: var(--fg); margin-bottom: 16px;">Новый пароль</div>
+                <input id="new-password" type="password" placeholder="Новый пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                <input id="new-password-confirm" type="password" placeholder="Повторите пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                <div id="new-password-error" style="color: #ff453a; font-size: 14px; margin-bottom: 15px; text-align: center; display: none; line-height: 1.4;"></div>
+                <button id="new-password-submit" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;">Сохранить</button>
+            </div>
+        </div>
+    `;
+
+    const pwd = document.getElementById('new-password');
+    const confirm = document.getElementById('new-password-confirm');
+    const errDiv = document.getElementById('new-password-error');
+    const submitBtn = document.getElementById('new-password-submit');
+
+    submitBtn.onclick = async () => {
+        const password = pwd.value;
+        const confirmPassword = confirm.value;
+        if (!password || password.length < 6) {
+            errDiv.style.display = 'block';
+            errDiv.textContent = 'Пароль должен быть не менее 6 символов';
+            return;
+        }
+        if (password !== confirmPassword) {
+            errDiv.style.display = 'block';
+            errDiv.textContent = 'Пароли не совпадают';
+            return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Сохранение...';
+        errDiv.style.display = 'none';
+        try {
+            const { error } = await db.auth.updateUser({ password });
+            if (error) throw error;
+            // очищаем URL от токена
+            history.replaceState(null, '', window.location.pathname);
+            // показываем экран входа с сообщением
+            renderLogin(container);
+            const errorDiv = document.getElementById('login-error');
+            if (errorDiv) {
+                errorDiv.style.display = 'block';
+                errorDiv.style.color = '#2ecc71';
+                errorDiv.textContent = 'Пароль изменён. Войдите с новым паролем.';
+            }
+        } catch (err) {
+            errDiv.style.display = 'block';
+            errDiv.textContent = 'Ошибка: ' + (err.message || err);
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Сохранить';
+        }
+    };
+}

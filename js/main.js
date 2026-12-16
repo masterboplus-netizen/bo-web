@@ -20,7 +20,7 @@ window.toggleTheme = function() {
 import { startClock } from './api/date_utils.js';
 import { db } from './api/supabase.js';
 import { getCurrentUser, onAuthStateChange } from './api/auth.js';
-import { renderLogin } from './screens/login.js';
+import { renderLogin, renderNewPasswordScreen } from './screens/login.js';
 import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
@@ -174,6 +174,17 @@ window.openAccount = async function() {
 window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
+    // Проверка: переход по ссылке сброса пароля
+    const _hash = window.location.hash || '';
+    const _search = window.location.search || '';
+    const _isRecovery = _hash.includes('type=recovery') || _search.includes('type=recovery');
+    if (_isRecovery) {
+        const _c = document.getElementById('app-content');
+        if (_c) renderNewPasswordScreen(_c);
+        window.hideSplash();
+        return;
+    }
+
     console.log('🔥 startApp() начал выполняться');
     
     // ЗАЩИТА ОТ ЗАВИСАНИЯ (если база не отвечает, запускаем через 5 сек)
