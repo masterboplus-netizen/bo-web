@@ -83,9 +83,9 @@ export function renderLogin(container) {
 
             // Модалка
             const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px;';
+            overlay.style.cssText = 'position:fixed; left:0; right:0; top:0; height:100dvh; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px; padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box; overflow-y:auto;';
             overlay.innerHTML = `
-                <div style="width:100%; max-width:400px; background:var(--bg2); border-radius:16px; padding:20px; box-sizing:border-box; border:1px solid var(--bg3);">
+                <div style="width:100%; max-width:400px; max-height:calc(100dvh - 40px); overflow-y:auto; background:var(--bg2); border-radius:16px; padding:20px; box-sizing:border-box; border:1px solid var(--bg3);">
                     <div style="font-size:17px; font-weight:700; color:var(--fg); margin-bottom:12px;">Восстановление пароля</div>
                     <div style="font-size:13px; color:var(--fg-dim); margin-bottom:14px; line-height:1.4;">Введите email, на который зарегистрирован аккаунт. Мы отправим ссылку для сброса пароля.</div>
                     <input id="forgot-email" type="email" placeholder="Email" value="${prefEmail.replace(/"/g, '&quot;')}" style="width:100%; padding:12px 14px; margin-bottom:12px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); box-sizing:border-box; font-size:15px; outline:none;">
@@ -97,8 +97,22 @@ export function renderLogin(container) {
                 </div>
             `;
             document.body.appendChild(overlay);
+            if (window.visualViewport) {
+                const vv = window.visualViewport;
+                const sync = () => {
+                    overlay.style.height = vv.height + 'px';
+                    overlay.style.top = vv.offsetTop + 'px';
+                };
+                vv.addEventListener('resize', sync);
+                vv.addEventListener('scroll', sync);
+                overlay._vvCleanup = () => {
+                    vv.removeEventListener('resize', sync);
+                    vv.removeEventListener('scroll', sync);
+                };
+                sync();
+            }
 
-            const close = () => overlay.remove();
+            const close = () => { if (overlay._vvCleanup) overlay._vvCleanup(); overlay.remove(); };
             overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
             overlay.querySelector('#forgot-cancel').onclick = close;
 
