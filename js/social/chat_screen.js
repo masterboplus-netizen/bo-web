@@ -1,5 +1,5 @@
 import { db } from '../api/supabase.js';
-import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId } from './api.js';
+import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, getChatRequestStatus, isBlockedInDirect } from './api.js';
 import { MasterBossBrain } from '../brain/index.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
 import { uploadChatImage, uploadChatVideo, uploadChatFile, buildObjectCard, buildTaskCard } from '../api/chat_attachments.js';
@@ -121,6 +121,12 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             : 'Личный чат';
 
         const messages = await fetchMessages(chatId);
+        let chatRequestState = null;
+        let blockedInDirect = false;
+        if (chatType === 'direct') {
+            try { chatRequestState = await getChatRequestStatus(chatId); } catch (e) {}
+            try { blockedInDirect = await isBlockedInDirect(chatId); } catch (e) {}
+        }
         const appContent = document.getElementById('app-content');
         if (appContent) {
             appContent.style.padding = '0 0 90px 0';
@@ -152,6 +158,24 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             });
         }
         html += `</div>
+            if (isPendingForMe) {
+                html += `
+                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                    <button id="accept-request" style="flex:1; padding:12px; border-radius:12px; background:#2ecc71; color:#fff; border:none; font-weight:600; cursor:pointer;">Принять</button>
+                    <button id="block-request" style="flex:1; padding:12px; border-radius:12px; background:#e74c3c; color:#fff; border:none; font-weight:600; cursor:pointer;">Заблокировать</button>
+                </div>`;
+            } else if (blockedInDirect) {
+                html += `
+                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; color:var(--fg-dim); flex-shrink: 0;">
+                    Вы заблокированы этим пользователем
+                </div>`;
+            } else if (chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'blocked') {
+                html += `
+                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display:flex; gap:10px; align-items:center; flex-shrink:0;">
+                    <div style="flex:1; color:var(--fg-dim);">Вы заблокировали пользователя</div>
+                    <button id="unblock-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:var(--fg); border:none; cursor:pointer;">Разблокировать</button>
+                </div>`;
+            } else {
             <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
                 <button id="social-chat-attach" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">📎</button>
                 <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; padding: 12px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
@@ -159,7 +183,16 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
             </div>
-        </div>`;
+            
+            if (chatType === 'group') {
+                html += `
+                <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; flex-shrink:0;">
+                    <button id="leave-group-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:#e74c3c; border:none; cursor:pointer;">Выйти из группы</button>
+                </div>`;
+            }
+}
+            </div>`;
+
         container.innerHTML = html;
 
         // Статус собеседника в шапке (только для direct)
@@ -194,7 +227,17 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         const btn = document.getElementById('social-chat-send');
         const attachBtn = document.getElementById('social-chat-attach');
         if (attachBtn) attachBtn.onclick = () => openAttachSheet(chatId, currentUserId, history);
-        history.scrollTop = history.scrollHeight;
+        if (history) history.scrollTop = history.scrollHeight;
+
+        // Кнопки запроса / блокировки / выхода из группы
+        const acceptBtn = document.getElementById('accept-request');
+        const blockBtn = document.getElementById('block-request');
+        const unblockBtn = document.getElementById('unblock-btn');
+        const leaveGroupBtn = document.getElementById('leave-group-btn');
+        if (acceptBtn) acceptBtn.onclick = async () => { await acceptChatRequest(chatId); renderChatScreen(container, chatId, ctx); };
+        if (blockBtn) blockBtn.onclick = async () => { await blockUser(chatId, chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
+        if (unblockBtn) unblockBtn.onclick = async () => { await unblockUser(chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
+        if (leaveGroupBtn) leaveGroupBtn.onclick = async () => { await leaveGroup(chatId); window.closeChat(); };
 
         currentChannel = db.channel('realtime-messages')
             .on('postgres_changes', {
@@ -212,7 +255,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             })
             .subscribe();
 
-        btn.onclick = async () => {
+        if (btn && input) btn.onclick = async () => {
             const text = input.value.trim();
             if (!text) return;
             input.value = '';
