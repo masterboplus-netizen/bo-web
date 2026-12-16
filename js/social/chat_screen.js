@@ -38,9 +38,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         if (appContent) {
             appContent.style.padding = '0';
             appContent.style.overflow = 'hidden';
-            appContent.style.height = 'calc(100dvh - 80px - 90px)';
+            appContent.style.height = 'calc(100vh - 80px - 90px)';
+            appContent.style.maxHeight = 'calc(100vh - 80px - 90px)';
             appContent.style.display = 'flex';
             appContent.style.flexDirection = 'column';
+            appContent.style.boxSizing = 'border-box';
         }
 
         let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
@@ -51,7 +53,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
                 </div>
             </div>
-            <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px 15px 100px 15px; display: flex; flex-direction: column; gap: 10px;">`;
+            <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
             html += '<div style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
         } else {
