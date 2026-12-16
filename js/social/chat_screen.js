@@ -196,8 +196,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         window.closeChat = () => {
             if (currentChannel) currentChannel.unsubscribe();
             currentChannel = null;
-            currentChat = null;
-            const appContent = document.getElementById('app-content');
+                const appContent = document.getElementById('app-content');
             if (appContent) {
                 appContent.style.padding = '10px 20px 20px 20px';
                 appContent.style.overflow = 'auto';

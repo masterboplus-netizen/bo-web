@@ -9,3 +9,5 @@ export function renderSocialScreen() {
         console.error('[Social] Контейнер #content не найден');
     }
 }
+
+if (typeof window !== 'undefined') window.renderSocialScreen = renderSocialScreen;
