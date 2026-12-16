@@ -36,15 +36,15 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         const messages = await fetchMessages(chatId);
         const appContent = document.getElementById('app-content');
         if (appContent) {
-            appContent.style.padding = '0';
+            appContent.style.padding = '0 0 90px 0';
             appContent.style.overflow = 'hidden';
-            appContent.style.height = 'calc(100vh - 80px - 90px)';
-            appContent.style.maxHeight = 'calc(100vh - 80px - 90px)';
             appContent.style.display = 'flex';
             appContent.style.flexDirection = 'column';
             appContent.style.boxSizing = 'border-box';
-            appContent.style.flexGrow = '0';
-            appContent.style.flexShrink = '0';
+            // flex-grow остаётся 1 — #app-content занимает всё пространство между шапкой и низом,
+            // а padding-bottom 90px уводит чат из-под навигации
+            appContent.style.flexGrow = '1';
+            appContent.style.flexShrink = '1';
             appContent.style.flexBasis = 'auto';
         }
 
