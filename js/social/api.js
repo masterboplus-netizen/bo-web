@@ -128,3 +128,93 @@ export async function createGroupChat(title, memberIds) {
 }
 
 export { searchUsers, searchUsersSmart };
+
+// ===== ЗАПРОСЫ НА ОБЩЕНИЕ / БЛОКИРОВКА / ВЫХОД ИЗ ГРУППЫ =====
+
+// Принять запрос на общение (я — to_user)
+export async function acceptChatRequest(chatId) {
+    const { error } = await db
+        .from('chat_requests')
+        .update({ status: 'accepted', updated_at: new Date().toISOString() })
+        .eq('chat_id', chatId)
+        .eq('to_user', (await getCurrentUserId()));
+    if (error) throw error;
+}
+
+// Отклонить запрос (я — to_user)
+export async function declineChatRequest(chatId) {
+    const { error } = await db
+        .from('chat_requests')
+        .update({ status: 'declined', updated_at: new Date().toISOString() })
+        .eq('chat_id', chatId)
+        .eq('to_user', (await getCurrentUserId()));
+    if (error) throw error;
+}
+
+// Заблокировать пользователя (я — blocker, blockedId — кого блокирую)
+export async function blockUser(chatId, blockedId) {
+    const me = await getCurrentUserId();
+    if (!me || !blockedId || me === blockedId) return;
+    const { error: e1 } = await db
+        .from('blocked_users')
+        .insert([{ blocker_id: me, blocked_id: blockedId }]);
+    if (e1 && !String(e1.message || '').includes('duplicate')) throw e1;
+
+    // если есть запрос в этом чате — помечаем blocked
+    await db
+        .from('chat_requests')
+        .update({ status: 'blocked', updated_at: new Date().toISOString() })
+        .eq('chat_id', chatId)
+        .eq('to_user', me);
+}
+
+// Разблокировать пользователя
+export async function unblockUser(blockedId) {
+    const me = await getCurrentUserId();
+    if (!me || !blockedId) return;
+    const { error } = await db
+        .from('blocked_users')
+        .delete()
+        .eq('blocker_id', me)
+        .eq('blocked_id', blockedId);
+    if (error) throw error;
+}
+
+// Выйти из группы (удалить себя из chat_members)
+export async function leaveGroup(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .delete()
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
+}
+
+// Получить статус запроса для чата (для текущего пользователя)
+export async function getChatRequestStatus(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return null;
+    const { data, error } = await db
+        .from('chat_requests')
+        .select('*')
+        .eq('chat_id', chatId)
+        .or(`from_user.eq.${me},to_user.eq.${me}`)
+        .limit(1)
+        .maybeSingle();
+    if (error) return null;
+    return data;
+}
+
+// Проверить, заблокирован ли я собеседником в этом direct-чате
+export async function isBlockedInDirect(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return false;
+    const { data, error } = await db.rpc('is_blocked_in_direct', {
+        p_chat_id: chatId,
+        p_sender_id: me,
+    });
+    if (error) return false;
+    return !!data;
+}
