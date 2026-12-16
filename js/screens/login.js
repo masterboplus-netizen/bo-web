@@ -76,34 +76,69 @@ export function renderLogin(container) {
 
     const forgotLink = document.getElementById('login-forgot-link');
     if (forgotLink) {
-        forgotLink.addEventListener('click', async (e) => {
+        forgotLink.addEventListener('click', (e) => {
             e.preventDefault();
-            const email = document.getElementById('login-email')?.value?.trim();
-            if (!email) {
-                if (errorDiv) {
-                    errorDiv.style.display = 'block';
-                    errorDiv.style.color = '#ff453a';
-                    errorDiv.textContent = 'Введите email, чтобы восстановить пароль';
+            // Префилл email из формы входа
+            const prefEmail = document.getElementById('login-email')?.value?.trim() || '';
+
+            // Модалка
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px;';
+            overlay.innerHTML = `
+                <div style="width:100%; max-width:400px; background:var(--bg2); border-radius:16px; padding:20px; box-sizing:border-box; border:1px solid var(--bg3);">
+                    <div style="font-size:17px; font-weight:700; color:var(--fg); margin-bottom:12px;">Восстановление пароля</div>
+                    <div style="font-size:13px; color:var(--fg-dim); margin-bottom:14px; line-height:1.4;">Введите email, на который зарегистрирован аккаунт. Мы отправим ссылку для сброса пароля.</div>
+                    <input id="forgot-email" type="email" placeholder="Email" value="${prefEmail.replace(/"/g, '&quot;')}" style="width:100%; padding:12px 14px; margin-bottom:12px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg3); color:var(--fg); box-sizing:border-box; font-size:15px; outline:none;">
+                    <div id="forgot-error" style="color:#ff453a; font-size:13px; margin-bottom:12px; display:none; line-height:1.4;"></div>
+                    <div style="display:flex; gap:10px;">
+                        <button id="forgot-cancel" type="button" style="flex:1; padding:12px; border-radius:10px; background:var(--bg3); color:var(--fg); border:none; font-size:15px; cursor:pointer;">Отмена</button>
+                        <button id="forgot-submit" type="button" style="flex:1; padding:12px; border-radius:10px; background:var(--accent); color:#fff; border:none; font-size:15px; font-weight:600; cursor:pointer;">Отправить</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            const close = () => overlay.remove();
+            overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
+            overlay.querySelector('#forgot-cancel').onclick = close;
+
+            const input = overlay.querySelector('#forgot-email');
+            const errDiv = overlay.querySelector('#forgot-error');
+            const submitBtn = overlay.querySelector('#forgot-submit');
+
+            submitBtn.onclick = async () => {
+                const email = input.value.trim();
+                if (!email) {
+                    errDiv.style.display = 'block';
+                    errDiv.textContent = 'Введите email';
+                    return;
                 }
-                return;
-            }
-            try {
-                const { error } = await db.auth.resetPasswordForEmail(email, {
-                    redirectTo: window.location.origin + window.location.pathname
-                });
-                if (error) throw error;
-                if (errorDiv) {
-                    errorDiv.style.display = 'block';
-                    errorDiv.style.color = '#2ecc71';
-                    errorDiv.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту.';
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Отправка...';
+                errDiv.style.display = 'none';
+                try {
+                    const { error } = await db.auth.resetPasswordForEmail(email, {
+                        redirectTo: window.location.origin + window.location.pathname
+                    });
+                    if (error) throw error;
+                    close();
+                    if (errorDiv) {
+                        errorDiv.style.display = 'block';
+                        errorDiv.style.color = '#2ecc71';
+                        errorDiv.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту.';
+                    }
+                } catch (err) {
+                    errDiv.style.display = 'block';
+                    errDiv.textContent = 'Ошибка: ' + (err.message || err);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Отправить';
                 }
-            } catch (err) {
-                if (errorDiv) {
-                    errorDiv.style.display = 'block';
-                    errorDiv.style.color = '#ff453a';
-                    errorDiv.textContent = 'Ошибка: ' + (err.message || err);
-                }
-            }
+            };
+
+            input.focus();
+            input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Enter') submitBtn.click();
+            });
         });
     }
 
