@@ -15,7 +15,8 @@ export function renderLogin(container) {
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
 
-                <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                <div id="login-mode-title" style="text-align:center; font-size:18px; font-weight:700; color:var(--fg); margin-bottom:16px;">Вход</div>
+                    <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 <div style="position: relative; margin-bottom: 12px;">
                 <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px 44px 14px 14px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 <button type="button" id="login-toggle-password" aria-label="Показать пароль" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--fg-dim); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
@@ -172,6 +173,8 @@ export function renderLogin(container) {
         toggleText.textContent = '';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
         submitBtn.textContent = isLoginMode ? 'Войти' : 'Зарегистрироваться';
+        const modeTitle = document.getElementById('login-mode-title');
+        if (modeTitle) modeTitle.textContent = isLoginMode ? 'Вход' : 'Регистрация';
         errorDiv.style.display = 'none';
     });
 
