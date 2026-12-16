@@ -16,10 +16,6 @@ function formatLastSeen(iso) {
 }
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
-    // ctx: { onBack: function }
-    }
-
-export async function renderChatScreen(container, chatId, ctx = {}) {
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
     const currentUserId = await getCurrentUserId();
