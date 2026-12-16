@@ -40,7 +40,10 @@ export function renderLogin(container) {
                 <button id="login-submit" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: opacity 0.2s;">Войти</button>
 
                 <p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0;">
-                    <span id="login-toggle-text">Нет аккаунта?</span> 
+<p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0 0 10px 0;">
+                        <a href="#" id="login-forgot-link" style="color: var(--fg-dim); text-decoration: none; font-size: 13px;">Забыли пароль?</a>
+                    </p>
+                                        <span id="login-toggle-text">Нет аккаунта?</span> 
                     <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
                 </p>
             </div>
@@ -72,6 +75,39 @@ export function renderLogin(container) {
     }
     const submitBtn = document.getElementById('login-submit');
     const errorDiv = document.getElementById('login-error');
+
+    const forgotLink = document.getElementById('login-forgot-link');
+    if (forgotLink) {
+        forgotLink.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email')?.value?.trim();
+            if (!email) {
+                if (errorDiv) {
+                    errorDiv.style.display = 'block';
+                    errorDiv.style.color = '#ff453a';
+                    errorDiv.textContent = 'Введите email, чтобы восстановить пароль';
+                }
+                return;
+            }
+            try {
+                const { error } = await db.auth.resetPasswordForEmail(email, {
+                    redirectTo: window.location.origin + window.location.pathname
+                });
+                if (error) throw error;
+                if (errorDiv) {
+                    errorDiv.style.display = 'block';
+                    errorDiv.style.color = '#2ecc71';
+                    errorDiv.textContent = 'Письмо отправлено на ' + email + '. Проверьте почту.';
+                }
+            } catch (err) {
+                if (errorDiv) {
+                    errorDiv.style.display = 'block';
+                    errorDiv.style.color = '#ff453a';
+                    errorDiv.textContent = 'Ошибка: ' + (err.message || err);
+                }
+            }
+        });
+    }
 
     toggleLink.addEventListener('click', (e) => {
         e.preventDefault();
