@@ -61,7 +61,7 @@ export async function openObject(objectId) {
                 </button>
             </div>
 
-            <div style="padding: 15px 10px 20px 10px; max-width: 100%; margin: 0 auto;">
+            <div style="padding: 15px 10px 140px 10px; max-width: 100%; margin: 0 auto;">
                 <div style="background: var(--bg2); border-radius: 16px; padding: 20px; margin-bottom: 20px; width: 100%; box-sizing: border-box; border: 1px solid var(--bg3); box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
                     <div style="margin-bottom: 15px;">
                         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
@@ -105,10 +105,9 @@ export async function openObject(objectId) {
                                 <div style="font-size:12px; color:var(--fg-dim);">${roleBadge}${posName ? ' · ' + posName : ''}</div>
                             </div>
                             ${isOwner ? `
-                                <select data-member-uid="${m.user_id}" style="background:var(--bg3); color:var(--fg); border:1px solid var(--border); border-radius:8px; font-size:12px; padding:4px 6px; max-width:130px;">
-                                    <option value="">Без должности</option>
-                                    ${(refPositions || []).map(p => `<option value="${p.id}" ${Number(m.position_id) === Number(p.id) ? 'selected' : ''}>${p.name}</option>`).join('')}
-                                </select>
+                                <button data-member-uid="${m.user_id}" data-current-pos="${m.position_id || ''}" style="background:var(--bg3); color:var(--fg); border:1px solid var(--border); border-radius:8px; font-size:12px; padding:6px 10px; cursor:pointer; max-width:140px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    ${posName || 'Без должности'} ▾
+                                </button>
                             ` : ''}
                         </div>`;
                     }).join('') : '<div style="color:var(--fg-dim); font-size:13px;">Участников пока нет</div>'}
@@ -118,12 +117,15 @@ export async function openObject(objectId) {
         container.innerHTML = html;
 
         // Обработчики смены должности (только для владельца)
-        container.querySelectorAll('select[data-member-uid]').forEach(sel => {
-            sel.addEventListener('change', async () => {
-                const uid = sel.getAttribute('data-member-uid');
-                const val = sel.value ? Number(sel.value) : null;
+        container.querySelectorAll('button[data-member-uid]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const uid = btn.getAttribute('data-member-uid');
+                const currentPos = btn.getAttribute('data-current-pos');
+                const { openPositionPicker } = await import('../modals/position_picker.js');
+                const chosen = await openPositionPicker(refPositions, currentPos);
+                if (chosen === undefined) return;
                 try {
-                    await updateMemberPosition(obj.id, uid, val);
+                    await updateMemberPosition(obj.id, uid, chosen ? Number(chosen) : null);
                     window.showToast?.('Должность обновлена');
                     openObject(obj.id);
                 } catch (e) {
