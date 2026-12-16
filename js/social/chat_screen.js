@@ -144,10 +144,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
-                <div style="flex: 1;">
-                    <div style="font-weight: bold; font-size: 16px;">${title}</div>
-                    <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
-                </div>
+                    <div id="chat-peer-avatar" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600;"></div>
+                    <div style="flex: 1; min-width:0;">
+                        <div id="chat-peer-name" style="font-weight: bold; font-size: 16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+                        <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
+                    </div>
             </div>
             <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
@@ -205,14 +206,30 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 try {
                     const { data: peerRow } = await db
                         .from('chat_members')
-                        .select('profile_id, profiles!inner(id, last_seen)')
+                        .select('profile_id, profiles!inner(id, last_seen, first_name, last_name, username, avatar_url)')
                         .eq('chat_id', chatId)
                         .neq('profile_id', currentUserId)
                         .limit(1)
                         .maybeSingle();
+                    const peer = peerRow?.profiles || null;
                     const peerId = peerRow?.profile_id;
-                    const peerLastSeen = peerRow?.profiles?.last_seen || null;
+                    const peerLastSeen = peer?.last_seen || null;
                     const statusEl = document.getElementById('chat-peer-status');
+                    const nameEl = document.getElementById('chat-peer-name');
+                    const avatarEl = document.getElementById('chat-peer-avatar');
+                    if (peer) {
+                        const fullName = [peer.first_name, peer.last_name].filter(Boolean).join(' ').trim();
+                        const displayName = fullName || peer.username || 'Пользователь';
+                        if (nameEl) nameEl.textContent = displayName;
+                        if (avatarEl) {
+                            if (peer.avatar_url) {
+                                avatarEl.innerHTML = `<img src="${peer.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`;
+                            } else {
+                                avatarEl.textContent = (displayName[0] || '?').toUpperCase();
+                            }
+                            avatarEl.style.display = 'flex';
+                        }
+                    }
                     if (statusEl && peerId) {
                         const render = () => {
                             if (isUserOnline(peerId)) statusEl.innerHTML = '<span style="color:#43C98B;">в сети</span>';
