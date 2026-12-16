@@ -39,13 +39,11 @@ export function renderLogin(container) {
 
                 <button id="login-submit" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px; transition: opacity 0.2s;">Войти</button>
 
-                <p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0;">
-<p style="text-align: center; color: var(--fg-dim); font-size: 14px; margin: 0 0 10px 0;">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; margin: 0;">
                         <a href="#" id="login-forgot-link" style="color: var(--fg-dim); text-decoration: none; font-size: 13px;">Забыли пароль?</a>
-                    </p>
-                                         
-                    <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
-                </p>
+                        <span style="color: var(--fg-dim); opacity: 0.5;">·</span>
+                        <a href="#" id="login-toggle-link" style="color: var(--accent); text-decoration: none; font-weight: 500;">Зарегистрироваться</a>
+                    </div>
             </div>
 
             <div style="position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; font-size: 12px; color: var(--fg-dim); opacity: 0.6;">
