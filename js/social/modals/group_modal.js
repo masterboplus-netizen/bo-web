@@ -4,7 +4,7 @@ function openNewGroupModal(container) {
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:flex-end; justify-content:center;';
     overlay.innerHTML = `
-      <div style="width:100%; max-width:560px; background:var(--bg2); border-radius:20px 20px 0 0; padding:16px; color:var(--fg); max-height:80vh; display:flex; flex-direction:column;">
+      <div style="width:100%; max-width:560px; background:var(--bg2); border-radius:20px 20px 0 0; padding:16px; color:var(--fg); max-height:70vh; display:flex; flex-direction:column; overflow-y:auto; padding-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div style="font-size:17px; font-weight:700;">Новая группа</div>
           <button id="ng-close" style="background:none; border:none; color:var(--fg-dim); font-size:22px; cursor:pointer;">×</button>
@@ -13,7 +13,7 @@ function openNewGroupModal(container) {
         <input id="ng-search" placeholder="Поиск участников..." autocomplete="off" style="width:100%; box-sizing:border-box; padding:12px 14px; background:var(--bg3); color:var(--fg); border:1px solid var(--bg3); border-radius:12px; font-size:15px; outline:none; margin-bottom:10px;">
         <div id="ng-selected" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
         <div id="ng-results" style="overflow-y:auto; flex:1; margin-bottom:10px;"></div>
-        <button id="ng-create" style="background:var(--accent); color:white; border:none; border-radius:12px; padding:12px; font-size:15px; font-weight:600; cursor:pointer;">Создать группу</button>
+        <button id="ng-create" style="background:var(--accent); color:white; border:none; border-radius:12px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; position:sticky; bottom:0; margin-top:8px;">Создать группу</button>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -75,7 +75,7 @@ function openNewGroupModal(container) {
     overlay.querySelector('#ng-create').onclick = async () => {
         const title = overlay.querySelector('#ng-title').value.trim();
         const memberIds = [...selected.keys()];
-        if (!memberIds.length) { alert('Выберите хотя бы одного участника'); return; }
+        // участники не обязательны — можно создать группу и добавить позже
         try {
             const chatId = await createGroupChat(title, memberIds);
             overlay.remove();
