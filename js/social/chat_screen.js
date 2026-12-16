@@ -2,8 +2,29 @@ import { db } from '../api/supabase.js';
 import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId } from './api.js';
 import { MasterBossBrain } from '../brain/index.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
+import { uploadChatImage, buildObjectCard, buildTaskCard } from '../api/chat_attachments.js';
 
 let currentChannel = null;
+
+
+function renderMessageHtml(msg) {
+    const isUser = msg.sender_id === window.__chatCurrentUserId;
+    const style = isUser
+        ? 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;'
+        : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
+
+    if (msg.attachment_type === 'image' && msg.attachment_url) {
+        return `<div style="${style}; padding: 6px;"><img src="${msg.attachment_url}" style="max-width: 220px; border-radius: 10px; display:block; cursor:pointer;" onclick="window.open('${msg.attachment_url}','_blank')"></div>`;
+    }
+    if (msg.attachment_type === 'object' || msg.attachment_type === 'task') {
+        const meta = typeof msg.attachment_meta === 'string' ? JSON.parse(msg.attachment_meta) : (msg.attachment_meta || {});
+        const title = msg.attachment_type === 'object' ? (meta.name || 'Объект') : (meta.title || 'Задача');
+        const icon = msg.attachment_type === 'object' ? '🏠' : '📋';
+        const metaJson = JSON.stringify(meta).replace(/"/g, '&quot;');
+        return `<div style="${style}; cursor:pointer;" onclick="window.openAttachment('${msg.attachment_type}', '${metaJson}')"><div style="font-size:12px; opacity:.75; margin-bottom:2px;">${icon} ${msg.attachment_type === 'object' ? 'Объект' : 'Задача'}</div><div style="font-weight:600;">${title}</div></div>`;
+    }
+    return `<div style="${style}">${msg.text || ''}</div>`;
+}
 
 function formatLastSeen(iso) {
     if (!iso) return '';
@@ -19,6 +40,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
     const currentUserId = await getCurrentUserId();
+    window.__chatCurrentUserId = currentUserId;
 
     if (currentChannel) {
         currentChannel.unsubscribe();
@@ -61,15 +83,12 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             html += '<div style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
         } else {
             messages.forEach(msg => {
-                const isUser = msg.sender_id === currentUserId;
-                const style = isUser
-                    ? 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;'
-                    : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
-                html += `<div style="${style}">${msg.text}</div>`;
+                html += renderMessageHtml(msg);
             });
         }
         html += `</div>
             <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+                <button id="social-chat-attach" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">📎</button>
                 <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; padding: 12px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
                 <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -119,12 +138,9 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             }, (payload) => {
                 const newMsg = payload.new;
                 const isUser = newMsg.sender_id === currentUserId;
-                const msgDiv = document.createElement('div');
-                msgDiv.style.cssText = isUser
-                    ? 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;'
-                    : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
-                msgDiv.textContent = newMsg.text;
-                history.appendChild(msgDiv);
+                const wrap = document.createElement('div');
+                wrap.innerHTML = renderMessageHtml(newMsg);
+                if (wrap.firstElementChild) history.appendChild(wrap.firstElementChild);
                 history.scrollTop = history.scrollHeight;
             })
             .subscribe();
