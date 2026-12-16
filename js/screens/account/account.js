@@ -12,6 +12,7 @@ export const ACCOUNT_SECTIONS = [
     { id: 'messenger',     icon: '', title: 'Мессенджер',           desc: 'Статус, уведомления, видимость в поиске' },
     { id: 'help',          icon: '', title: 'Помощь и поддержка',   desc: 'FAQ, связь, версия' },
     { id: 'subscription',  icon: '', title: 'Подписка и данные',    desc: 'Тариф, оплата, экспорт, бэкап' },
+    { id: 'logout',        icon: '', title: 'Выйти',               desc: 'Выйти из аккаунта' },
     { id: 'danger',        icon: '', title: 'Удаление аккаунта',    desc: 'Опасная зона' },
 ];
 
