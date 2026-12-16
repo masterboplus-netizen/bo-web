@@ -3,6 +3,23 @@ import {
   getCurrentUserId, getOrCreateDirectChat, createGroupChat, searchUsers, searchUsersSmart
 } from './api.js';
 import { db } from '../api/supabase.js';
+import { onPresenceChange, isUserOnline } from './presence.js';
+
+function formatLastSeen(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return 'был(а) только что';
+    if (diff < 3600) return `был(а) ${Math.floor(diff/60)} мин назад`;
+    if (diff < 86400) return `был(а) ${Math.floor(diff/3600)} ч назад`;
+    return `был(а) ${d.toLocaleDateString('ru-RU')}`;
+}
+function renderPeerStatus(peer) {
+    if (!peer) return 'Личный чат';
+    if (isUserOnline(peer.id)) return '<span style="color:#43C98B;">в сети</span>';
+    if (peer.last_seen) return formatLastSeen(peer.last_seen);
+    return 'Личный чат';
+}
 import { MasterBossBrain } from '../brain/index.js';
 
 let currentChat = null;
@@ -47,7 +64,7 @@ async function renderChatList(container) {
                 const isBot = chat.type === 'bot';
                 const isGroup = chat.type === 'group';
                 const title = chat.displayTitle || (isBot ? 'Бо ассистент' : isGroup ? 'Групповой чат' : 'Личный чат');
-                const subtitle = isBot ? 'Бо ассистент' : isGroup ? 'Групповой чат' : 'Личный чат';
+                const subtitle = isBot ? 'Бо ассистент' : isGroup ? 'Групповой чат' : renderPeerStatus(chat.peer);
                 const avatar = chat.peer?.avatar_url
                     ? `<img src="${chat.peer.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`
                     : (isBot
@@ -61,7 +78,7 @@ async function renderChatList(container) {
                     <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; overflow:hidden;">${avatar}</div>
                     <div style="flex: 1; min-width:0;">
                       <div style="font-weight: bold; font-size: 16px; margin-bottom: 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
-                      <div style="color: var(--fg-dim); font-size: 13px;">${subtitle}</div>
+                      <div data-status-peer="${chat.type === 'direct' ? (chat.peer?.id || '') : ''}" data-last-seen="${chat.type === 'direct' ? (chat.peer?.last_seen || '') : ''}" style="color: var(--fg-dim); font-size: 13px;">${subtitle}</div>
                     </div>
                   </div>`;
             });
@@ -70,6 +87,16 @@ async function renderChatList(container) {
         html += '</div></div>';
         container.innerHTML = html;
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
+
+        onPresenceChange(() => {
+            container.querySelectorAll('[data-status-peer]').forEach(el => {
+                const pid = el.getAttribute('data-status-peer');
+                if (!pid) return;
+                const ls = el.getAttribute('data-last-seen');
+                if (isUserOnline(pid)) el.innerHTML = '<span style="color:#43C98B;">в сети</span>';
+                else if (ls) el.textContent = formatLastSeen(ls);
+            });
+        });
 
         document.getElementById('new-group-btn')?.addEventListener('click', () => openNewGroupModal(container));
 
@@ -313,7 +340,10 @@ async function renderChatScreen(container, chatId) {
         let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
-                <div style="flex: 1;"><div style="font-weight: bold; font-size: 16px;">${title}</div></div>
+                <div style="flex: 1;">
+                    <div style="font-weight: bold; font-size: 16px;">${title}</div>
+                    <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
+                </div>
             </div>
             <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
@@ -336,6 +366,33 @@ async function renderChatScreen(container, chatId) {
             </div>
         </div>`;
         container.innerHTML = html;
+
+        // Статус собеседника в шапке (только для direct)
+        if (chatType === 'direct') {
+            (async () => {
+                try {
+                    const { data: peerRow } = await db
+                        .from('chat_members')
+                        .select('profile_id, profiles!inner(id, last_seen)')
+                        .eq('chat_id', chatId)
+                        .neq('profile_id', currentUserId)
+                        .limit(1)
+                        .maybeSingle();
+                    const peerId = peerRow?.profile_id;
+                    const peerLastSeen = peerRow?.profiles?.last_seen || null;
+                    const statusEl = document.getElementById('chat-peer-status');
+                    if (statusEl && peerId) {
+                        const render = () => {
+                            if (isUserOnline(peerId)) statusEl.innerHTML = '<span style="color:#43C98B;">в сети</span>';
+                            else if (peerLastSeen) statusEl.textContent = formatLastSeen(peerLastSeen);
+                            else statusEl.textContent = '';
+                        };
+                        render();
+                        onPresenceChange(render);
+                    }
+                } catch (e) { console.warn('peer status error', e); }
+            })();
+        }
 
         const history = document.getElementById('social-chat-history');
         const input = document.getElementById('social-chat-input');

@@ -84,7 +84,7 @@ export async function fetchUserChats() {
     if (directIds.length) {
         const { data: members, error: memErr } = await db
             .from('chat_members')
-            .select('chat_id, profile_id, profiles!inner(id, first_name, last_name, username, avatar_url)')
+            .select('chat_id, profile_id, profiles!inner(id, first_name, last_name, username, avatar_url, last_seen)')
             .in('chat_id', directIds)
             .neq('profile_id', userId);
         if (memErr) throw memErr;
@@ -93,6 +93,7 @@ export async function fetchUserChats() {
                 id: m.profile_id,
                 name: displayName(m.profiles),
                 avatar_url: m.profiles?.avatar_url || null,
+                last_seen: m.profiles?.last_seen || null,
             };
         });
     }

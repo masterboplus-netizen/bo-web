@@ -25,7 +25,8 @@ import { openMenu } from './screens/menu.js';
 import { initFloatingMenu } from './ui/floating_menu.js';
 import { initAudioButton } from './modals/audio_modal.js';
 import { openAddMenu } from './modals/add_menu.js';
-import { initAssistantCapsule } from './ui/assistant_capsule.js'; 
+import { initAssistantCapsule } from './ui/assistant_capsule.js';
+import { initPresence } from './social/presence.js'; 
 import './brain/index.js';
 import { initMainWidgets } from './ui/main_widgets.js';
 import './screens/menu_settings.js';
@@ -208,6 +209,8 @@ async function startApp() {
     } catch (e) { console.warn('Не удалось загрузить аватарку', e); }
 
     window.renderMainMenu();
+
+    try { initPresence(); } catch (e) { console.error('Presence init error:', e); }
 
     setTimeout(() => {
         try { initFloatingMenu(); } catch(e) { console.error('Ошибка виджета:', e); }
