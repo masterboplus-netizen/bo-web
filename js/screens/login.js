@@ -18,7 +18,17 @@ export function renderLogin(container) {
                 <input id="login-email" type="email" placeholder="Email" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
                 <div style="position: relative; margin-bottom: 12px;">
                 <input id="login-password" type="password" placeholder="Пароль" style="width: 100%; padding: 14px 44px 14px 14px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
-                <button type="button" id="login-toggle-password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--fg-dim); cursor: pointer; font-size: 18px; padding: 4px; line-height: 1;">👁</button>
+                <button type="button" id="login-toggle-password" aria-label="Показать пароль" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--fg-dim); cursor: pointer; padding: 6px; display: flex; align-items: center; justify-content: center;">
+                    <svg id="pwd-eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg id="pwd-eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                </button>
             </div>
 
                 <div id="login-name-wrapper" style="display: none;">
@@ -48,10 +58,16 @@ export function renderLogin(container) {
     const pwdInput = document.getElementById('login-password');
     const togglePwdBtn = document.getElementById('login-toggle-password');
     if (pwdInput && togglePwdBtn) {
+        const eyeOpen = document.getElementById('pwd-eye-open');
+        const eyeClosed = document.getElementById('pwd-eye-closed');
         togglePwdBtn.onclick = () => {
             const isPwd = pwdInput.type === 'password';
             pwdInput.type = isPwd ? 'text' : 'password';
-            togglePwdBtn.textContent = isPwd ? '🙈' : '👁';
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.style.display = isPwd ? 'block' : 'none';
+                eyeClosed.style.display = isPwd ? 'none' : 'block';
+            }
+            togglePwdBtn.setAttribute('aria-label', isPwd ? 'Скрыть пароль' : 'Показать пароль');
         };
     }
     const submitBtn = document.getElementById('login-submit');
