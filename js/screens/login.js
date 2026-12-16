@@ -94,6 +94,9 @@ export function renderLogin(container) {
                         <button id="forgot-cancel" type="button" style="flex:1; padding:12px; border-radius:10px; background:var(--bg3); color:var(--fg); border:none; font-size:15px; cursor:pointer;">Отмена</button>
                         <button id="forgot-submit" type="button" style="flex:1; padding:12px; border-radius:10px; background:var(--accent); color:#fff; border:none; font-size:15px; font-weight:600; cursor:pointer;">Отправить</button>
                     </div>
+                    <div id="login-password-confirm-wrapper" style="display: none; margin-bottom: 12px;">
+                        <input id="login-password-confirm" type="password" placeholder="Повторите пароль" style="width: 100%; padding: 14px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+                    </div>
                 </div>
             `;
             document.body.appendChild(overlay);
@@ -161,6 +164,8 @@ export function renderLogin(container) {
         isLoginMode = !isLoginMode;
 
         nameWrapper.style.display = isLoginMode ? 'none' : 'block';
+        const confirmWrapper = document.getElementById('login-password-confirm-wrapper');
+        if (confirmWrapper) confirmWrapper.style.display = isLoginMode ? 'none' : 'block';
         toggleText.textContent = '';
         toggleLink.textContent = isLoginMode ? 'Зарегистрироваться' : 'Войти';
         submitBtn.textContent = isLoginMode ? 'Войти' : 'Зарегистрироваться';
@@ -170,6 +175,7 @@ export function renderLogin(container) {
     submitBtn.addEventListener('click', async () => {
         const email = document.getElementById('login-email').value.trim();
         const password = document.getElementById('login-password').value;
+            const passwordConfirm = document.getElementById('login-password-confirm')?.value || '';
         const name = document.getElementById('login-name')?.value.trim();
 
         if (!email || !password) {
@@ -186,6 +192,14 @@ export function renderLogin(container) {
             if (isLoginMode) {
                 await signIn(email, password);
             } else {
+                if (password !== passwordConfirm) {
+                    errorDiv.textContent = 'Пароли не совпадают';
+                    errorDiv.style.color = '#ff453a';
+                    errorDiv.style.display = 'block';
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    return;
+                }
                 await signUp(email, password, name || email.split('@')[0]);
                 errorDiv.style.color = '#32d74b';
                 errorDiv.innerHTML = '✅ Успешно! Проверьте почту и нажмите «Подтвердить».';
