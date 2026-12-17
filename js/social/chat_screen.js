@@ -1,5 +1,5 @@
 import { db } from '../api/supabase.js';
-import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, getChatRequestStatus, isBlockedInDirect } from './api.js';
+import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, hideChat, unhideChat, getChatRequestStatus, isBlockedInDirect } from './api.js';
 import { MasterBossBrain } from '../brain/index.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
 import { uploadChatImage, uploadChatVideo, uploadChatFile, buildObjectCard, buildTaskCard } from '../api/chat_attachments.js';
@@ -278,7 +278,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 itemDel.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
                 itemDel.onclick = async () => {
                     overlay.remove();
-                    await leaveGroup(chatId);
+                    if (chatType === 'group') {
+                        await leaveGroup(chatId);
+                    } else {
+                        await hideChat(chatId);
+                    }
                     window.closeChat();
                 };
                 menu.appendChild(itemDel);
@@ -305,6 +309,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 const newMsg = payload.new;
                 const isUser = newMsg.sender_id === currentUserId;
                 document.getElementById('chat-no-messages')?.remove();
+                unhideChat(chatId).catch(() => {});
                 const wrap = document.createElement('div');
                 wrap.innerHTML = renderMessageHtml(newMsg);
                 if (wrap.firstElementChild) {

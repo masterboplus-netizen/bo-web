@@ -73,7 +73,7 @@ export async function fetchUserChats() {
     const userId = await getCurrentUserId();
     const { data, error } = await db
         .from('chat_members')
-        .select('chat_id, chats!inner(*)')
+        .select('chat_id, pinned_at, hidden_at, chats!inner(*)')
         .eq('profile_id', userId);
     if (error) throw error;
 
@@ -98,15 +98,26 @@ export async function fetchUserChats() {
         });
     }
 
-    return chats.map(c => ({
-        ...c,
-        peer: c.type === 'direct' ? peers[c.id] || null : null,
-        displayTitle: c.type === 'bot'
-            ? 'Бо'
-            : (c.type === 'direct'
-                ? (peers[c.id]?.name || 'Личный чат')
-                : (c.title || 'Групповой чат')),
-    }));
+    const mapped = data.filter(item => !item.hidden_at).map(item => {
+        const c = item.chats;
+        return {
+            ...c,
+            pinned_at: item.pinned_at || null,
+            peer: c.type === 'direct' ? peers[c.id] || null : null,
+            displayTitle: c.type === 'bot'
+                ? 'Бо'
+                : (c.type === 'direct'
+                    ? (peers[c.id]?.name || 'Личный чат')
+                    : (c.title || 'Групповой чат')),
+        };
+    });
+    mapped.sort((a, b) => {
+        const pa = a.pinned_at ? 1 : 0;
+        const pb = b.pinned_at ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+    });
+    return mapped;
 }
 
 
@@ -217,4 +228,52 @@ export async function isBlockedInDirect(chatId) {
     });
     if (error) return false;
     return !!data;
+}
+
+
+// ===== ЗАКРЕПЛЕНИЕ ЧАТОВ =====
+export async function pinChat(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .update({ pinned_at: new Date().toISOString() })
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
+}
+
+export async function unpinChat(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .update({ pinned_at: null })
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
+}
+
+
+// ===== СКРЫТЬ ЧАТ (у себя, как в Telegram) =====
+export async function hideChat(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .update({ hidden_at: new Date().toISOString() })
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
+}
+
+export async function unhideChat(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .update({ hidden_at: null })
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
 }
