@@ -153,7 +153,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             </div>
             <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
-            html += '<div style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
+            html += '<div id="chat-no-messages" style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
         } else {
             messages.forEach(msg => {
                 html += renderMessageHtml(msg);
@@ -297,9 +297,15 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             }, (payload) => {
                 const newMsg = payload.new;
                 const isUser = newMsg.sender_id === currentUserId;
+                document.getElementById('chat-no-messages')?.remove();
                 const wrap = document.createElement('div');
                 wrap.innerHTML = renderMessageHtml(newMsg);
-                if (wrap.firstElementChild) history.appendChild(wrap.firstElementChild);
+                if (wrap.firstElementChild) {
+                    if (newMsg.id) wrap.firstElementChild.setAttribute('data-msg-id', newMsg.id);
+                    if (!newMsg.id || !history.querySelector('[data-msg-id="' + newMsg.id + '"]')) {
+                        history.appendChild(wrap.firstElementChild);
+                    }
+                }
                 history.scrollTop = history.scrollHeight;
             })
             .subscribe();
@@ -308,11 +314,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             const text = input.value.trim();
             if (!text) return;
             input.value = '';
-            const msgDiv = document.createElement('div');
-            msgDiv.style.cssText = 'align-self: flex-end; background: var(--accent); color: white; padding: 10px 14px; border-radius: 16px 16px 0 16px; max-width: 80%; word-wrap: break-word;';
-            msgDiv.textContent = text;
-            history.appendChild(msgDiv);
-            history.scrollTop = history.scrollHeight;
+            document.getElementById('chat-no-messages')?.remove();
             await sendMessageToDB(chatId, currentUserId, text);
 
             if (!isBotChat) return; // для direct/group бот не отвечает
