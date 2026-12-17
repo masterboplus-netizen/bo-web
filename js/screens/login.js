@@ -289,6 +289,10 @@ export function renderNewPasswordScreen(container) {
             if (error) throw error;
             // очищаем URL от токена
             history.replaceState(null, '', window.location.pathname);
+            // снимаем флаг recovery
+            localStorage.removeItem('recovery_pending');
+            // выходим из временной сессии recovery
+            try { await db.auth.signOut(); } catch (e) {}
             // показываем экран входа с сообщением
             renderLogin(container);
             const errorDiv = document.getElementById('login-error');
