@@ -252,13 +252,35 @@ export function renderLogin(container) {
 // ===== ЭКРАН "НОВЫЙ ПАРОЛЬ" (после перехода по ссылке из письма) =====
 export function renderNewPasswordScreen(container) {
     container.innerHTML = `
-        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box;">
+        <div id="login-container" style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; background: var(--bg); box-sizing: border-box; position: relative;">
+
+            <div style="text-align: center; margin-bottom: 15px;">
+                <img src="icon-192.png" alt="Master&Boss" style="width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 4px 20px rgba(0,122,255,0.4);">
+            </div>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
+                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Создано строителем</div>
+            </div>
+
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-                <div style="text-align: center; font-size: 18px; font-weight: 700; color: var(--fg); margin-bottom: 16px;">Новый пароль</div>
+
+                <div style="text-align:center; font-size:18px; font-weight:700; color:var(--fg); margin-bottom:16px;">Новый пароль</div>
+
                 <input id="new-password" type="password" placeholder="Новый пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+
                 <input id="new-password-confirm" type="password" placeholder="Повторите пароль" style="width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--bg3); background: var(--bg3); color: var(--fg); box-sizing: border-box; font-size: 16px; outline: none;">
+
                 <div id="new-password-error" style="color: #ff453a; font-size: 14px; margin-bottom: 15px; text-align: center; display: none; line-height: 1.4;"></div>
+
                 <button id="new-password-submit" style="width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 15px;">Сохранить</button>
+
+                <div style="display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; margin: 0;">
+                    <a href="#" id="new-password-cancel" style="color: var(--fg-dim); text-decoration: none; font-size: 13px;">Отмена</a>
+                </div>
+            </div>
+
+            <div style="position: absolute; bottom: 20px; left: 0; width: 100%; text-align: center; font-size: 12px; color: var(--fg-dim); opacity: 0.6;">
+                © 2026 Master&Boss. Created by Andrey Sorokin
             </div>
         </div>
     `;
@@ -267,6 +289,16 @@ export function renderNewPasswordScreen(container) {
     const confirm = document.getElementById('new-password-confirm');
     const errDiv = document.getElementById('new-password-error');
     const submitBtn = document.getElementById('new-password-submit');
+    const cancelLink = document.getElementById('new-password-cancel');
+
+    if (cancelLink) {
+        cancelLink.onclick = async (e) => {
+            e.preventDefault();
+            history.replaceState(null, '', window.location.pathname);
+            try { await db.auth.signOut(); } catch (err) {}
+            renderLogin(container);
+        };
+    }
 
     submitBtn.onclick = async () => {
         const password = pwd.value;
@@ -287,13 +319,9 @@ export function renderNewPasswordScreen(container) {
         try {
             const { error } = await db.auth.updateUser({ password });
             if (error) throw error;
-            // очищаем URL от токена
             history.replaceState(null, '', window.location.pathname);
-            // снимаем флаг recovery
             localStorage.removeItem('recovery_pending');
-            // выходим из временной сессии recovery
             try { await db.auth.signOut(); } catch (e) {}
-            // показываем экран входа с сообщением
             renderLogin(container);
             const errorDiv = document.getElementById('login-error');
             if (errorDiv) {
