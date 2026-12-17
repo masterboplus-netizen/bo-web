@@ -149,6 +149,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                         <div id="chat-peer-name" style="font-weight: bold; font-size: 16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
                         <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
                     </div>
+                    <div id="chat-menu-btn" style="cursor:pointer; padding:5px 8px; color:var(--fg); font-size:20px; line-height:1;">⋯</div>
             </div>
             <div id="social-chat-history" style="flex: 1; overflow-y: auto; padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
@@ -259,6 +260,33 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         if (blockBtn) blockBtn.onclick = async () => { await blockUser(chatId, chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
         if (unblockBtn) unblockBtn.onclick = async () => { await unblockUser(chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
         if (leaveGroupBtn) leaveGroupBtn.onclick = async () => { await leaveGroup(chatId); window.closeChat(); };
+
+        // Меню ⋯ (удалить чат / выйти из группы)
+        const chatMenuBtn = document.getElementById('chat-menu-btn');
+        if (chatMenuBtn) {
+            chatMenuBtn.onclick = (e) => {
+                e.stopPropagation();
+                // Закрываем предыдущее меню, если есть
+                document.getElementById('chat-menu-overlay')?.remove();
+                const overlay = document.createElement('div');
+                overlay.id = 'chat-menu-overlay';
+                overlay.style.cssText = 'position:fixed; inset:0; z-index:99998;';
+                const menu = document.createElement('div');
+                menu.style.cssText = 'position:absolute; top:60px; right:15px; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:6px 0; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+                const itemDel = document.createElement('div');
+                itemDel.textContent = chatType === 'group' ? 'Выйти из группы' : 'Удалить чат';
+                itemDel.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
+                itemDel.onclick = async () => {
+                    overlay.remove();
+                    await leaveGroup(chatId);
+                    window.closeChat();
+                };
+                menu.appendChild(itemDel);
+                overlay.appendChild(menu);
+                overlay.addEventListener('click', () => overlay.remove());
+                document.body.appendChild(overlay);
+            };
+        }
 
         currentChannel = db.channel('realtime-messages')
             .on('postgres_changes', {
