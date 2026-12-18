@@ -13,7 +13,7 @@ export async function renderUserProfile(container, userId, ctx = {}) {
     try {
         const { data: profile, error } = await db
             .from('profiles')
-            .select('id, display_id, first_name, last_name, username, avatar_url, city, position, role, skills')
+            .select('id, display_id, first_name, last_name, username, avatar_url, city, position, role')
             .eq('id', userId)
             .single();
 
@@ -29,7 +29,7 @@ export async function renderUserProfile(container, userId, ctx = {}) {
             : initials;
 
         const cityRole = [profile.city, profile.position || profile.role].filter(Boolean).join(' · ');
-        const skills = (profile.skills || []).slice(0, 10);
+        const skills = [];
 
         container.innerHTML = `
             <div style="display: flex; flex-direction: column; background: var(--bg); min-height: 100%;">
