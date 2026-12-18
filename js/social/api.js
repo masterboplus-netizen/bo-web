@@ -37,6 +37,8 @@ export async function getOrCreateDirectChat(userA, userB) {
     if (!userA || !userB) throw new Error('userIds не переданы');
     const { data, error } = await db.rpc('create_direct_chat', { user_a: userA, user_b: userB });
     if (error) throw error;
+    // если чат был скрыт (hidden_at) — вернуть его в список
+    try { await unhideChat(data); } catch (e) {}
     return data;
 }
 
