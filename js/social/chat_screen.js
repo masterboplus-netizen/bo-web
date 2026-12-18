@@ -434,6 +434,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         };
 
         window.closeChat = () => {
+        ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
         if (window.resetAppContentStyles) window.resetAppContentStyles();
         if (window.resetAppContentStyles) window.resetAppContentStyles();
             if (currentChannel) currentChannel.unsubscribe();
