@@ -291,6 +291,20 @@ export function renderNewPasswordScreen(container) {
     const submitBtn = document.getElementById('new-password-submit');
     const cancelLink = document.getElementById('new-password-cancel');
 
+    // При закрытии/уходе со страницы без смены пароля — удаляем сессию recovery из localStorage,
+    // чтобы при следующем открытии не пускать в приложение под этой сессией
+    let passwordChanged = false;
+    const clearRecoverySession = () => {
+        if (passwordChanged) return;
+        try {
+            Object.keys(localStorage).filter(k => k.startsWith('sb-') && k.endsWith('-auth-token')).forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+    };
+    window.addEventListener('pagehide', clearRecoverySession);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') clearRecoverySession(); });
+    window.addEventListener('beforeunload', clearRecoverySession);
+
+
     if (cancelLink) {
         cancelLink.onclick = async (e) => {
             e.preventDefault();
@@ -318,6 +332,7 @@ export function renderNewPasswordScreen(container) {
         submitBtn.textContent = 'Сохранение...';
         errDiv.style.display = 'none';
         try {
+            passwordChanged = true;
             const { error } = await db.auth.updateUser({ password });
             if (error) throw error;
             history.replaceState(null, '', window.location.pathname);
