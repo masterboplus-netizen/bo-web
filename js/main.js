@@ -181,7 +181,7 @@ async function startApp() {
     // Проверка: переход по ссылке сброса пароля (только по URL, без флага)
     const _hash = window.location.hash || '';
     const _search = window.location.search || '';
-    const _isRecovery = _hash.includes('type=recovery') || _search.includes('type=recovery');
+    const _isRecovery = _hash.includes('type=recovery') || _search.includes('type=recovery') || sessionStorage.getItem('recovery_from_link') === '1';
     if (_isRecovery) {
         // Удаляем сессию recovery из localStorage (остаётся в памяти клиента) —
         // чтобы при закрытии приложения не пускать в него под этой сессией

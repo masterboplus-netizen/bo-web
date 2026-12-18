@@ -295,7 +295,7 @@ export function renderNewPasswordScreen(container) {
         cancelLink.onclick = async (e) => {
             e.preventDefault();
             history.replaceState(null, '', window.location.pathname);
-            localStorage.removeItem('recovery_pending');
+            localStorage.removeItem('recovery_pending'); sessionStorage.removeItem('recovery_from_link');
             try { await db.auth.signOut(); } catch (err) {}
             renderLogin(container);
         };
@@ -321,7 +321,7 @@ export function renderNewPasswordScreen(container) {
             const { error } = await db.auth.updateUser({ password });
             if (error) throw error;
             history.replaceState(null, '', window.location.pathname);
-            localStorage.removeItem('recovery_pending');
+            localStorage.removeItem('recovery_pending'); sessionStorage.removeItem('recovery_from_link');
             try { await db.auth.signOut(); } catch (e) {}
             renderLogin(container);
             const errorDiv = document.getElementById('login-error');

@@ -60,7 +60,13 @@
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script type="module" src="js/main.js?v=10252"></script>
+    <script>
+    // Сохраняем флаг recovery до того, как Supabase обработает токен и перепишет URL
+    if (location.hash && location.hash.includes('type=recovery')) {
+        sessionStorage.setItem('recovery_from_link', '1');
+    }
+</script>
+<script type="module" src="js/main.js?v=10252"></script>
 <div id="global-gallery-capsule-container"></div>
 </body>
 </html>
