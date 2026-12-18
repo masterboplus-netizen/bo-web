@@ -1,5 +1,5 @@
 import { db } from '../api/supabase.js';
-import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, hideChat, unhideChat, getChatRequestStatus, isBlockedInDirect } from './api.js';
+import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, hideChat, unhideChat, getChatRequestStatus, isBlockedInDirect, pinChat, unpinChat, clearHistory } from './api.js';
 import { MasterBossBrain } from '../brain/index.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
 import { uploadChatImage, uploadChatVideo, uploadChatFile, buildObjectCard, buildTaskCard } from '../api/chat_attachments.js';
@@ -106,6 +106,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
 
     const currentUserId = await getCurrentUserId();
     window.__chatCurrentUserId = currentUserId;
+    let myPinnedAt = null;
+    try {
+        const { data: myCm } = await db.from('chat_members').select('pinned_at').eq('chat_id', chatId).eq('profile_id', currentUserId).maybeSingle();
+        myPinnedAt = myCm?.pinned_at || null;
+    } catch (e) {}
 
     if (currentChannel) {
         currentChannel.unsubscribe();
@@ -273,6 +278,39 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 overlay.style.cssText = 'position:fixed; inset:0; z-index:99998;';
                 const menu = document.createElement('div');
                 menu.style.cssText = 'position:absolute; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:6px 0; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+                // Закрепить / Открепить
+                const itemPin = document.createElement('div');
+                itemPin.textContent = myPinnedAt ? 'Открепить' : 'Закрепить';
+                itemPin.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                itemPin.onclick = async () => {
+                    overlay.remove();
+                    try {
+                        if (myPinnedAt) {
+                            await unpinChat(chatId);
+                        } else {
+                            // лимит 3
+                            const { count } = await db.from('chat_members').select('*', { count: 'exact', head: true }).eq('profile_id', currentUserId).not('pinned_at', 'is', null);
+                            if ((count || 0) >= 3) { alert('Максимум 3 закреплённых чата'); return; }
+                            await pinChat(chatId);
+                        }
+                    } catch (e) { alert('Ошибка: ' + e.message); }
+                    renderChatScreen(container, chatId, ctx);
+                };
+                menu.appendChild(itemPin);
+
+                // Очистить историю (только у себя)
+                const itemClear = document.createElement('div');
+                itemClear.textContent = 'Очистить историю';
+                itemClear.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                itemClear.onclick = async () => {
+                    overlay.remove();
+                    if (!confirm('Очистить историю только у себя? У собеседника история сохранится.')) return;
+                    try { await clearHistory(chatId); } catch (e) { alert('Ошибка: ' + e.message); }
+                    renderChatScreen(container, chatId, ctx);
+                };
+                menu.appendChild(itemClear);
+
+                // Удалить чат / Выйти из группы
                 const itemDel = document.createElement('div');
                 itemDel.textContent = chatType === 'group' ? 'Выйти из группы' : 'Удалить чат';
                 itemDel.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
