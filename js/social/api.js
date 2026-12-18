@@ -196,13 +196,15 @@ export async function blockUser(chatId, blockedId) {
 // Разблокировать пользователя
 export async function unblockUser(blockedId, chatId) {
     const me = await getCurrentUserId();
-    if (!me || !blockedId) return;
-    const { error } = await db
-        .from('blocked_users')
-        .delete()
-        .eq('blocker_id', me)
-        .eq('blocked_id', blockedId);
-    if (error) throw error;
+    if (!me) return;
+    if (blockedId) {
+        const { error } = await db
+            .from('blocked_users')
+            .delete()
+            .eq('blocker_id', me)
+            .eq('blocked_id', blockedId);
+        if (error) throw error;
+    }
     if (chatId) {
         await db
             .from('chat_requests')
