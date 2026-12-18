@@ -80,7 +80,10 @@ async function renderChatList(container, onlyPinned = false) {
 
                 html += `
                   <div data-chat-id="${chat.id}" data-pinned="${chat.pinned_at ? '1' : '0'}" onclick="window.openChat('${chat.id}')" style="display: flex; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; gap: 12px;">
-                    <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; overflow:hidden;">${avatar}</div>
+                    <div style="position: relative; width: 50px; height: 50px; flex-shrink: 0;">
+                            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; overflow:hidden;">${avatar}</div>
+                            ${chat.pinned_at ? '<div style="position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-size: 11px; border: 1px solid var(--bg3);">📌</div>' : ''}
+                        </div>
                     <div style="flex: 1; min-width:0;">
                       <div style="font-weight: bold; font-size: 16px; margin-bottom: 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
                       <div data-status-peer="${chat.type === 'direct' ? (chat.peer?.id || '') : ''}" data-last-seen="${chat.type === 'direct' ? (chat.peer?.last_seen || '') : ''}" style="color: var(--fg-dim); font-size: 13px;">${subtitle}</div>
@@ -92,43 +95,6 @@ async function renderChatList(container, onlyPinned = false) {
         html += '</div></div>';
         container.innerHTML = html;
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
-
-        // Долгий тап по чату → меню Закрепить/Открепить
-        container.querySelectorAll('[data-chat-id]').forEach(row => {
-            const chatId = row.getAttribute('data-chat-id');
-            const pinned = row.getAttribute('data-pinned') === '1';
-            let timer = null;
-            const showMenu = () => {
-                document.getElementById('chat-item-menu')?.remove();
-                const menu = document.createElement('div');
-                menu.id = 'chat-item-menu';
-                menu.style.cssText = 'position:fixed; z-index:99999; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:6px 0; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,0.5);';
-                const item = document.createElement('div');
-                item.textContent = pinned ? 'Открепить' : 'Закрепить';
-                item.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
-                item.onclick = async (ev) => {
-                    ev.stopPropagation();
-                    menu.remove();
-                    try {
-                        if (pinned) await unpinChat(chatId);
-                        else await pinChat(chatId);
-                    } catch (e) { console.error('pin error', e); }
-                    renderChatList(container);
-                };
-                menu.appendChild(item);
-                document.body.appendChild(menu);
-                const closeMenu = (ev) => {
-                    if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('click', closeMenu); }
-                };
-                setTimeout(() => document.addEventListener('click', closeMenu), 0);
-            };
-            row.addEventListener('touchstart', () => {
-                timer = setTimeout(() => { timer = null; showMenu(); }, 500);
-            }, { passive: true });
-            row.addEventListener('touchend', () => { if (timer) { clearTimeout(timer); timer = null; } });
-            row.addEventListener('touchmove', () => { if (timer) { clearTimeout(timer); timer = null; } });
-            row.addEventListener('contextmenu', (e) => { e.preventDefault(); showMenu(); });
-        });
 
         // Меню ⋮ в шапке (фильтр закреплённых)
         const listMenuBtn = document.getElementById('chat-list-menu-btn');
