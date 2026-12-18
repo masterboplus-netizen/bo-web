@@ -17,6 +17,24 @@ export const ACCOUNT_SECTIONS = [
 ];
 
 export function openAccount() {
+    // Если открыт чат — выходим (отписка канала, удаление overlay, сброс стилей)
+    if (typeof window.closeChat === 'function' && document.getElementById('social-chat-history')) {
+        try { window.closeChat(); } catch (e) {}
+    }
+    ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
+    document.body.style.pointerEvents = '';
+    const _ac = document.getElementById('app-content');
+    if (_ac) {
+        _ac.style.pointerEvents = '';
+        _ac.style.padding = '';
+        _ac.style.overflow = 'auto';
+        _ac.style.display = 'block';
+        _ac.style.flexDirection = '';
+        _ac.style.flexGrow = '';
+        _ac.style.flexShrink = '';
+        _ac.style.flexBasis = '';
+        _ac.style.boxSizing = '';
+    }
     // 1. Сворачиваем капсулу через клик по язычку
     const toggleBtn = document.getElementById('toggle-capsule');
     if (toggleBtn) {
