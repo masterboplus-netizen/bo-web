@@ -206,11 +206,12 @@ export async function unblockUser(blockedId, chatId) {
         if (error) throw error;
     }
     if (chatId) {
-        await db
+        const { error: e2 } = await db
             .from('chat_requests')
             .update({ status: 'accepted', updated_at: new Date().toISOString() })
             .eq('chat_id', chatId)
             .eq('to_user', me);
+        if (e2) throw e2;
     }
 }
 
