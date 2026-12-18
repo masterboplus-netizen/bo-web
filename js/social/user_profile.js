@@ -1,5 +1,5 @@
 import { db } from '../api/supabase.js';
-import { getCurrentUserId, getOrCreateDirectChat } from './api.js';
+import { getCurrentUserId, getOrCreateDirectChat, pinChat, unpinChat, clearHistory } from './api.js';
 
 function displayName(p) {
     if (!p) return 'Пользователь';
@@ -61,6 +61,10 @@ export async function renderUserProfile(container, userId, ctx = {}) {
                     <button id="up-coop-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Предложить сотрудничество</button>
                     <button id="up-personnel-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Открыть в Персонале</button>
                     <button id="up-share-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Поделиться контактом</button>
+                    ${ctx.chatId ? `
+                    <button id="up-pin-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">${ctx.pinned ? 'Открепить чат' : 'Закрепить чат'}</button>
+                    <button id="up-clear-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: #ff453a; border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Очистить историю</button>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -82,6 +86,27 @@ export async function renderUserProfile(container, userId, ctx = {}) {
         document.getElementById('up-personnel-btn').onclick = () => {
             alert('Раздел «Персонал» — скоро');
         };
+        const upPinBtn = document.getElementById('up-pin-btn');
+        if (upPinBtn) {
+            upPinBtn.onclick = async () => {
+                try {
+                    if (ctx.pinned) await unpinChat(ctx.chatId);
+                    else await pinChat(ctx.chatId);
+                    ctx.pinned = !ctx.pinned;
+                    upPinBtn.textContent = ctx.pinned ? 'Открепить чат' : 'Закрепить чат';
+                } catch (e) { alert('Ошибка: ' + e.message); }
+            };
+        }
+        const upClearBtn = document.getElementById('up-clear-btn');
+        if (upClearBtn) {
+            upClearBtn.onclick = async () => {
+                if (!confirm('Очистить историю только у себя? У собеседника история сохранится.')) return;
+                try {
+                    await clearHistory(ctx.chatId);
+                    alert('История очищена у вас. У собеседника сохранена.');
+                } catch (e) { alert('Ошибка: ' + e.message); }
+            };
+        }
         document.getElementById('up-share-btn').onclick = () => {
             const url = window.location.origin + window.location.pathname + '#profile/' + userId;
             const text = name + (profile.username ? ' (@' + profile.username + ')' : '') + ' в Master&Boss';

@@ -60,10 +60,22 @@ export async function sendMessageToDB(chatId, senderId, text, attachment = null)
 
 // Получение сообщений
 export async function fetchMessages(chatId) {
-    const { data, error } = await db.from('messages')
+    const me = await getCurrentUserId();
+    let clearedAt = null;
+    if (me) {
+        const { data: cm } = await db
+            .from('chat_members')
+            .select('cleared_at')
+            .eq('chat_id', chatId)
+            .eq('profile_id', me)
+            .maybeSingle();
+        clearedAt = cm?.cleared_at || null;
+    }
+    let q = db.from('messages')
         .select('*')
-        .eq('chat_id', chatId)
-        .order('created_at', { ascending: true });
+        .eq('chat_id', chatId);
+    if (clearedAt) q = q.gt('created_at', clearedAt);
+    const { data, error } = await q.order('created_at', { ascending: true });
     if (error) throw error;
     return data;
 }
@@ -275,6 +287,19 @@ export async function unhideChat(chatId) {
     const { error } = await db
         .from('chat_members')
         .update({ hidden_at: null })
+        .eq('chat_id', chatId)
+        .eq('profile_id', me);
+    if (error) throw error;
+}
+
+
+// ===== ОЧИСТИТЬ ИСТОРИЮ (только у себя) =====
+export async function clearHistory(chatId) {
+    const me = await getCurrentUserId();
+    if (!me) return;
+    const { error } = await db
+        .from('chat_members')
+        .update({ cleared_at: new Date().toISOString() })
         .eq('chat_id', chatId)
         .eq('profile_id', me);
     if (error) throw error;
