@@ -11,3 +11,19 @@ export function renderSocialScreen() {
 }
 
 if (typeof window !== 'undefined') window.renderSocialScreen = renderSocialScreen;
+
+
+// Открыть профиль пользователя (отдельный экран, шапка/навигация остаются)
+window.openUserProfile = async function(userId) {
+    const container = document.getElementById('app-content');
+    if (!container) return;
+    container.innerHTML = '';
+    try {
+        const mod = await import('./user_profile.js');
+        if (mod && mod.renderUserProfile) {
+            mod.renderUserProfile(container, userId, { onBack: () => window.renderSocialScreen() });
+        }
+    } catch (e) {
+        container.innerHTML = `<div style="padding:20px; color:#ff453a;">Ошибка профиля: ${e.message}</div>`;
+    }
+};
