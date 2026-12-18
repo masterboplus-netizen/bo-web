@@ -263,7 +263,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         const leaveGroupBtn = document.getElementById('leave-group-btn');
         if (acceptBtn) acceptBtn.onclick = async () => { await acceptChatRequest(chatId); renderChatScreen(container, chatId, ctx); };
         if (blockBtn) blockBtn.onclick = async () => { await blockUser(chatId, chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
-        if (unblockBtn) unblockBtn.onclick = async () => { await unblockUser(chatRequestState.from_user); renderChatScreen(container, chatId, ctx); };
+        if (unblockBtn) unblockBtn.onclick = async () => { const otherId = chatRequestState ? (chatRequestState.from_user === currentUserId ? chatRequestState.to_user : chatRequestState.from_user) : null; try { await unblockUser(otherId, chatId); } catch (e) { alert('Ошибка: ' + e.message); } renderChatScreen(container, chatId, ctx); };
         if (leaveGroupBtn) leaveGroupBtn.onclick = async () => { await leaveGroup(chatId); window.closeChat(); };
 
         // Меню ⋯ (удалить чат / выйти из группы)

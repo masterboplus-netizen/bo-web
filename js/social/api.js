@@ -194,7 +194,7 @@ export async function blockUser(chatId, blockedId) {
 }
 
 // Разблокировать пользователя
-export async function unblockUser(blockedId) {
+export async function unblockUser(blockedId, chatId) {
     const me = await getCurrentUserId();
     if (!me || !blockedId) return;
     const { error } = await db
@@ -203,6 +203,13 @@ export async function unblockUser(blockedId) {
         .eq('blocker_id', me)
         .eq('blocked_id', blockedId);
     if (error) throw error;
+    if (chatId) {
+        await db
+            .from('chat_requests')
+            .update({ status: 'accepted', updated_at: new Date().toISOString() })
+            .eq('chat_id', chatId)
+            .eq('to_user', me);
+    }
 }
 
 // Выйти из группы (удалить себя из chat_members)
