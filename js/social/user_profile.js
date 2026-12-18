@@ -58,6 +58,9 @@ export async function renderUserProfile(container, userId, ctx = {}) {
                         </div>` : ''}
 
                     <button id="up-write-btn" style="margin-top: 16px; width: 100%; max-width: 400px; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;">Написать</button>
+                    <button id="up-coop-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Предложить сотрудничество</button>
+                    <button id="up-personnel-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Открыть в Персонале</button>
+                    <button id="up-share-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Поделиться контактом</button>
                 </div>
             </div>
         `;
@@ -71,6 +74,65 @@ export async function renderUserProfile(container, userId, ctx = {}) {
             const me = await getCurrentUserId();
             const chatId = await getOrCreateDirectChat(me, userId);
             if (typeof window.openChat === 'function') window.openChat(chatId);
+        };
+
+        document.getElementById('up-coop-btn').onclick = () => {
+            alert('Предложить сотрудничество — скоро');
+        };
+        document.getElementById('up-personnel-btn').onclick = () => {
+            alert('Раздел «Персонал» — скоро');
+        };
+        document.getElementById('up-share-btn').onclick = () => {
+            const url = window.location.origin + window.location.pathname + '#profile/' + userId;
+            const text = name + (profile.username ? ' (@' + profile.username + ')' : '') + ' в Master&Boss';
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.7); display:flex; align-items:flex-end; justify-content:center;';
+            overlay.innerHTML = `
+                <div style="width:100%; max-width:560px; background:var(--bg2); color:var(--fg); border-radius:20px 20px 0 0; border:1px solid var(--bg3); border-bottom:none; padding:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <div style="font-size:17px; font-weight:700;">Поделиться</div>
+                        <button id="share-close" style="background:none; border:none; color:var(--fg-dim); font-size:22px; cursor:pointer;">×</button>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <button id="share-sys" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">Поделиться (система)</button>
+                        <button id="share-copy" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">Скопировать ссылку</button>
+                        <button id="share-tg" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">Telegram</button>
+                        <button id="share-wa" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">WhatsApp</button>
+                        <button id="share-max" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">MAX</button>
+                        <button id="share-mb" style="padding:14px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:15px; cursor:pointer;">Поделиться в Master&Boss</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+            overlay.querySelector('#share-close').onclick = () => overlay.remove();
+            overlay.addEventListener('click', (ev) => { if (ev.target === overlay) overlay.remove(); });
+            overlay.querySelector('#share-sys').onclick = async () => {
+                if (navigator.share) {
+                    try { await navigator.share({ title: 'Master&Boss', text, url }); } catch (e) {}
+                } else {
+                    alert('Системная шторка недоступна');
+                }
+                overlay.remove();
+            };
+            overlay.querySelector('#share-copy').onclick = async () => {
+                try { await navigator.clipboard.writeText(url); alert('Ссылка скопирована'); } catch (e) { alert('Не удалось скопировать'); }
+                overlay.remove();
+            };
+            overlay.querySelector('#share-tg').onclick = () => {
+                window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
+                overlay.remove();
+            };
+            overlay.querySelector('#share-wa').onclick = () => {
+                window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank');
+                overlay.remove();
+            };
+            overlay.querySelector('#share-max').onclick = () => {
+                alert('MAX — скоро');
+                overlay.remove();
+            };
+            overlay.querySelector('#share-mb').onclick = () => {
+                alert('Поделиться в Master&Boss — скоро');
+                overlay.remove();
+            };
         };
     } catch (e) {
         container.innerHTML = `<div style="padding: 20px; color: #ff453a;">Ошибка загрузки профиля: ${e.message}</div>`;
