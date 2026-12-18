@@ -2,6 +2,7 @@
 import { renderUI } from './ui.js';
 
 export function renderSocialScreen() {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     const container = document.getElementById('app-content');
     if (container) {
         renderUI(container);
@@ -15,6 +16,7 @@ if (typeof window !== 'undefined') window.renderSocialScreen = renderSocialScree
 
 // Открыть профиль пользователя (отдельный экран, шапка/навигация остаются)
 window.openUserProfile = async function(userId) {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     const container = document.getElementById('app-content');
     if (!container) return;
     container.innerHTML = '';

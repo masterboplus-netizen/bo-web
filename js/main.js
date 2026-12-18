@@ -71,6 +71,7 @@ window.renderMainMenu = function() {
 
 
 async function navigateTo(screenId, modulePath, renderFuncName) {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     hideGalleryCapsule();
     
     saveCurrentScreen(screenId);
@@ -99,6 +100,7 @@ window.openPhotos = () => navigateTo('photos', './screens/photos.js', 'renderPho
 
 
 window.openMeasurements = async function() {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     saveCurrentScreen('measurements');
     window.setNavActive('measurements');
     document.getElementById('app-content').innerHTML = '';
@@ -111,6 +113,7 @@ window.openMeasurements = async function() {
 
 
 window.openWeatherScreen = async function() {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     saveCurrentScreen('weather');
     window.setNavActive('weather');
     document.getElementById('app-content').innerHTML = '';
@@ -122,6 +125,7 @@ window.openWeatherScreen = async function() {
 };
 
 window.openRatesScreen = async function() {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     saveCurrentScreen('rates');
     window.setNavActive('rates');
     document.getElementById('app-content').innerHTML = '';
@@ -341,4 +345,21 @@ window.showToast = function(msg) {
     t.style.cssText = 'position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; z-index:99999; pointer-events:none; max-width:80vw; text-align:center;';
     document.body.appendChild(t);
     setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 2000);
+};
+
+
+// Сброс стилей #app-content (после чата — чтобы не ломать другие экраны)
+window.resetAppContentStyles = function() {
+    const c = document.getElementById('app-content');
+    if (!c) return;
+    c.style.padding = '';
+    c.style.overflow = 'auto';
+    c.style.display = 'block';
+    c.style.flexDirection = '';
+    c.style.flexGrow = '';
+    c.style.flexShrink = '';
+    c.style.flexBasis = '';
+    c.style.boxSizing = '';
+    c.style.height = '';
+    c.style.maxHeight = '';
 };

@@ -38,6 +38,7 @@ export async function renderUI(container) {
 
 // ===== СПИСОК ЧАТОВ =====
 async function renderChatList(container, onlyPinned = false) {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка чатов...</div>';
     try {
         let chats = await fetchUserChats();
