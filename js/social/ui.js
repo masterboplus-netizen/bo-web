@@ -37,16 +37,18 @@ export async function renderUI(container) {
 }
 
 // ===== СПИСОК ЧАТОВ =====
-async function renderChatList(container) {
+async function renderChatList(container, onlyPinned = false) {
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка чатов...</div>';
     try {
-        const chats = await fetchUserChats();
+        let chats = await fetchUserChats();
+            if (onlyPinned) chats = chats.filter(c => c.pinned_at);
         let html = `
           <div style="display: flex; flex-direction: column; height: 100%; background: var(--bg);">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2);">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h3 style="margin: 0; font-size: 20px;">Чаты</h3>
                 <button id="new-group-btn" title="Новая группа" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer;">👥</button>
+                            <button id="chat-list-menu-btn" title="Меню" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:36px; height:36px; font-size:16px; cursor:pointer;">⋮</button>
               </div>
               <div style="position:relative;">
                 <input id="chat-search-input" type="text" placeholder="Поиск пользователей..." autocomplete="off"
@@ -77,7 +79,7 @@ async function renderChatList(container) {
                             : '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>');
 
                 html += `
-                  <div onclick="window.openChat('${chat.id}')" style="display: flex; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; gap: 12px;">
+                  <div data-chat-id="${chat.id}" data-pinned="${chat.pinned_at ? '1' : '0'}" onclick="window.openChat('${chat.id}')" style="display: flex; align-items: center; padding: 15px; border-bottom: 1px solid var(--border); cursor: pointer; gap: 12px;">
                     <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; color: white; overflow:hidden;">${avatar}</div>
                     <div style="flex: 1; min-width:0;">
                       <div style="font-weight: bold; font-size: 16px; margin-bottom: 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
@@ -90,6 +92,71 @@ async function renderChatList(container) {
         html += '</div></div>';
         container.innerHTML = html;
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
+
+        // Долгий тап по чату → меню Закрепить/Открепить
+        container.querySelectorAll('[data-chat-id]').forEach(row => {
+            const chatId = row.getAttribute('data-chat-id');
+            const pinned = row.getAttribute('data-pinned') === '1';
+            let timer = null;
+            const showMenu = () => {
+                document.getElementById('chat-item-menu')?.remove();
+                const menu = document.createElement('div');
+                menu.id = 'chat-item-menu';
+                menu.style.cssText = 'position:fixed; z-index:99999; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:6px 0; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+                const item = document.createElement('div');
+                item.textContent = pinned ? 'Открепить' : 'Закрепить';
+                item.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                item.onclick = async (ev) => {
+                    ev.stopPropagation();
+                    menu.remove();
+                    try {
+                        if (pinned) await unpinChat(chatId);
+                        else await pinChat(chatId);
+                    } catch (e) { console.error('pin error', e); }
+                    renderChatList(container);
+                };
+                menu.appendChild(item);
+                document.body.appendChild(menu);
+                const closeMenu = (ev) => {
+                    if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('click', closeMenu); }
+                };
+                setTimeout(() => document.addEventListener('click', closeMenu), 0);
+            };
+            row.addEventListener('touchstart', () => {
+                timer = setTimeout(() => { timer = null; showMenu(); }, 500);
+            }, { passive: true });
+            row.addEventListener('touchend', () => { if (timer) { clearTimeout(timer); timer = null; } });
+            row.addEventListener('touchmove', () => { if (timer) { clearTimeout(timer); timer = null; } });
+            row.addEventListener('contextmenu', (e) => { e.preventDefault(); showMenu(); });
+        });
+
+        // Меню ⋮ в шапке (фильтр закреплённых)
+        const listMenuBtn = document.getElementById('chat-list-menu-btn');
+        if (listMenuBtn) {
+            listMenuBtn.onclick = (e) => {
+                e.stopPropagation();
+                document.getElementById('chat-list-menu')?.remove();
+                const menu = document.createElement('div');
+                menu.id = 'chat-list-menu';
+                menu.style.cssText = 'position:fixed; z-index:99999; background:var(--bg2); border:1px solid var(--bg3); border-radius:12px; padding:6px 0; min-width:180px; box-shadow:0 8px 24px rgba(0,0,0,0.5);';
+                const rect = listMenuBtn.getBoundingClientRect();
+                menu.style.top = (rect.bottom + 6) + 'px';
+                menu.style.left = Math.max(8, rect.right - 180) + 'px';
+                const itemAll = document.createElement('div');
+                itemAll.textContent = 'Все чаты';
+                itemAll.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                itemAll.onclick = () => { menu.remove(); renderChatList(container, false); };
+                const itemPinned = document.createElement('div');
+                itemPinned.textContent = 'Только закреплённые';
+                itemPinned.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                itemPinned.onclick = () => { menu.remove(); renderChatList(container, true); };
+                menu.appendChild(itemAll);
+                menu.appendChild(itemPinned);
+                document.body.appendChild(menu);
+                const close = (ev) => { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('click', close); } };
+                setTimeout(() => document.addEventListener('click', close), 0);
+            };
+        }
 
         onPresenceChange(() => {
             container.querySelectorAll('[data-status-peer]').forEach(el => {
