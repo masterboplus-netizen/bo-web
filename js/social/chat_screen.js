@@ -287,11 +287,13 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     try {
                         if (myPinnedAt) {
                             await unpinChat(chatId);
+                            if (window.showToast) window.showToast('Чат откреплён');
                         } else {
                             // лимит 3
                             const { count } = await db.from('chat_members').select('*', { count: 'exact', head: true }).eq('profile_id', currentUserId).not('pinned_at', 'is', null);
                             if ((count || 0) >= 3) { alert('Максимум 3 закреплённых чата'); return; }
                             await pinChat(chatId);
+                            if (window.showToast) window.showToast('Чат закреплён');
                         }
                     } catch (e) { alert('Ошибка: ' + e.message); }
                     renderChatScreen(container, chatId, ctx);
@@ -304,9 +306,15 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 itemClear.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
                 itemClear.onclick = async () => {
                     overlay.remove();
-                    if (!confirm('Очистить историю только у себя? У собеседника история сохранится.')) return;
-                    try { await clearHistory(chatId); } catch (e) { alert('Ошибка: ' + e.message); }
-                    renderChatScreen(container, chatId, ctx);
+                    const doClear = async () => {
+                        try { await clearHistory(chatId); if (window.showToast) window.showToast('История очищена у вас'); } catch (e) { alert('Ошибка: ' + e.message); }
+                        renderChatScreen(container, chatId, ctx);
+                    };
+                    if (window.showConfirm) {
+                        window.showConfirm('Очистить историю?', doClear, { confirmText: 'Очистить', message: 'У собеседника история сохранится.' });
+                    } else if (confirm('Очистить историю только у себя? У собеседника история сохранится.')) {
+                        doClear();
+                    }
                 };
                 menu.appendChild(itemClear);
 
@@ -337,7 +345,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             };
         }
 
-        currentChannel = db.channel('realtime-messages')
+        currentChannel = db.channel('realtime-messages-' + chatId + '-' + Date.now())
             .on('postgres_changes', {
                 event: 'INSERT',
                 schema: 'public',

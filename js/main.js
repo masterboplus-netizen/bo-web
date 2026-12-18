@@ -327,8 +327,18 @@ window.openRefSubworks = async function() {
 };
 
 // Красивое модальное окно подтверждения
-window.showConfirm = function(title, onConfirm) {    const overlay = document.createElement('div');    overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px;';        overlay.innerHTML = `        <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:16px; width:100%; max-width:340px; padding:24px; text-align:center;">            <h3 style="margin-top:0; color:var(--fg); font-size:18px; margin-bottom:10px;">${title}</h3>            <p style="color:var(--fg-dim); font-size:14px; margin-bottom:20px;">Это действие нельзя отменить.</p>            <div style="display:flex; gap:10px;">                <button id="confirm-cancel" style="flex:1; padding:12px; background:var(--bg3); color:var(--fg); border:none; border-radius:10px; font-size:15px; cursor:pointer;">Отмена</button>                <button id="confirm-ok" style="flex:1; padding:12px; background:#ff453a; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">Удалить</button>            </div>        </div>    `;    document.body.appendChild(overlay);        overlay.querySelector('#confirm-cancel').onclick = () => overlay.remove();    overlay.querySelector('#confirm-ok').onclick = () => {        overlay.remove();        onConfirm();
+window.showConfirm = function(title, onConfirm, opts = {}) {    const overlay = document.createElement('div');    overlay.style = 'position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px;';        overlay.innerHTML = `        <div style="background:var(--bg2); border:1px solid var(--bg3); border-radius:16px; width:100%; max-width:340px; padding:24px; text-align:center;">            <h3 style="margin-top:0; color:var(--fg); font-size:18px; margin-bottom:10px;">${title}</h3>            <p style="color:var(--fg-dim); font-size:14px; margin-bottom:20px;">${opts.message || "Это действие нельзя отменить."}</p>            <div style="display:flex; gap:10px;">                <button id="confirm-cancel" style="flex:1; padding:12px; background:var(--bg3); color:var(--fg); border:none; border-radius:10px; font-size:15px; cursor:pointer;">Отмена</button>                <button id="confirm-ok" style="flex:1; padding:12px; background:#ff453a; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">${opts.confirmText || "Удалить"}</button>            </div>        </div>    `;    document.body.appendChild(overlay);        overlay.querySelector('#confirm-cancel').onclick = () => overlay.remove();    overlay.querySelector('#confirm-ok').onclick = () => {        overlay.remove();        onConfirm();
     };
 // Принудительная загрузка настроек для глобального доступа
 // menu_settings.js импортирован статически в начале файла
+};
+
+
+// Тост (короткое сообщение внизу)
+window.showToast = function(msg) {
+    const t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; z-index:99999; pointer-events:none; max-width:80vw; text-align:center;';
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 2000);
 };
