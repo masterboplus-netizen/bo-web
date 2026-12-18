@@ -144,12 +144,10 @@ async function renderChatList(container) {
                       </div>
                     `).join('');
                     searchResults.querySelectorAll('[data-uid]').forEach(el => {
-                        el.addEventListener('click', async () => {
-                            const uid = el.getAttribute('data-uid');
-                            const me = await getCurrentUserId();
-                            const chatId = await getOrCreateDirectChat(me, uid);
-                            window.openChat(chatId);
-                        });
+                    el.addEventListener('click', () => {
+                        const uid = el.getAttribute('data-uid');
+                        window.openUserProfile(uid);
+                    });
                     });
                 } catch (e) {
                     searchResults.innerHTML = `<div style="color:#ff6b6b; padding:10px;">Ошибка: ${e.message}</div>`;
