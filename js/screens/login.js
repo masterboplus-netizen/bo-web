@@ -295,6 +295,7 @@ export function renderNewPasswordScreen(container) {
         cancelLink.onclick = async (e) => {
             e.preventDefault();
             history.replaceState(null, '', window.location.pathname);
+            localStorage.removeItem('recovery_pending');
             try { await db.auth.signOut(); } catch (err) {}
             renderLogin(container);
         };

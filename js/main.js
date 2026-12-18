@@ -182,7 +182,11 @@ async function startApp() {
     const _hash = window.location.hash || '';
     const _search = window.location.search || '';
     const _isRecovery = _hash.includes('type=recovery') || _search.includes('type=recovery');
+    const _recoveryPending = localStorage.getItem('recovery_pending') === '1';
     if (_isRecovery) {
+        localStorage.setItem('recovery_pending', '1');
+    }
+    if (_isRecovery || _recoveryPending) {
         // Скрываем всё лишнее (шапка, навигация, плавающее меню)
         const header = document.getElementById('app-header'); if (header) header.style.display = 'none';
         const navEl = document.querySelector('nav'); if (navEl) navEl.style.display = 'none';
