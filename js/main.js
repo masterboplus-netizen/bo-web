@@ -37,6 +37,7 @@ console.log('🚀 main.js успешно загружен!');
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
 
 window.setNavActive = function(tabId) {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.active').forEach(el => el.classList.remove('active'));
     const el = document.getElementById('nav-' + tabId);
@@ -159,6 +160,7 @@ window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ош�
 
 
 window.openAccount = async function() {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     
     const container = document.getElementById('app-content');
     container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--fg-dim);">Загрузка...</div>';
@@ -175,7 +177,8 @@ window.openAccount = async function() {
     }
 };
 
-window.openAccountSection = async (id) => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
+window.openAccountSection = async (id) => {
+    if (window.resetAppContentStyles) window.resetAppContentStyles(); try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 
 async function startApp() {
     // Проверка: переход по ссылке сброса пароля (только по URL, без флага)
