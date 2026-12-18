@@ -29,6 +29,7 @@ let currentChat = null;
 let currentChannel = null;
 
 export async function renderUI(container) {
+    if (window.resetAppContentStyles) window.resetAppContentStyles();
     if (currentChat) {
         renderChatScreen(container, currentChat, { onBack: () => { currentChat = null; renderUI(container); } });
     } else {
