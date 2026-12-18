@@ -435,6 +435,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
 
         window.closeChat = () => {
         if (window.resetAppContentStyles) window.resetAppContentStyles();
+        if (window.resetAppContentStyles) window.resetAppContentStyles();
             if (currentChannel) currentChannel.unsubscribe();
             currentChannel = null;
                 const appContent = document.getElementById('app-content');
