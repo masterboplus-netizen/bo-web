@@ -1,0 +1,85 @@
+// ===== КОМПОЗЕР ЧАТА (вынесено из chat_screen.js) =====
+import { sendMessageToDB, BOT_ID } from '../api.js';
+import { db } from '../../api/supabase.js';
+import { renderMessageHtml } from './render_message.js';
+import { openEmojiPanel } from './emoji_panel.js';
+import { openAttachSheet } from './attach.js';
+import { MasterBossBrain } from '../../brain/index.js';
+
+export function initComposer({ chatId, currentUserId, isBotChat }) {
+        const history = document.getElementById('social-chat-history');
+        const input = document.getElementById('social-chat-input');
+        if (input) input.addEventListener('focus', () => { try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {} });
+        const btn = document.getElementById('social-chat-send');
+        const attachBtn = document.getElementById('social-chat-attach');
+        if (attachBtn) attachBtn.onclick = () => openAttachSheet(chatId, currentUserId, history);
+            const emojiBtn = document.getElementById('emoji-btn');
+            if (emojiBtn) emojiBtn.onclick = () => openEmojiPanel(chatId, currentUserId, history, input);
+        if (history) history.scrollTop = history.scrollHeight;
+
+
+    if (btn && input) btn.onclick = async (e) => {
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            document.getElementById('chat-no-messages')?.remove();
+            await sendMessageToDB(chatId, currentUserId, text);
+
+            if (!isBotChat) return; // для direct/group бот не отвечает
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'chat-loading';
+            loadingDiv.style.cssText = 'align-self: flex-start; color: var(--fg-dim); font-style: italic; padding: 10px;';
+            loadingDiv.textContent = 'Бо думает...';
+            history.appendChild(loadingDiv);
+            history.scrollTop = history.scrollHeight;
+
+            let botResponse = '';
+            let result = null;
+            try {
+                const historyData = await db.from('messages')
+                    .select('sender_id, text')
+                    .eq('chat_id', chatId)
+                    .order('created_at', { ascending: false })
+                    .limit(10);
+
+                const historyForBrain = historyData.data.reverse().map(m => ({
+                    role: m.sender_id === currentUserId ? 'user' : 'assistant',
+                    text: m.text
+                }));
+
+                result = await MasterBossBrain.handle(text, {
+                    tenant_id: 1,
+                    object_id: 1,
+                    room_id: 5,
+                    history: historyForBrain
+                });
+                document.getElementById('chat-loading')?.remove();
+
+                if (result.status === 'error') {
+                    botResponse = '⚠️ Ошибка: ' + (result.errors ? result.errors.join(', ') : 'Неизвестная ошибка');
+                } else if (result.results && result.results.length > 0) {
+                    botResponse = result.results.map(r => r.status === 'ok' ? '✅ ' + r.message : '⚠️ ' + r.message).join('<br>');
+                } else {
+                    botResponse = '🤔 Мозг не вернул действий.';
+                }
+            } catch (e) {
+                document.getElementById('chat-loading')?.remove();
+                botResponse = '❌ Ошибка связи с мозгом: ' + e.message;
+            }
+
+            const botDiv = document.createElement('div');
+            botDiv.style.cssText = 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
+            botDiv.innerHTML = botResponse;
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight;
+
+            if (result.results && result.results.some(r => r.is_navigation)) {
+                setTimeout(() => {
+                    if (window.closeChat) window.closeChat();
+                }, 500);
+            }
+
+            await sendMessageToDB(chatId, BOT_ID, botResponse);
+        };
+}
