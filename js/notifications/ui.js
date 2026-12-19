@@ -40,12 +40,8 @@ export async function updateChatBadges() {
     } catch (e) { /* ignore */ }
 }
 
-// Обновить всё (шапка + чаты + badge PWA)
+// Обновить всё (шапка + чаты)
 export async function updateAllBadges() {
     await updateHeaderBadge();
     await updateChatBadges();
-    try {
-        const { updateAppBadge } = await import('./badge.js');
-        if (updateAppBadge) await updateAppBadge();
-    } catch (e) { /* ignore */ }
 }
