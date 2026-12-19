@@ -180,9 +180,9 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             </div>`;
         } else if (chatType === 'direct' && chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'blocked') {
             html += `
-            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display:flex; gap:10px; align-items:center; flex-shrink:0;">
+            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; color:var(--fg-dim); flex-shrink: 0;">
                 <div style="flex:1; color:var(--fg-dim);">Вы заблокировали пользователя</div>
-                <button id="unblock-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:var(--fg); border:none; cursor:pointer;">Разблокировать</button>
+                
             </div>`;
         } else {
             html += `
