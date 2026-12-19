@@ -12,7 +12,7 @@ export async function fetchStickers(force = false) {
             .order('sort_order', { ascending: true });
         if (error) throw error;
         const list = (data || []).map(s => {
-            const { data: urlData } = db.storage.from('photos').getPublicUrl(s.file_path);
+            const { data: urlData } = db.storage.from('stickers').getPublicUrl(s.file_path);
             return { ...s, url: urlData?.publicUrl || '' };
         });
         _cache = list;
