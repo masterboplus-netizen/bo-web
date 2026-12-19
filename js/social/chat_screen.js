@@ -114,7 +114,7 @@ let emojiPanelEl = null;
 let emojiPanelTab = 'emoji';
 
 function closeEmojiPanel() {
-    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; }
+    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; } const _eb = document.getElementById('emoji-btn'); if (_eb) _eb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>';
 }
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
@@ -138,6 +138,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
     const host = document.getElementById('emoji-panel-host');
     if (host) { host.appendChild(panel); } else { document.body.appendChild(panel); }
 
+    const _eb = document.getElementById('emoji-btn'); if (_eb) _eb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="9" x2="6.01" y2="9"/><line x1="10" y1="9" x2="10.01" y2="9"/><line x1="14" y1="9" x2="14.01" y2="9"/><line x1="18" y1="9" x2="18.01" y2="9"/><line x1="6" y1="13" x2="6.01" y2="13"/><line x1="10" y1="13" x2="10.01" y2="13"/><line x1="14" y1="13" x2="14.01" y2="13"/><line x1="18" y1="13" x2="18.01" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>';
     const content = panel.querySelector('#ep-content');
     const tabEmoji = panel.querySelector('#ep-tab-emoji');
     const tabStickers = panel.querySelector('#ep-tab-stickers');
@@ -254,7 +255,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             appContent.style.flexBasis = 'auto';
         }
 
-        let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
+        let html = `<div style="display: flex; flex-direction: column; flex: 1; height: 100dvh; max-height: 100dvh; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
                     <div id="chat-peer-avatar" onclick="window.openPeerProfile('${chatId}')" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600; cursor:pointer;"></div>
