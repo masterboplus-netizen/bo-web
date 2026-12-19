@@ -316,6 +316,16 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
 
         container.innerHTML = html;
     try {
+        const _histEl = document.getElementById('social-chat-history');
+        if (_histEl) {
+            _histEl.addEventListener('click', () => {
+                try { const _inp = document.getElementById('social-chat-input'); if (_inp) _inp.blur(); } catch (e) {}
+                closeEmojiPanel();
+            });
+        }
+    } catch (e) {}
+
+    try {
         const vv = window.visualViewport;
         const _applyVH = () => { if (_chatRoot && vv) _chatRoot.style.height = vv.height + 'px'; };
         if (vv) {
