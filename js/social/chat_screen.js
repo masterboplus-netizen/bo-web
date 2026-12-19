@@ -151,7 +151,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
 
         // Шапка для бота (svg-робот + Бо + "ассистент")
         window.closeChat = () => {
-    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'flex'; const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'flex'; } catch (e) {}
+    try { const _nav = document.querySelector('nav'); if (_nav) { _nav.style.display = 'flex'; _nav.style.flexDirection = 'row'; _nav.style.justifyContent = 'space-around'; _nav.style.alignItems = 'center'; } const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'flex'; } catch (e) {}
         ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
         if (window.resetAppContentStyles) window.resetAppContentStyles();
         if (currentChannel) currentChannel.unsubscribe();
