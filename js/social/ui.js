@@ -99,10 +99,11 @@ async function renderChatList(container, onlyPinned = false) {
 
         html += '</div></div>';
         container.innerHTML = html;
+    if (window.__pendingChatId) { container.style.visibility = 'hidden'; }
         try { await updateChatBadges(); } catch (e) {}
         try { const { updateHeaderBadge } = await import('../notifications/ui.js'); await updateHeaderBadge(); } catch (e) {}
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
-            if (window.__pendingChatId && typeof window.openChat === 'function') { const pid = window.__pendingChatId; window.__pendingChatId = null; window.openChat(pid); }
+            if (window.__pendingChatId && typeof window.openChat === 'function') { const pid = window.__pendingChatId; window.__pendingChatId = null; container.style.visibility = ''; window.openChat(pid); }
             
 
         // Меню ⋮ в шапке (фильтр закреплённых)
