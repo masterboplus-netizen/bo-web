@@ -21,9 +21,11 @@ export function initComposer({ chatId, currentUserId, isBotChat }) {
     if (btn && input) btn.onclick = async (e) => {
             const text = input.value.trim();
             if (!text) return;
-            input.value = '';
             document.getElementById('chat-no-messages')?.remove();
-            await sendMessageToDB(chatId, currentUserId, text);
+            try {
+                await sendMessageToDB(chatId, currentUserId, text);
+                input.value = '';
+            } catch (e) { console.error('send error:', e); return; }
 
             if (!isBotChat) return; // для direct/group бот не отвечает
 
