@@ -149,9 +149,9 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         let html = `<div style="display: flex; flex-direction: column; flex: 1; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
-                    <div id="chat-peer-avatar" onclick="window.openPeerProfile('' + chatId + '')" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600; cursor:pointer;"></div>
+                    <div id="chat-peer-avatar" onclick="window.openPeerProfile('${chatId}')" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600; cursor:pointer;"></div>
                     <div style="flex: 1; min-width:0;">
-                        <div id="chat-peer-name" onclick="window.openPeerProfile('' + chatId + '')" style="font-weight: bold; font-size: 16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">${title}</div>
+                        <div id="chat-peer-name" onclick="window.openPeerProfile('${chatId}')" style="font-weight: bold; font-size: 16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">${title}</div>
                         <div id="chat-peer-status" style="font-size:12px; color:var(--fg-dim);"></div>
                     </div>
                     <div id="chat-menu-btn" style="cursor:pointer; padding:5px 8px; color:var(--fg); font-size:20px; line-height:1;">⋮</div>
