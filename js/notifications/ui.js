@@ -2,11 +2,11 @@
 import { countUnread, countUnreadByChat } from './api.js';
 
 // Кружок на аватарке в шапке (общий счётчик)
-export async function updateHeaderBadge() {
+export async function updateHeaderBadge(countArg) {
     const badge = document.getElementById('header-avatar-badge');
     if (!badge) return;
     try {
-        const count = await countUnread();
+        const count = (countArg !== undefined) ? countArg : await countUnread();
         if (count > 0) {
             badge.textContent = count > 99 ? '99+' : String(count);
             badge.style.display = 'flex';
@@ -42,17 +42,18 @@ export async function updateChatBadges() {
 
 // Обновить всё (шапка + чаты)
 export async function updateAllBadges() {
-    await updateHeaderBadge();
+    const count = await countUnread();
+    await updateHeaderBadge(count);
     await updateChatBadges();
-    await updateMenuBadge();
-    await updateMenuChatBadge();
+    await updateMenuBadge(count);
+    await updateMenuChatBadge(count);
 }
 
 
 // Кружок на пункте «Чат» в плавающем меню (#nav-bo)
-export async function updateMenuBadge() {
+export async function updateMenuBadge(countArg) {
     try {
-        const count = await countUnread();
+        const count = (countArg !== undefined) ? countArg : await countUnread();
         const el = document.getElementById('nav-bo');
         if (!el) return;
         let badge = el.querySelector('.menu-unread-badge');
@@ -73,9 +74,9 @@ export async function updateMenuBadge() {
 }
 
 // Кружок на плитке «Чат» в главном меню (#menu-chat)
-export async function updateMenuChatBadge() {
+export async function updateMenuChatBadge(countArg) {
     try {
-        const count = await countUnread();
+        const count = (countArg !== undefined) ? countArg : await countUnread();
         const el = document.getElementById('menu-chat');
         if (!el) return;
         let badge = el.querySelector('.menu-chat-badge');
