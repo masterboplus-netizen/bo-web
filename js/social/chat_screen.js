@@ -253,9 +253,11 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             appContent.style.flexGrow = '1';
             appContent.style.flexShrink = '1';
             appContent.style.flexBasis = 'auto';
+            appContent.style.height = '100dvh';
+            appContent.style.maxHeight = '100dvh';
         }
 
-        let html = `<div id="chat-root" style="display: flex; flex-direction: column; flex: 1; height: 100dvh; max-height: 100dvh; background: var(--bg); overflow: hidden;">
+        let html = `<div id="chat-root" style="display: flex; flex-direction: column; flex: 1; height: 100%; max-height: 100%; min-height: 0; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
                     <div id="chat-peer-avatar" onclick="window.openPeerProfile('${chatId}')" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600; cursor:pointer;"></div>
