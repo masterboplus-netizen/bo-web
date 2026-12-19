@@ -1,4 +1,5 @@
 import { getTodayString } from '../api/date_utils.js';
+import { updateMenuChatBadge } from '../notifications/ui.js';
 export function openMenu() {
     if (window.setNavActive) window.setNavActive('menu');
     const container = document.getElementById('app-content');
@@ -111,7 +112,7 @@ export function openMenu() {
         </div>
     `;
     container.innerHTML = html;
-    if (window.updateMenuChatBadge) window.updateMenuChatBadge();
+    updateMenuChatBadge();
 }
 
 window.openMenu = openMenu;
