@@ -369,6 +369,7 @@ window.resetAppContentStyles = function() {
     const c = document.getElementById('app-content');
     if (!c) return;
     c.style.padding = '';
+    c.style.paddingBottom = '120px';
     c.style.overflow = 'auto';
     c.style.display = 'block';
     c.style.flexDirection = '';
