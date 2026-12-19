@@ -130,10 +130,10 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         html += `</div>`;
 
         container.innerHTML = html;
+        const history = document.getElementById("social-chat-history");
         try { initHeader({ chatId, chatType, currentUserId }); } catch (e) { console.error('header init:', e); }
         try { window.__chatChannel = initRealtime({ chatId, currentUserId, history }); } catch (e) { console.error('realtime init:', e); }
     try { initMenu({ chatId, currentUserId, chatType, chatRequestState, blockedInDirect, myPinnedAt, container, ctx, rerender: () => renderChatScreen(container, chatId, ctx) }); } catch (e) { console.error('menu init:', e); }
-        const history = document.getElementById("social-chat-history");
         const input = document.getElementById("social-chat-input");
     try { initComposer({ chatId, currentUserId, isBotChat }); } catch (e) { console.error('composer init:', e); }
     try {
