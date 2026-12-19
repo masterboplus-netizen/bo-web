@@ -538,12 +538,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             })
             .subscribe();
 
-        if (btn) {
-        btn.addEventListener('mousedown', (e) => e.preventDefault());
-        btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-    }
     if (btn && input) btn.onclick = async (e) => {
-            e.preventDefault();
             const text = input.value.trim();
             if (!text) return;
             input.value = '';
