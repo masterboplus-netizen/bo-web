@@ -382,3 +382,16 @@ window.resetAppContentStyles = function() {
     c.style.height = '';
     c.style.maxHeight = '';
 };
+
+// ===== Высота body = реальная видимая область (innerHeight/visualViewport) =====
+function applyViewportHeight() {
+    const h = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+    document.body.style.height = h + 'px';
+    document.body.style.maxHeight = h + 'px';
+}
+window.addEventListener('resize', applyViewportHeight);
+window.addEventListener('orientationchange', applyViewportHeight);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', applyViewportHeight);
+}
+applyViewportHeight();
