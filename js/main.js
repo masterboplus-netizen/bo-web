@@ -72,6 +72,7 @@ window.renderMainMenu = function() {
 
 
 async function navigateTo(screenId, modulePath, renderFuncName) {
+    if (window.resetCurrentChat) window.resetCurrentChat();
     ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     hideGalleryCapsule();
@@ -161,6 +162,7 @@ window.openAddMenu = function() { try { openAddMenu(); } catch(e) { alert('Ош�
 
 
 window.openAccount = async function() {
+    if (window.resetCurrentChat) window.resetCurrentChat();
     ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     
@@ -180,6 +182,7 @@ window.openAccount = async function() {
 };
 
 window.openAccountSection = async (id) => {
+    if (window.resetCurrentChat) window.resetCurrentChat();
     ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
     if (window.resetAppContentStyles) window.resetAppContentStyles(); try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccountSection) mod.openAccountSection(id); } catch (e) { console.error(e); } };
 

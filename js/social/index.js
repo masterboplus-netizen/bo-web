@@ -16,6 +16,7 @@ if (typeof window !== 'undefined') window.renderSocialScreen = renderSocialScree
 
 // Открыть профиль пользователя (отдельный экран, шапка/навигация остаются)
 window.openUserProfile = async function(userId) {
+    if (window.resetCurrentChat) window.resetCurrentChat();
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     const container = document.getElementById('app-content');
     if (!container) return;

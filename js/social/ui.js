@@ -28,6 +28,8 @@ import { MasterBossBrain } from '../brain/index.js';
 let currentChat = null;
 let currentChannel = null;
 
+window.resetCurrentChat = () => { currentChat = null; };
+
 export async function renderUI(container) {
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     if (currentChat) {
