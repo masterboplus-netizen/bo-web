@@ -205,26 +205,41 @@ export async function renderNotificationsWidget() {
         unread = (all || []).filter(n => !n.read_at);
     } catch (e) { unread = []; }
 
+    const boxStyle = 'background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px;';
+    const titleStyle = 'font-weight: 600; font-size: 14px; color: var(--fg); margin-bottom: 8px;';
+    const rowStyle = 'padding: 8px 0; cursor: pointer; border-bottom: 1px solid var(--bg3);';
+    const rowLastStyle = 'padding: 8px 0; cursor: pointer;';
+
     if (!unread.length) {
-        el.innerHTML = '<div style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px; color: var(--fg-dim); font-size: 13px;">Уведомлений нет</div>';
+        el.innerHTML = `<div style="${boxStyle}">
+            <div style="${titleStyle}">Уведомления</div>
+            <div style="color: var(--fg-dim); font-size: 13px;">Уведомлений нет</div>
+        </div>`;
         return;
     }
 
     const shown = unread.slice(0, 5);
-    let html = shown.map(n => `
-        <div data-notif-id="${n.id}" data-link="${n.link || ''}" class="notif-widget-item" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 10px 12px; cursor: pointer; margin-bottom: 8px;">
+    const rowsHtml = shown.map((n, i) => {
+        const style = (i === shown.length - 1 && unread.length <= 5) ? rowLastStyle : rowStyle;
+        return `<div data-notif-id="${n.id}" data-link="${n.link || ''}" class="notif-widget-item" style="${style}">
             <div style="display: flex; justify-content: space-between; gap: 8px;">
                 <div style="font-weight: 600; font-size: 13px; color: var(--fg);">${(n.title || 'Уведомление').replace(/</g,'&lt;')}</div>
                 <div style="font-size: 10px; color: var(--fg-dim); white-space: nowrap;">${new Date(n.created_at).toLocaleString()}</div>
             </div>
             <div style="font-size: 12px; color: var(--fg-dim); margin-top: 3px;">${(n.body || '').replace(/</g,'&lt;')}</div>
-        </div>`).join('');
+        </div>`;
+    }).join('');
 
+    let moreHtml = '';
     if (unread.length > 5) {
-        html += '<div style="text-align: center; padding: 6px 0;"><button onclick="window.openNotifications()" style="background: transparent; border: 1px solid var(--bg3); color: var(--fg); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13px;">Все уведомления →</button></div>';
+        moreHtml = `<div style="text-align: center; padding: 10px 0 2px 0;"><button onclick="window.openNotifications()" style="background: transparent; border: 1px solid var(--bg3); color: var(--fg); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13px;">Все уведомления →</button></div>`;
     }
 
-    el.innerHTML = html;
+    el.innerHTML = `<div style="${boxStyle}">
+        <div style="${titleStyle}">Уведомления</div>
+        ${rowsHtml}
+        ${moreHtml}
+    </div>`;
 
     el.querySelectorAll('.notif-widget-item').forEach(item => {
         item.addEventListener('click', async () => {
