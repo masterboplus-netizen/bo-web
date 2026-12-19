@@ -30,3 +30,25 @@ window.openUserProfile = async function(userId) {
         container.innerHTML = `<div style="padding:20px; color:#ff453a;">Ошибка профиля: ${e.message}</div>`;
     }
 };
+
+
+// Открыть профиль собеседника из чата (по chatId)
+window.openPeerProfile = async function(chatId) {
+    if (!chatId) return;
+    try {
+        const { db } = await import('../api/supabase.js');
+        const { getCurrentUserId, BOT_ID } = await import('./api.js');
+        const me = await getCurrentUserId();
+        // тип чата
+        const { data: chat } = await db.from('chats').select('type').eq('id', chatId).maybeSingle();
+        if (!chat) return;
+        if (chat.type === 'bot') {
+            if (typeof window.openUserProfile === 'function') window.openUserProfile(BOT_ID);
+            return;
+        }
+        if (chat.type === 'direct') {
+            const { data: peer } = await db.from('chat_members').select('profile_id').eq('chat_id', chatId).neq('profile_id', me).limit(1).maybeSingle();
+            if (peer?.profile_id && typeof window.openUserProfile === 'function') window.openUserProfile(peer.profile_id);
+        }
+    } catch (e) { console.warn('openPeerProfile error', e); }
+};
