@@ -93,7 +93,6 @@ export function initFloatingMenu() {
   const wrapper = document.getElementById('floating-capsule-wrapper');
   const capsule = document.getElementById('floating-capsule');
   const toggleBtn = document.getElementById('toggle-capsule');
-  const dragBtn = document.getElementById('drag-capsule');
   const toggleIcon = document.getElementById('toggle-icon');
   const container = document.getElementById('capsule-dynamic-items');
 
@@ -232,70 +231,15 @@ export function initFloatingMenu() {
       toggleIcon.style.transform = 'rotate(180deg)';
       wrapper.style.pointerEvents = 'none';
       toggleBtn.style.pointerEvents = 'auto';
-      if (dragBtn) dragBtn.style.pointerEvents = 'auto';
     } else {
       capsule.style.transform = 'translateX(0)';
       toggleIcon.style.transform = 'rotate(0deg)';
       wrapper.style.pointerEvents = 'auto';
-      if (dragBtn) dragBtn.style.pointerEvents = '';
     }
   }
 
   toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); toggleCollapse(); });
   toggleBtn.addEventListener('touchend', (e) => { e.preventDefault(); toggleCollapse(); });
 }
-
-
-  // ===== DRAG ЗА НИЖНИЙ ЯЗЫЧОК (#drag-capsule) =====
-  if (dragBtn) {
-    let dDragging = false;
-    let dStartY = 0;
-    let dTop = 0;
-
-    dragBtn.addEventListener('touchstart', (e) => {
-      if (capsule.classList.contains('capsule-shaking')) return;
-      dDragging = true;
-      dStartY = e.touches[0].clientY;
-      dTop = wrapper.getBoundingClientRect().top;
-      wrapper.style.transition = 'none';
-    }, { passive: false });
-
-    dragBtn.addEventListener('touchmove', (e) => {
-      if (!dDragging || capsule.classList.contains('capsule-shaking')) return;
-      e.preventDefault();
-      const deltaY = e.touches[0].clientY - dStartY;
-      const newTop = dTop + deltaY;
-      if (newTop > 70 && newTop < window.innerHeight - wrapper.offsetHeight - 90) {
-        wrapper.style.bottom = 'auto';
-        wrapper.style.top = newTop + 'px';
-      }
-    }, { passive: false });
-
-    dragBtn.addEventListener('touchend', () => {
-      if (dDragging) { dDragging = false; wrapper.style.transition = 'transform 0.3s ease'; }
-    });
-
-    dragBtn.addEventListener('mousedown', (e) => {
-      if (capsule.classList.contains('capsule-shaking')) return;
-      dDragging = true;
-      dStartY = e.clientY;
-      dTop = wrapper.getBoundingClientRect().top;
-      wrapper.style.transition = 'none';
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!dDragging || capsule.classList.contains('capsule-shaking')) return;
-      const deltaY = e.clientY - dStartY;
-      const newTop = dTop + deltaY;
-      if (newTop > 70 && newTop < window.innerHeight - wrapper.offsetHeight - 90) {
-        wrapper.style.bottom = 'auto';
-        wrapper.style.top = newTop + 'px';
-      }
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (dDragging) { dDragging = false; wrapper.style.transition = 'transform 0.3s ease'; }
-    });
-  }
 
 export function initCapsuleEditing() {}

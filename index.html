@@ -46,13 +46,10 @@
     </nav>
     <div id="floating-capsule-wrapper" style="position: fixed; right: 0; bottom: 90px; z-index: 10000; display: flex;">
         <div id="floating-capsule" style="position: relative; display: flex; flex-direction: row; align-items: center; padding: 8px; gap: 2px; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.6); transition: transform 0.3s ease; z-index: 10000;">
-            <div id="toggle-capsule" style="position: absolute; left: -30px; top: calc(50% - 20px); transform: translateY(-50%); width: 30px; height: 80px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); background: var(--bg3); border: 1px solid var(--border); border-right: none; border-radius: 20px 0 0 20px; z-index: 10002;">
+            <div id="toggle-capsule" style="position: absolute; left: -30px; top: 50%; transform: translateY(-50%); width: 30px; height: 80px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--fg-dim); background: var(--bg3); border: 1px solid var(--border); border-right: none; border-radius: 20px 0 0 20px; z-index: 10002;">
                 <svg id="toggle-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="transition: transform 0.3s ease;"><path d="M9 18l6-6-6-6"/></svg>
             </div>
-            <div id="drag-capsule" style="position: absolute; left: -30px; top: calc(50% + 20px); transform: translateY(-50%); width: 30px; height: 80px; cursor: grab; display: flex; align-items: flex-end; justify-content: center; color: var(--fg-dim); background: var(--bg3); border: 1px solid var(--border); border-top: none; border-right: none; border-radius: 20px 0 0 20px; z-index: 10001; padding-bottom: 8px; box-sizing: border-box;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="15" x2="16" y2="15"/></svg>
-        </div>
-        <div style="display: flex; flex-direction: column;">
+            <div style="display: flex; flex-direction: column;">
                 <div class="nav-item" id="nav-menu" onclick="window.openMenu()" style="display: flex; align-items: center; justify-content: center; width: auto; padding: 6px 8px; cursor: pointer; gap: 8px;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                     <span style="font-size: 11px;">Меню</span>
