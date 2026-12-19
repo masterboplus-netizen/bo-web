@@ -102,7 +102,8 @@ async function renderChatList(container, onlyPinned = false) {
         try { await updateChatBadges(); } catch (e) {}
         try { const { updateHeaderBadge } = await import('../notifications/ui.js'); await updateHeaderBadge(); } catch (e) {}
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
-            if (window.__pendingChatId) { const pid = window.__pendingChatId; window.__pendingChatId = null; window.openChat(pid); }
+            setTimeout(() => { if (window.__pendingChatId && typeof window.openChat === 'function') { const pid = window.__pendingChatId; window.__pendingChatId = null; window.openChat(pid); } }, 50);
+            
 
         // Меню ⋮ в шапке (фильтр закреплённых)
         const listMenuBtn = document.getElementById('chat-list-menu-btn');
@@ -145,7 +146,7 @@ async function renderChatList(container, onlyPinned = false) {
         const listBody = document.getElementById('chat-list-body');
         let timer = null;
 
-        searchInput.addEventListener('input', () => {
+        searchInput?.addEventListener('input', () => {
             clearTimeout(timer);
             timer = setTimeout(async () => {
                 const q = searchInput.value.trim();
