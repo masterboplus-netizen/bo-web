@@ -123,19 +123,19 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
 
     const panel = document.createElement('div');
     panel.id = 'emoji-panel';
-    panel.style.cssText = 'position:fixed; left:0; right:0; bottom:70px; z-index:99998; background:var(--bg2); border-top:1px solid var(--bg3); padding:10px 12px 14px 12px; max-height:45vh; overflow-y:auto;';
+    panel.style.cssText = 'position:relative; width:100%; box-sizing:border-box; background:#ffffff; color:#111; border-top:1px solid #ddd; padding:10px 12px 14px 12px; max-height:45vh; overflow-y:auto;';
     emojiPanelEl = panel;
 
     panel.innerHTML = `
         <div style="display:flex; justify-content:center; margin-bottom:10px;">
-            <div style="display:flex; background:var(--bg3); border-radius:999px; padding:4px; gap:4px;">
+            <div style="display:flex; background:#e9e9ee; border-radius:999px; padding:4px; gap:4px;">
                 <button id="ep-tab-emoji" style="border:none; border-radius:999px; padding:6px 16px; font-size:13px; cursor:pointer; background:var(--accent); color:#fff;">Эмодзи</button>
                 <button id="ep-tab-stickers" style="border:none; border-radius:999px; padding:6px 16px; font-size:13px; cursor:pointer; background:transparent; color:var(--fg);">Стикеры</button>
             </div>
         </div>
         <div id="ep-content"></div>`;
 
-    document.body.appendChild(panel);
+    const host = document.getElementById('emoji-panel-host') || document.body; host.appendChild(panel);
 
     const content = panel.querySelector('#ep-content');
     const tabEmoji = panel.querySelector('#ep-tab-emoji');
@@ -144,9 +144,9 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
     function setTab(tab) {
         emojiPanelTab = tab;
         tabEmoji.style.background = tab === 'emoji' ? 'var(--accent)' : 'transparent';
-        tabEmoji.style.color = tab === 'emoji' ? '#fff' : 'var(--fg)';
+        tabEmoji.style.color = tab === 'emoji' ? '#fff' : '#333';
         tabStickers.style.background = tab === 'stickers' ? 'var(--accent)' : 'transparent';
-        tabStickers.style.color = tab === 'stickers' ? '#fff' : 'var(--fg)';
+        tabStickers.style.color = tab === 'stickers' ? '#fff' : '#333';
         renderContent();
     }
 
@@ -301,6 +301,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
+                <div id="emoji-panel-host" style="flex-basis:100%; width:100%;"></div>
             </div>`;
         }
 
