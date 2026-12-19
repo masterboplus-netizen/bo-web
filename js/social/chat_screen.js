@@ -324,7 +324,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         container.innerHTML = html;
     try {
         const vv = window.visualViewport;
-        const _chatRoot = document.getElementById('chat-root');
+        const _chatRoot = document.getElementById('chat-root'); alert('root: ' + (_chatRoot ? getComputedStyle(_chatRoot).height : 'NULL') + ' ac: ' + (document.getElementById('app-content') ? getComputedStyle(document.getElementById('app-content')).height : 'NULL') + ' win: ' + window.innerHeight + ' body: ' + (document.body ? getComputedStyle(document.body).height : '-'));
         const _applyVH = () => { if (_chatRoot && vv) _chatRoot.style.height = vv.height + 'px'; };
         if (vv) {
             vv.addEventListener('resize', _applyVH);
