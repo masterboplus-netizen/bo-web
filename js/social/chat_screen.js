@@ -1,5 +1,7 @@
 import { db } from '../api/supabase.js';
 import { fetchMessages, sendMessageToDB, BOT_ID, getCurrentUserId, acceptChatRequest, declineChatRequest, blockUser, unblockUser, leaveGroup, hideChat, unhideChat, getChatRequestStatus, isBlockedInDirect, pinChat, unpinChat, clearHistory } from './api.js';
+import { markChatRead } from '../notifications/api.js';
+import { updateAllBadges } from '../notifications/ui.js';
 import { MasterBossBrain } from '../brain/index.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
 import { uploadChatImage, uploadChatVideo, uploadChatFile, buildObjectCard, buildTaskCard } from '../api/chat_attachments.js';
@@ -205,6 +207,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         html += `</div>`;
 
         container.innerHTML = html;
+        try { await markChatRead(chatId); updateAllBadges(); } catch (e) {}
 
         // Шапка для бота (svg-робот + Бо + "ассистент")
         if (chatType === 'bot') {

@@ -5,6 +5,7 @@ import {
 import { db } from '../api/supabase.js';
 import { onPresenceChange, isUserOnline } from './presence.js';
 import { renderChatScreen } from './chat_screen.js';
+import { updateChatBadges } from '../notifications/ui.js';
 import { openNewGroupModal } from './modals/group_modal.js';
 import { openNewChatModal } from './modals/direct_modal.js';
 
@@ -98,6 +99,7 @@ async function renderChatList(container, onlyPinned = false) {
 
         html += '</div></div>';
         container.innerHTML = html;
+        try { await updateChatBadges(); } catch (e) {}
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
 
         // Меню ⋮ в шапке (фильтр закреплённых)
