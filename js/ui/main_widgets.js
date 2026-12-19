@@ -1,4 +1,5 @@
 // ===== ВИДЖЕТЫ ГЛАВНОЙ: ПРИВЕТСТВИЕ, ДАТА/ВРЕМЯ, ПОГОДА, КУРСЫ =====
+import { renderNotificationsWidget } from '../notifications/ui.js';
 import { getWeatherData, setWeatherCity } from '../api/weather.js';
 import { getRatesData } from '../api/rates.js';
 
@@ -75,6 +76,7 @@ function buildMainInfoHtml() {
 
       <div id="main-rates-card" class="mb-card mb-rates" style="cursor:pointer;" onclick="window.openRatesScreen()">
         <div class="mb-rates-loading">Загрузка курсов...</div>
+        <div id="notifications-widget" style="margin-top: 12px;"></div>
       </div>
     </div>
   `;
@@ -168,6 +170,7 @@ export function initMainWidgets() {
 
   // Заменяем старое содержимое главной на новое (только для main-экрана)
   content.innerHTML = buildMainInfoHtml();
+    renderNotificationsWidget();
 
   startHeaderClock();
   loadWeatherWidget();

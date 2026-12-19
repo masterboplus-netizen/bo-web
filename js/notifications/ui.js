@@ -48,6 +48,7 @@ export async function updateAllBadges() {
     await updateMenuBadge(count);
     await updateMenuChatBadge(count);
     await updateMenuNotificationsBadge(count);
+    await renderNotificationsWidget();
 }
 
 
@@ -193,3 +194,48 @@ export async function openNotifications() {
 
 window.openNotifications = openNotifications;
 window.updateMenuNotificationsBadge = updateMenuNotificationsBadge;
+
+
+export async function renderNotificationsWidget() {
+    const el = document.getElementById('notifications-widget');
+    if (!el) return;
+    let unread = [];
+    try {
+        const all = await fetchNotifications(100);
+        unread = (all || []).filter(n => !n.read_at);
+    } catch (e) { unread = []; }
+
+    if (!unread.length) {
+        el.innerHTML = '<div style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px; color: var(--fg-dim); font-size: 13px;">Уведомлений нет</div>';
+        return;
+    }
+
+    const shown = unread.slice(0, 5);
+    let html = shown.map(n => `
+        <div data-notif-id="${n.id}" data-link="${n.link || ''}" class="notif-widget-item" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 10px 12px; cursor: pointer; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; gap: 8px;">
+                <div style="font-weight: 600; font-size: 13px; color: var(--fg);">${(n.title || 'Уведомление').replace(/</g,'&lt;')}</div>
+                <div style="font-size: 10px; color: var(--fg-dim); white-space: nowrap;">${new Date(n.created_at).toLocaleString()}</div>
+            </div>
+            <div style="font-size: 12px; color: var(--fg-dim); margin-top: 3px;">${(n.body || '').replace(/</g,'&lt;')}</div>
+        </div>`).join('');
+
+    if (unread.length > 5) {
+        html += '<div style="text-align: center; padding: 6px 0;"><button onclick="window.openNotifications()" style="background: transparent; border: 1px solid var(--bg3); color: var(--fg); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-size: 13px;">Все уведомления →</button></div>';
+    }
+
+    el.innerHTML = html;
+
+    el.querySelectorAll('.notif-widget-item').forEach(item => {
+        item.addEventListener('click', async () => {
+            const id = item.getAttribute('data-notif-id');
+            const link = item.getAttribute('data-link');
+            try { await markRead(id); } catch (e) {}
+            await updateAllBadges();
+            if (link) navigateByLink(link);
+            await renderNotificationsWidget();
+        });
+    });
+}
+
+window.renderNotificationsWidget = renderNotificationsWidget;
