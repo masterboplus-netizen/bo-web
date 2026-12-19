@@ -209,6 +209,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
 }
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
+    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'none'; const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {}
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
     const currentUserId = await getCurrentUserId();
@@ -592,6 +593,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         };
 
         window.closeChat = () => {
+    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = ''; const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = ''; } catch (e) {}
         ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
         if (window.resetAppContentStyles) window.resetAppContentStyles();
         if (window.resetAppContentStyles) window.resetAppContentStyles();
