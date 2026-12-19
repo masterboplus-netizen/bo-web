@@ -332,7 +332,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     } else if (!blockedInDirect) {
                         const itemBlock = document.createElement('div');
                         itemBlock.textContent = 'Заблокировать';
-                        itemBlock.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
+                        itemBlock.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
                         itemBlock.onclick = async () => {
                             overlay.remove();
                             const otherId = chatRequestState ? (chatRequestState.from_user === currentUserId ? chatRequestState.to_user : chatRequestState.from_user) : null;
@@ -364,7 +364,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 // Удалить чат / Выйти из группы
                 const itemDel = document.createElement('div');
                 itemDel.textContent = chatType === 'group' ? 'Выйти из группы' : 'Удалить чат';
-                itemDel.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
+                itemDel.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
                 itemDel.onclick = async () => {
                     overlay.remove();
                     if (chatType === 'group') {
