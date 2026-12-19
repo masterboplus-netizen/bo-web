@@ -100,6 +100,7 @@ async function renderChatList(container, onlyPinned = false) {
         html += '</div></div>';
         container.innerHTML = html;
         try { await updateChatBadges(); } catch (e) {}
+        try { const { updateHeaderBadge } = await import('../notifications/ui.js'); await updateHeaderBadge(); } catch (e) {}
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
 
         // Меню ⋮ в шапке (фильтр закреплённых)

@@ -239,7 +239,7 @@ async function startApp() {
 
     try {
         const { data: prof } = await db.from('profiles').select('avatar_url').eq('id', user.id).single();
-        const avatarDiv = document.querySelector('#app-header > div:last-child > div:last-child');
+        const avatarDiv = document.getElementById('header-avatar') || document.querySelector('#app-header > div:last-child > div:last-child');
         if (avatarDiv) {
             avatarDiv.onclick = async () => { try { const mod = await import('./screens/account/account.js'); if (mod && mod.openAccount) mod.openAccount(); } catch (e) { console.error('Ошибка загрузки профиля:', e); } };
             if (prof && prof.avatar_url) avatarDiv.innerHTML = `<img src="${prof.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`; else avatarDiv.innerText = 'А';
