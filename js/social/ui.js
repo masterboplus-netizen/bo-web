@@ -34,7 +34,7 @@ window.resetCurrentChat = () => { currentChat = null; };
 export async function renderUI(container) {
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     if (currentChat) {
-        renderChatScreen(container, currentChat, { onBack: () => { currentChat = null; const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = ''; renderUI(container); } });
+        renderChatScreen(container, currentChat, { onBack: () => { currentChat = null; const _nav = document.querySelector('nav'); if (_nav) { _nav.style.display = 'flex'; _nav.style.flexDirection = 'row'; _nav.style.justifyContent = 'space-around'; _nav.style.alignItems = 'center'; } renderUI(container); } });
     } else {
         renderChatList(container);
     }
