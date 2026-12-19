@@ -1,5 +1,5 @@
 export const CAPSULE_ITEMS = [
-  { id: 'nav-bo', title: 'Чат', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h.01M12 10h.01M16 10h.01"></path></svg>', action: "window.openSocial()" },
+  { id: 'nav-chat', title: 'Чат', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h.01M12 10h.01M16 10h.01"></path></svg>', action: "window.openSocial()" },
   { id: 'nav-kpi', title: 'KPI', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>', action: "window.showStub('KPI', 'kpi')" },
   { id: 'nav-crm', title: 'CRM', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>', action: "window.showStub('CRM', 'crm')" },
   { id: 'nav-finance', title: 'Финансы', icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>', action: "window.openFinance()" },
@@ -30,7 +30,7 @@ export function renderCapsule() {
   if (!config) {
     // ДЕФОЛТНЫЙ КОНФИГ: без Личных, с Объектами
     config = [
-      { id: 'nav-bo', enabled: true },
+      { id: 'nav-chat', enabled: true },
       { id: 'nav-diary', enabled: true },
       { id: 'nav-calendar', enabled: true },
       { id: 'nav-tasks', enabled: true },
@@ -42,13 +42,13 @@ export function renderCapsule() {
 
         // Миграция: nav-finance → nav-bo (если у пользователя ещё старый конфиг)
         if (Array.isArray(config)) {
-            const hasBo = config.some(c => c.id === 'nav-bo');
+            const hasChat = config.some(c => c.id === 'nav-chat');
             if (!hasBo) {
-                const idx = config.findIndex(c => c.id === 'nav-finance');
+                const idx = config.findIndex(c => c.id === 'nav-finance' || c.id === 'nav-bo');
                 if (idx !== -1) {
-                    config[idx] = { id: 'nav-bo', enabled: true };
+                    config[idx] = { id: 'nav-chat', enabled: true };
                 } else {
-                    config.unshift({ id: 'nav-bo', enabled: true });
+                    config.unshift({ id: 'nav-chat', enabled: true });
                 }
                 localStorage.setItem('widget_config', JSON.stringify(config));
             }

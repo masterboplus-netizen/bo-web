@@ -48,11 +48,11 @@ export async function updateAllBadges() {
 }
 
 
-// Кружок на пункте «Чат» в плавающем меню (#nav-bo)
+// Кружок на пункте «Чат» в плавающем меню (#nav-chat)
 export async function updateMenuBadge() {
     try {
         const count = await countUnread();
-        const el = document.getElementById('nav-bo');
+        const el = document.getElementById('nav-chat');
         if (!el) return;
         let badge = el.querySelector('.menu-unread-badge');
         if (count > 0) {
