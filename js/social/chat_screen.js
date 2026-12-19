@@ -264,7 +264,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     </div>
                     <div id="chat-menu-btn" style="cursor:pointer; padding:5px 8px; color:var(--fg); font-size:20px; line-height:1;">⋮</div>
             </div>
-            <div id="social-chat-history" style="flex: 1; min-height: 0; overflow-y: auto; padding: 15px 15px 90px 15px; display: flex; flex-direction: column; gap: 10px;">`;
+            <div id="social-chat-history" style="flex: 1; min-height: 0; overflow-y: auto; padding: 15px 15px 15px 15px; display: flex; flex-direction: column; gap: 10px;">`;
         if (messages.length === 0) {
             html += '<div id="chat-no-messages" style="text-align: center; color: var(--fg-dim); font-size: 13px; margin-top: 20px;">Нет сообщений</div>';
         } else {
@@ -294,7 +294,6 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             </div>`;
         } else {
             html += `
-            <div id="emoji-panel-host" style="width:100%; flex:none;"></div>
             <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
                 <button id="emoji-btn" type="button" title="Эмодзи" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
@@ -305,7 +304,8 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
                 
-            </div>`;
+            </div>
+            <div id="emoji-panel-host" style="width:100%; flex:none;"></div>`;
         }
 
         if (chatType === 'group') {
