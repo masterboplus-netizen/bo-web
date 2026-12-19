@@ -73,7 +73,7 @@ async function renderChatList(container, onlyPinned = false) {
                 const isBot = chat.type === 'bot';
                 const isGroup = chat.type === 'group';
                 const title = chat.displayTitle || (isBot ? 'Бо' : isGroup ? 'Групповой чат' : 'Личный чат');
-                const subtitle = isBot ? 'ассистент' : isGroup ? 'Групповой чат' : renderPeerStatus(chat.peer);
+                const subtitle = isBot ? '<span style="color:#43C98B;">в сети</span>' : isGroup ? 'Групповой чат' : renderPeerStatus(chat.peer);
                 const avatar = chat.peer?.avatar_url
                     ? `<img src="${chat.peer.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`
                     : (isBot

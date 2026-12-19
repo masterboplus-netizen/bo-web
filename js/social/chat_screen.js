@@ -218,7 +218,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 avatarEl.style.background = 'var(--accent)';
                 avatarEl.style.color = '#fff';
             }
-            if (statusEl) statusEl.textContent = 'ассистент';
+            if (statusEl) statusEl.innerHTML = '<span style="color:#43C98B;">в сети</span>';
         }
 
         // Статус собеседника в шапке (только для direct)
