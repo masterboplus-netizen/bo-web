@@ -119,6 +119,7 @@ function closeEmojiPanel() {
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
     if (emojiPanelEl) { closeEmojiPanel(); try { input.focus(); } catch (e) {} return; }
+    try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {}
     try { input.blur(); } catch (e) {}
 
     const panel = document.createElement('div');
@@ -203,6 +204,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
 }
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
+    try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = ''; } catch (e) {}
     try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'none'; } catch (e) {}
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
@@ -321,6 +323,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             _histEl.addEventListener('click', () => {
                 try { const _inp = document.getElementById('social-chat-input'); if (_inp) _inp.blur(); } catch (e) {}
                 closeEmojiPanel();
+                try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = ''; } catch (e) {}
             });
         }
     } catch (e) {}
@@ -398,6 +401,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
 
         const history = document.getElementById('social-chat-history');
         const input = document.getElementById('social-chat-input');
+        if (input) input.addEventListener('focus', () => { try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {} });
         const btn = document.getElementById('social-chat-send');
         const attachBtn = document.getElementById('social-chat-attach');
         if (attachBtn) attachBtn.onclick = () => openAttachSheet(chatId, currentUserId, history);
