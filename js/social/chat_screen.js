@@ -114,7 +114,7 @@ let emojiPanelEl = null;
 let emojiPanelTab = 'emoji';
 
 function closeEmojiPanel() {
-    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; } const _h = document.getElementById('emoji-panel-host'); if (_h) { _h.style.display = 'none'; }
+    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; }
 }
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
@@ -123,7 +123,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
 
     const panel = document.createElement('div');
     panel.id = 'emoji-panel';
-    panel.style.cssText = 'position:relative; width:100%; box-sizing:border-box; background:#ffffff; color:#111; border-top:1px solid #ddd; padding:10px 12px 14px 12px; max-height:45vh; overflow-y:auto;';
+    panel.style.cssText = 'width:100%; box-sizing:border-box; background:#ffffff; color:#111; border-top:1px solid #ddd; padding:10px 12px 14px 12px; max-height:45vh; overflow-y:auto;';
     emojiPanelEl = panel;
 
     panel.innerHTML = `
@@ -135,7 +135,8 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
         </div>
         <div id="ep-content"></div>`;
 
-    const _hostEl = document.getElementById('emoji-panel-host'); alert('host: ' + (_hostEl ? 'found' : 'NOT FOUND')); const host = _hostEl || document.body; host.style.display = 'block'; host.appendChild(panel);
+    const host = document.getElementById('emoji-panel-host');
+    if (host) { host.appendChild(panel); } else { document.body.appendChild(panel); }
 
     const content = panel.querySelector('#ep-content');
     const tabEmoji = panel.querySelector('#ep-tab-emoji');
@@ -292,7 +293,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             </div>`;
         } else {
             html += `
-            <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
+            <div style="padding: 10px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex-shrink: 0;">
                 <button id="emoji-btn" type="button" title="Эмодзи" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
                 </button>
@@ -301,7 +302,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
-                <div id="emoji-panel-host" style="position:fixed; left:0; right:0; bottom:70px; z-index:99998; display:none;"></div>
+                <div id="emoji-panel-host" style="flex-basis:100%; width:100%;"></div>
             </div>`;
         }
 
