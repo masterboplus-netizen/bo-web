@@ -30,7 +30,7 @@ export function renderCapsule() {
   if (!config) {
     // ДЕФОЛТНЫЙ КОНФИГ: без Личных, с Объектами
     config = [
-      { id: 'nav-finance', enabled: true },
+      { id: 'nav-bo', enabled: true },
       { id: 'nav-diary', enabled: true },
       { id: 'nav-calendar', enabled: true },
       { id: 'nav-tasks', enabled: true },
@@ -39,6 +39,20 @@ export function renderCapsule() {
     localStorage.setItem('widget_config', JSON.stringify(config));
   } else {
     config = JSON.parse(config);
+
+        // Миграция: nav-finance → nav-bo (если у пользователя ещё старый конфиг)
+        if (Array.isArray(config)) {
+            const hasBo = config.some(c => c.id === 'nav-bo');
+            if (!hasBo) {
+                const idx = config.findIndex(c => c.id === 'nav-finance');
+                if (idx !== -1) {
+                    config[idx] = { id: 'nav-bo', enabled: true };
+                } else {
+                    config.unshift({ id: 'nav-bo', enabled: true });
+                }
+                localStorage.setItem('widget_config', JSON.stringify(config));
+            }
+        }
     
     // АВТО-ОБРЕЗКА: Если кнопок больше 5, выключаем Личные в первую очередь
     let activeCount = 0;
