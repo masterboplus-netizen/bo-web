@@ -125,6 +125,7 @@ function navigateByLink(link) {
         if (link.startsWith('chat/')) {
             const chatId = link.slice('chat/'.length);
             if (typeof window.openChat === 'function') { window.openChat(chatId); return; }
+            window.__pendingChatId = chatId;
             if (typeof window.openSocial === 'function') { window.openSocial(); return; }
         }
         if (link.startsWith('task')) { if (typeof window.openTasks === 'function') { window.openTasks(); return; } }
