@@ -26,34 +26,34 @@ export function renderCapsule() {
   const container = document.getElementById('capsule-dynamic-items');
   if (!container) return;
 
-  let config = localStorage.getItem('widget_config');
-  if (!config) {
-    // ДЕФОЛТНЫЙ КОНФИГ: без Личных, с Объектами
-    config = [
-      { id: 'nav-chat', enabled: true },
-      { id: 'nav-diary', enabled: true },
-      { id: 'nav-calendar', enabled: true },
-      { id: 'nav-tasks', enabled: true },
-      { id: 'nav-objects', enabled: true }
-    ];
-    localStorage.setItem('widget_config', JSON.stringify(config));
-  } else {
-    config = JSON.parse(config);
+  let rawConfig = localStorage.getItem('widget_config');
+    let config = null;
+    try { config = rawConfig ? JSON.parse(rawConfig) : null; } catch (e) { config = null; }
 
-        // Миграция: nav-finance → nav-bo (если у пользователя ещё старый конфиг)
-        if (Array.isArray(config)) {
-            const hasChat = config.some(c => c.id === 'nav-chat');
-            if (!hasBo) {
-                const idx = config.findIndex(c => c.id === 'nav-finance' || c.id === 'nav-bo');
-                if (idx !== -1) {
-                    config[idx] = { id: 'nav-chat', enabled: true };
-                } else {
-                    config.unshift({ id: 'nav-chat', enabled: true });
-                }
-                localStorage.setItem('widget_config', JSON.stringify(config));
-            }
+    const WIDGET_CONFIG_VERSION = 2;
+    const cfgVer = parseInt(localStorage.getItem('widget_config_version') || '1', 10);
+    const DEFAULT_CONFIG = [
+        { id: 'nav-chat', enabled: true },
+        { id: 'nav-diary', enabled: true },
+        { id: 'nav-calendar', enabled: true },
+        { id: 'nav-tasks', enabled: true },
+        { id: 'nav-objects', enabled: true }
+    ];
+
+    if (!Array.isArray(config)) {
+        config = DEFAULT_CONFIG.map(c => ({ ...c }));
+    } else if (cfgVer < WIDGET_CONFIG_VERSION) {
+        const hasAny = config.some(c => ['nav-chat', 'nav-bo', 'nav-finance'].includes(c.id));
+        if (!hasAny) {
+            config = DEFAULT_CONFIG.map(c => ({ ...c }));
+        } else {
+            config = config.map(c => (c.id === 'nav-bo' || c.id === 'nav-finance') ? { ...c, id: 'nav-chat' } : c);
         }
-    
+    }
+
+    localStorage.setItem('widget_config', JSON.stringify(config));
+    localStorage.setItem('widget_config_version', String(WIDGET_CONFIG_VERSION));
+
     // АВТО-ОБРЕЗКА: Если кнопок больше 5, выключаем Личные в первую очередь
     let activeCount = 0;
     config.sort((a, b) => {
