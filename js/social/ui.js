@@ -72,8 +72,8 @@ async function renderChatList(container, onlyPinned = false) {
             chats.forEach(chat => {
                 const isBot = chat.type === 'bot';
                 const isGroup = chat.type === 'group';
-                const title = chat.displayTitle || (isBot ? 'Бо ассистент' : isGroup ? 'Групповой чат' : 'Личный чат');
-                const subtitle = isBot ? 'Бо ассистент' : isGroup ? 'Групповой чат' : renderPeerStatus(chat.peer);
+                const title = chat.displayTitle || (isBot ? 'Бо' : isGroup ? 'Групповой чат' : 'Личный чат');
+                const subtitle = isBot ? 'ассистент' : isGroup ? 'Групповой чат' : renderPeerStatus(chat.peer);
                 const avatar = chat.peer?.avatar_url
                     ? `<img src="${chat.peer.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`
                     : (isBot
@@ -89,7 +89,7 @@ async function renderChatList(container, onlyPinned = false) {
                             ${chat.pinned_at ? '<div style="position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-size: 11px; border: 1px solid var(--bg3);">📌</div>' : ''}
                         </div>
                     <div style="flex: 1; min-width:0;">
-                      <div style="font-weight: bold; font-size: 16px; margin-bottom: 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+                      <div style="font-weight: bold; font-size: 16px; margin-bottom: 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}${isBot ? ' <span style="font-size:11px; font-weight:500; color:#4da3ff; background:rgba(0,122,255,0.15); padding:2px 6px; border-radius:6px; margin-left:6px; vertical-align:middle;">Ассистент</span>' : ''}</div>
                       <div data-status-peer="${chat.type === 'direct' ? (chat.peer?.id || '') : ''}" data-last-seen="${chat.type === 'direct' ? (chat.peer?.last_seen || '') : ''}" style="color: var(--fg-dim); font-size: 13px;">${subtitle}</div>
                     </div>
                   </div>`;
