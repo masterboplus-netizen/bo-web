@@ -210,7 +210,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
 }
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
-    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'none'; const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {}
+    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'none'; } catch (e) {}
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
     const currentUserId = await getCurrentUserId();
@@ -255,7 +255,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             appContent.style.flexBasis = 'auto';
         }
 
-        let html = `<div style="display: flex; flex-direction: column; flex: 1; height: 100dvh; max-height: 100dvh; background: var(--bg); overflow: hidden;">
+        let html = `<div id="chat-root" style="display: flex; flex-direction: column; flex: 1; height: 100dvh; max-height: 100dvh; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
                     <div id="chat-peer-avatar" onclick="window.openPeerProfile('${chatId}')" style="width:36px; height:36px; border-radius:50%; background:var(--bg3); display:none; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; font-size:14px; color:var(--fg); font-weight:600; cursor:pointer;"></div>
@@ -319,6 +319,18 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         html += `</div>`;
 
         container.innerHTML = html;
+    try {
+        const vv = window.visualViewport;
+        const _chatRoot = document.getElementById('chat-root');
+        const _applyVH = () => { if (_chatRoot && vv) _chatRoot.style.height = vv.height + 'px'; };
+        if (vv) {
+            vv.addEventListener('resize', _applyVH);
+            vv.addEventListener('scroll', _applyVH);
+            _applyVH();
+            window.__chatVvCleanup = () => { vv.removeEventListener('resize', _applyVH); vv.removeEventListener('scroll', _applyVH); };
+        }
+    } catch (e) {}
+
         try { await markChatRead(chatId); updateAllBadges(); } catch (e) {}
 
         // Шапка для бота (svg-робот + Бо + "ассистент")
@@ -594,11 +606,12 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         };
 
         window.closeChat = () => {
-    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = ''; const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = ''; } catch (e) {}
+    try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = ''; } catch (e) {}
         ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
         if (window.resetAppContentStyles) window.resetAppContentStyles();
         if (window.resetAppContentStyles) window.resetAppContentStyles();
-            if (currentChannel) currentChannel.unsubscribe();
+            if (window.__chatVvCleanup) { try { window.__chatVvCleanup(); } catch (e) {} window.__chatVvCleanup = null; }
+        if (currentChannel) currentChannel.unsubscribe();
             currentChannel = null;
                 const appContent = document.getElementById('app-content');
             if (appContent) {

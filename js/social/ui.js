@@ -34,7 +34,7 @@ window.resetCurrentChat = () => { currentChat = null; };
 export async function renderUI(container) {
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     if (currentChat) {
-        renderChatScreen(container, currentChat, { onBack: () => { currentChat = null; renderUI(container); } });
+        renderChatScreen(container, currentChat, { onBack: () => { currentChat = null; const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = ''; renderUI(container); } });
     } else {
         renderChatList(container);
     }
