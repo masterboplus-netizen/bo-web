@@ -315,6 +315,34 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 };
                 menu.appendChild(itemPin);
 
+                // Заблокировать / Разблокировать (только direct)
+                if (chatType === 'direct') {
+                    const iAmBlocker = chatRequestState && chatRequestState.to_user === currentUserId && chatRequestState.status === 'blocked';
+                    if (iAmBlocker) {
+                        const itemUnblock = document.createElement('div');
+                        itemUnblock.textContent = 'Разблокировать';
+                        itemUnblock.style.cssText = 'padding:12px 16px; color:var(--fg); cursor:pointer; font-size:15px;';
+                        itemUnblock.onclick = async () => {
+                            overlay.remove();
+                            const otherId = chatRequestState ? (chatRequestState.from_user === currentUserId ? chatRequestState.to_user : chatRequestState.from_user) : null;
+                            try { await unblockUser(otherId, chatId); if (window.showToast) window.showToast('Пользователь разблокирован'); } catch (e) { alert('Ошибка: ' + e.message); }
+                            renderChatScreen(container, chatId, ctx);
+                        };
+                        menu.appendChild(itemUnblock);
+                    } else if (!blockedInDirect) {
+                        const itemBlock = document.createElement('div');
+                        itemBlock.textContent = 'Заблокировать';
+                        itemBlock.style.cssText = 'padding:12px 16px; color:#ff453a; cursor:pointer; font-size:15px;';
+                        itemBlock.onclick = async () => {
+                            overlay.remove();
+                            const otherId = chatRequestState ? (chatRequestState.from_user === currentUserId ? chatRequestState.to_user : chatRequestState.from_user) : null;
+                            try { await blockUser(chatId, otherId); if (window.showToast) window.showToast('Пользователь заблокирован'); } catch (e) { alert('Ошибка: ' + e.message); }
+                            renderChatScreen(container, chatId, ctx);
+                        };
+                        menu.appendChild(itemBlock);
+                    }
+                }
+
                 // Очистить историю (только у себя)
                 const itemClear = document.createElement('div');
                 itemClear.textContent = 'Очистить историю';
