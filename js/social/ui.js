@@ -102,7 +102,7 @@ async function renderChatList(container, onlyPinned = false) {
         try { await updateChatBadges(); } catch (e) {}
         try { const { updateHeaderBadge } = await import('../notifications/ui.js'); await updateHeaderBadge(); } catch (e) {}
         window.openChat = (chatId) => { currentChat = chatId; renderUI(container); };
-            setTimeout(() => { if (window.__pendingChatId && typeof window.openChat === 'function') { const pid = window.__pendingChatId; window.__pendingChatId = null; window.openChat(pid); } }, 50);
+            if (window.__pendingChatId && typeof window.openChat === 'function') { const pid = window.__pendingChatId; window.__pendingChatId = null; window.openChat(pid); }
             
 
         // Меню ⋮ в шапке (фильтр закреплённых)
