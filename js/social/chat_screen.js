@@ -199,14 +199,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
     // Закрытие панели при фокусе на поле ввода (появится системная клавиатура)
     
     // Закрытие по клику вне панели
-    setTimeout(() => {
-        document.addEventListener('click', function outside(ev) {
-            if (emojiPanelEl && !emojiPanelEl.contains(ev.target) && ev.target !== input && !ev.target.closest('#emoji-btn')) {
-                closeEmojiPanel();
-                document.removeEventListener('click', outside);
-            }
-        });
-    }, 0);
+    
 }
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
