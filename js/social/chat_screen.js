@@ -135,6 +135,13 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         try { window.__chatChannel = initRealtime({ chatId, currentUserId, history }); } catch (e) { console.error('realtime init:', e); }
     try { initMenu({ chatId, currentUserId, chatType, chatRequestState, blockedInDirect, myPinnedAt, container, ctx, rerender: () => renderChatScreen(container, chatId, ctx) }); } catch (e) { console.error('menu init:', e); }
         const input = document.getElementById("social-chat-input");
+    try {
+        const _scrollBottom = () => { if (history) history.scrollTop = history.scrollHeight; };
+        _scrollBottom();
+        setTimeout(_scrollBottom, 50);
+        setTimeout(_scrollBottom, 200);
+        setTimeout(_scrollBottom, 500);
+    } catch (e) {}
     try { initComposer({ chatId, currentUserId, isBotChat }); } catch (e) { console.error('composer init:', e); }
     try {
         const _histEl = document.getElementById('social-chat-history');
