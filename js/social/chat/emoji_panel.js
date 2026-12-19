@@ -76,10 +76,6 @@ export async function openEmojiPanel(chatId, currentUserId, history, input) {
                         closeEmojiPanel();
                         try {
                             await sendMessageToDB(chatId, currentUserId, '', { type: 'sticker', url, meta: { name, pack_id } });
-                            const wrap = document.createElement('div');
-                            wrap.innerHTML = renderMessageHtml({ sender_id: currentUserId, attachment_type: 'sticker', attachment_url: url, attachment_meta: JSON.stringify({ name, pack_id }) });
-                            if (wrap.firstElementChild) history.appendChild(wrap.firstElementChild);
-                            history.scrollTop = history.scrollHeight;
                         } catch (e) { alert('Ошибка: ' + e.message); }
                     };
                 });
