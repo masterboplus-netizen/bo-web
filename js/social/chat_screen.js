@@ -256,7 +256,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             appContent.style.height = '';
             appContent.style.minHeight = '0';
             appContent.style.maxHeight = '';
-        }
+            }
 
         let html = `<div id="chat-root" style="display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
