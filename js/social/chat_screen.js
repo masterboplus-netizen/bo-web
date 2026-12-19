@@ -199,7 +199,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
     // Закрытие по клику вне панели
     setTimeout(() => {
         document.addEventListener('click', function outside(ev) {
-            if (emojiPanelEl && !emojiPanelEl.contains(ev.target) && ev.target !== input) {
+            if (emojiPanelEl && !emojiPanelEl.contains(ev.target) && ev.target !== input && !ev.target.closest('#emoji-btn')) {
                 closeEmojiPanel();
                 document.removeEventListener('click', outside);
             }
