@@ -114,7 +114,7 @@ let emojiPanelEl = null;
 let emojiPanelTab = 'emoji';
 
 function closeEmojiPanel() {
-    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; }
+    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; } const _h = document.getElementById('emoji-panel-host'); if (_h) _h.style.display = 'none';
 }
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
@@ -135,7 +135,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
         </div>
         <div id="ep-content"></div>`;
 
-    const host = document.getElementById('emoji-panel-host') || document.body; host.appendChild(panel);
+    const host = document.getElementById('emoji-panel-host') || document.body; host.style.display = 'block'; host.appendChild(panel);
 
     const content = panel.querySelector('#ep-content');
     const tabEmoji = panel.querySelector('#ep-tab-emoji');
@@ -301,7 +301,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 <button id="social-chat-send" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
-                <div id="emoji-panel-host" style="flex-basis:100%; width:100%;"></div>
+                <div id="emoji-panel-host" style="position:fixed; left:0; right:0; bottom:70px; z-index:99998; display:none;"></div>
             </div>`;
         }
 
