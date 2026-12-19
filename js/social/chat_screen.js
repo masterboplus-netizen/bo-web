@@ -114,7 +114,7 @@ let emojiPanelEl = null;
 let emojiPanelTab = 'emoji';
 
 function closeEmojiPanel() {
-    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; } const _h = document.getElementById('emoji-panel-host'); if (_h) _h.style.display = 'none';
+    if (emojiPanelEl) { emojiPanelEl.remove(); emojiPanelEl = null; } const _h = document.getElementById('emoji-panel-host'); if (_h) { _h.style.display = 'none'; }
 }
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
@@ -135,7 +135,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
         </div>
         <div id="ep-content"></div>`;
 
-    const host = document.getElementById('emoji-panel-host') || document.body; host.style.display = 'block'; host.appendChild(panel);
+    const _hostEl = document.getElementById('emoji-panel-host'); alert('host: ' + (_hostEl ? 'found' : 'NOT FOUND')); const host = _hostEl || document.body; host.style.display = 'block'; host.appendChild(panel);
 
     const content = panel.querySelector('#ep-content');
     const tabEmoji = panel.querySelector('#ep-tab-emoji');
