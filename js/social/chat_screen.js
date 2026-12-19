@@ -118,7 +118,7 @@ function closeEmojiPanel() {
 }
 
 async function openEmojiPanel(chatId, currentUserId, history, input) {
-    if (emojiPanelEl) { closeEmojiPanel(); return; }
+    if (emojiPanelEl) { closeEmojiPanel(); try { input.focus(); } catch (e) {} return; }
     try { input.blur(); } catch (e) {}
 
     const panel = document.createElement('div');
