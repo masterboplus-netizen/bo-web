@@ -7,7 +7,8 @@ export function renderMessageHtml(msg) {
         : 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
 
     if (msg.attachment_type === 'sticker' && msg.attachment_url) {
-        return `<div style="padding:4px;"><img src="${msg.attachment_url}" style="width:120px; max-width:40vw; display:block;"></div>`;
+        const align = isUser ? 'flex-end' : 'flex-start';
+        return `<div style="padding:4px; align-self:${align};"><img src="${msg.attachment_url}" style="width:120px; max-width:40vw; display:block;"></div>`;
     }
     if (msg.attachment_type === 'image' && msg.attachment_url) {
         return `<div style="${style}; padding: 6px;"><img src="${msg.attachment_url}" style="max-width: 220px; border-radius: 10px; display:block; cursor:pointer;" onclick="window.open('${msg.attachment_url}','_blank')"></div>`;
