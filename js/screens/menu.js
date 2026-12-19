@@ -1,5 +1,5 @@
 import { getTodayString } from '../api/date_utils.js';
-import { updateMenuChatBadge } from '../notifications/ui.js';
+import { updateMenuChatBadge, updateMenuNotificationsBadge } from '../notifications/ui.js';
 export function openMenu() {
     if (window.setNavActive) window.setNavActive('menu');
     const container = document.getElementById('app-content');
@@ -11,7 +11,8 @@ export function openMenu() {
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 10h.01M12 10h.01M16 10h.01"></path></svg>
                     <span style="color: var(--fg); font-size: 10px; text-align: center;">Чат</span>
                 </div>
-                <div onclick="window.openObjects()" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;">
+                <div id="menu-notifications" onclick="window.openNotifications()" style="position: relative; background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span style="color: var(--fg); font-size: 10px; text-align: center;">Уведомления</span></div>
+            <div onclick="window.openObjects()" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                     <span style="color: var(--fg); font-size: 10px; text-align: center;">Объекты</span>
                 </div>
@@ -113,6 +114,7 @@ export function openMenu() {
     `;
     container.innerHTML = html;
     updateMenuChatBadge();
+    updateMenuNotificationsBadge();
 }
 
 window.openMenu = openMenu;

@@ -1,5 +1,5 @@
 // ===== УВЕДОМЛЕНИЯ — UI (кружок на аватарке, счётчики на чатах) =====
-import { countUnread, countUnreadByChat } from './api.js';
+import { countUnread, countUnreadByChat, fetchNotifications, markRead, markAllRead } from './api.js';
 
 // Кружок на аватарке в шапке (общий счётчик)
 export async function updateHeaderBadge(countArg) {
@@ -47,6 +47,7 @@ export async function updateAllBadges() {
     await updateChatBadges();
     await updateMenuBadge(count);
     await updateMenuChatBadge(count);
+    await updateMenuNotificationsBadge(count);
 }
 
 
@@ -95,3 +96,99 @@ export async function updateMenuChatBadge(countArg) {
     } catch (e) { /* ignore */ }
 }
 window.updateMenuChatBadge = updateMenuChatBadge;
+
+
+export async function updateMenuNotificationsBadge(countArg) {
+    try {
+        const count = (countArg !== undefined) ? countArg : await countUnread();
+        const el = document.getElementById('menu-notifications');
+        if (!el) return;
+        let badge = el.querySelector('.menu-notifications-badge');
+        if (count > 0) {
+            if (!badge) {
+                badge = document.createElement('div');
+                badge.className = 'menu-notifications-badge';
+                badge.style.cssText = 'position:absolute; top:6px; right:6px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:#ff453a; color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; box-sizing:border-box;';
+                el.appendChild(badge);
+            }
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.style.display = 'flex';
+        } else if (badge) {
+            badge.style.display = 'none';
+        }
+    } catch (e) { /* ignore */ }
+}
+
+function navigateByLink(link) {
+    if (!link) return;
+    try {
+        if (link.startsWith('chat/')) {
+            const chatId = link.slice('chat/'.length);
+            if (typeof window.openChat === 'function') { window.openChat(chatId); return; }
+            if (typeof window.openSocial === 'function') { window.openSocial(); return; }
+        }
+        if (link.startsWith('task')) { if (typeof window.openTasks === 'function') { window.openTasks(); return; } }
+        if (link.startsWith('object')) { if (typeof window.openObjects === 'function') { window.openObjects(); return; } }
+    } catch (e) { /* ignore */ }
+}
+
+export async function openNotifications() {
+    const container = document.getElementById('app-content');
+    if (!container) return;
+    container.innerHTML = `
+        <div style="padding: 15px; max-width: 100%; margin: 0 auto; padding-bottom: 80px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                <button onclick="window.openMenu()" style="background: transparent; border: none; color: var(--fg-dim); cursor: pointer; padding: 8px 0; font-size: 15px;">← Назад</button>
+                <button id="notif-mark-all" style="background: transparent; border: 1px solid var(--bg3); color: var(--fg); border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 13px;">Прочитать все</button>
+            </div>
+            <h2 style="margin: 0 0 12px 0; font-size: 18px; color: var(--fg);">Уведомления</h2>
+            <div id="notif-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>`;
+
+    async function renderList() {
+        const listEl = document.getElementById('notif-list');
+        if (!listEl) return;
+        let items = [];
+        try {
+            const all = await fetchNotifications(100);
+            items = (all || []).filter(n => !n.read_at);
+        } catch (e) { items = []; }
+        if (!items.length) {
+            listEl.innerHTML = '<div style="color: var(--fg-dim); font-size: 14px; padding: 20px 0;">Нет непрочитанных уведомлений</div>';
+            return;
+        }
+        listEl.innerHTML = items.map(n => `
+            <div data-notif-id="${n.id}" data-link="${n.link || ''}" class="notif-item" style="background: var(--bg2); border-radius: 12px; border: 1px solid var(--bg3); padding: 12px; cursor: pointer;">
+                <div style="display: flex; justify-content: space-between; gap: 8px;">
+                    <div style="font-weight: 600; font-size: 14px; color: var(--fg);">${(n.title || 'Уведомление').replace(/</g,'&lt;')}</div>
+                    <div style="font-size: 11px; color: var(--fg-dim); white-space: nowrap;">${new Date(n.created_at).toLocaleString()}</div>
+                </div>
+                <div style="font-size: 13px; color: var(--fg-dim); margin-top: 4px;">${(n.body || '').replace(/</g,'&lt;')}</div>
+            </div>`).join('');
+
+        listEl.querySelectorAll('.notif-item').forEach(el => {
+            el.addEventListener('click', async () => {
+                const id = el.getAttribute('data-notif-id');
+                const link = el.getAttribute('data-link');
+                try { await markRead(id); } catch (e) {}
+                await updateAllBadges();
+                if (link) navigateByLink(link);
+                else renderList();
+            });
+        });
+    }
+
+    const markAllBtn = document.getElementById('notif-mark-all');
+    if (markAllBtn) {
+        markAllBtn.addEventListener('click', async () => {
+            try { await markAllRead(); } catch (e) {}
+            await updateAllBadges();
+            await renderList();
+        });
+    }
+
+    await renderList();
+}
+
+window.openNotifications = openNotifications;
+window.updateMenuNotificationsBadge = updateMenuNotificationsBadge;
