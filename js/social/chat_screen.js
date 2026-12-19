@@ -328,17 +328,6 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         }
     } catch (e) {}
 
-    try {
-        const vv = window.visualViewport;
-        const _applyVH = () => { if (_chatRoot && vv) _chatRoot.style.height = vv.height + 'px'; };
-        if (vv) {
-            vv.addEventListener('resize', _applyVH);
-            vv.addEventListener('scroll', _applyVH);
-            _applyVH();
-            window.__chatVvCleanup = () => { vv.removeEventListener('resize', _applyVH); vv.removeEventListener('scroll', _applyVH); };
-        }
-    } catch (e) {}
-
         try { await markChatRead(chatId); updateAllBadges(); } catch (e) {}
 
         // Шапка для бота (svg-робот + Бо + "ассистент")
@@ -619,7 +608,6 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
         if (window.resetAppContentStyles) window.resetAppContentStyles();
         if (window.resetAppContentStyles) window.resetAppContentStyles();
-            if (window.__chatVvCleanup) { try { window.__chatVvCleanup(); } catch (e) {} window.__chatVvCleanup = null; }
         if (currentChannel) currentChannel.unsubscribe();
             currentChannel = null;
                 const appContent = document.getElementById('app-content');
