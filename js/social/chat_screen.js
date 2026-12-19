@@ -197,7 +197,7 @@ async function openEmojiPanel(chatId, currentUserId, history, input) {
     setTab('emoji');
 
     // Закрытие панели при фокусе на поле ввода (появится системная клавиатура)
-    input.addEventListener('focus', closeEmojiPanel, { once: true });
+    
     // Закрытие по клику вне панели
     setTimeout(() => {
         document.addEventListener('click', function outside(ev) {
