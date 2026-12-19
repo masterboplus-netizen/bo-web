@@ -243,7 +243,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         }
         const appContent = document.getElementById('app-content');
         if (appContent) {
-            appContent.style.padding = '0 0 90px 0';
+            appContent.style.padding = '0';
             appContent.style.overflow = 'hidden';
             appContent.style.display = 'flex';
             appContent.style.flexDirection = 'column';
