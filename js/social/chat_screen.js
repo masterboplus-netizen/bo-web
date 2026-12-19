@@ -49,6 +49,21 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             try { chatRequestState = await getChatRequestStatus(chatId); } catch (e) {}
             try { blockedInDirect = await isBlockedInDirect(chatId); } catch (e) {}
         }
+        const appContent = document.getElementById('app-content');
+        if (appContent) {
+            appContent.style.padding = '0';
+            appContent.style.overflow = 'hidden';
+            appContent.style.display = 'flex';
+            appContent.style.flexDirection = 'column';
+            appContent.style.boxSizing = 'border-box';
+            appContent.style.flexGrow = '1';
+            appContent.style.flexShrink = '1';
+            appContent.style.flexBasis = 'auto';
+            appContent.style.height = '';
+            appContent.style.minHeight = '0';
+            appContent.style.maxHeight = '';
+        }
+
         let html = `<div id="chat-root" style="display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--bg); overflow: hidden;">
             <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
                 <div onclick="window.closeChat()" style="cursor: pointer; padding: 5px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></div>
