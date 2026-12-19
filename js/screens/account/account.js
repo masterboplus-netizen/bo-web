@@ -18,8 +18,10 @@ export const ACCOUNT_SECTIONS = [
 
 export function openAccount() {
     // Если открыт чат — выходим (отписка канала, удаление overlay, сброс стилей)
-    if (typeof window.closeChat === 'function' && document.getElementById('social-chat-history')) {
-        try { window.closeChat(); } catch (e) {}
+    // Отписываем realtime-канал чата (если открыт), но НЕ вызываем closeChat (он перерисовывает список чатов)
+    if (window.__chatChannel && typeof window.__chatChannel.unsubscribe === 'function') {
+        try { window.__chatChannel.unsubscribe(); } catch (e) {}
+        window.__chatChannel = null;
     }
     ['chat-menu-overlay','chat-item-menu','chat-list-menu'].forEach(id => document.getElementById(id)?.remove());
     document.body.style.pointerEvents = '';

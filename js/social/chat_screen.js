@@ -345,7 +345,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             };
         }
 
-        currentChannel = db.channel('realtime-messages-' + chatId + '-' + Date.now())
+        window.__chatChannel = currentChannel = db.channel('realtime-messages-' + chatId + '-' + Date.now())
             .on('postgres_changes', {
                 event: 'INSERT',
                 schema: 'public',
