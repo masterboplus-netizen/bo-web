@@ -18,6 +18,7 @@ export function initComposer({ chatId, currentUserId, isBotChat }) {
         if (history) history.scrollTop = history.scrollHeight;
 
 
+    if (btn) btn.addEventListener('mousedown', (e) => e.preventDefault());
     if (btn && input) btn.onclick = async (e) => {
             const text = input.value.trim();
             if (!text) return;
