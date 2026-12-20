@@ -2,6 +2,8 @@
 import { db } from '../../api/supabase.js';
 import { unhideChat } from '../api.js';
 import { renderMessageHtml } from './render_message.js';
+import { markChatRead } from '../../notifications/api.js';
+import { updateAllBadges } from '../../notifications/ui.js';
 
 export function initRealtime({ chatId, currentUserId, history }) {
     let currentChannel = null;
@@ -13,6 +15,7 @@ export function initRealtime({ chatId, currentUserId, history }) {
                 filter: `chat_id=eq.${chatId}`
             }, (payload) => {
                 const newMsg = payload.new;
+                try { await markChatRead(chatId); updateAllBadges(); } catch (e) {}
                 const isUser = newMsg.sender_id === currentUserId;
                 document.getElementById('chat-no-messages')?.remove();
                 unhideChat(chatId).catch(() => {});
