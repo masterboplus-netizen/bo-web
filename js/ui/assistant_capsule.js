@@ -10,11 +10,7 @@ let pendingAction = null; // Для подтверждения удаления
 export async function initAssistantCapsule() {
     if (capsuleEl) return;
 
-    try {
-        botChatId = await getOrCreateBotChat(await getCurrentUserId());
-    } catch (e) {
-        console.error('Ошибка получения чата Бо:', e);
-    }
+    // botChatId больше не используется — личный диалог в assistant_messages
 
     capsuleEl = document.createElement('div');
     capsuleEl.id = 'assistant-capsule';
@@ -118,9 +114,7 @@ export async function showAssistant() {
     if (!capsuleEl) await initAssistantCapsule();
     isOpen = true;
     capsuleEl.style.transform = 'translateX(0)';
-    if (!botChatId) {
-        try { botChatId = await getOrCreateBotChat(await getCurrentUserId()); } catch (e) { console.error('Ошибка получения чата:', e); }
-    }
+    // botChatId не нужен
     await loadHistory();
 }
 
@@ -156,10 +150,14 @@ export function addMessage(role, text) {
 
 async function sendMessage(role, text) {
     addMessage(role, text);
-    if (botChatId) {
-        const senderId = role === 'user' ? await getCurrentUserId() : BOT_ID;
-        await sendMessageToDB(botChatId, senderId, text);
-    }
+    try {
+        const uid = await getCurrentUserId();
+        await db.from('assistant_messages').insert({
+            user_id: uid,
+            sender: role === 'user' ? 'user' : 'assistant',
+            text
+        });
+    } catch (e) { console.error('assistant save:', e); }
     if (role === 'user') {
         await processBrain(text);
     }
@@ -203,10 +201,11 @@ async function processBrain(text) {
         if (window.MasterBossBrain && window.MasterBossBrain.handle) {
             let historyData = [];
             if (botChatId) {
-                const { data } = await db.from('messages').select('sender_id, text').eq('chat_id', botChatId).order('created_at', { ascending: false }).limit(10);
+                const uid_hist = await getCurrentUserId();
+                    const { data } = await db.from('assistant_messages').select('sender, text').eq('user_id', uid_hist).order('created_at', { ascending: false }).limit(10);
                 if (data) {
                     const currentUserId = await getCurrentUserId();
-                    historyData = data.reverse().map(m => ({ role: m.sender_id === currentUserId ? 'user' : 'assistant', text: m.text }));
+                    historyData = data.reverse().map(m => ({ role: m.sender === 'user' ? 'user' : 'assistant', text: m.text }));
                 }
             }
             
@@ -242,20 +241,20 @@ async function processBrain(text) {
 }
 
 async function loadHistory() {
-    if (!botChatId) return;
     try {
-        const messages = await fetchMessages(botChatId);
+        const uid = await getCurrentUserId();
+        console.log('BO uid:', uid);
+        const { data } = await db.from('assistant_messages').select('sender, text').eq('user_id', uid).order('created_at', { ascending: true });
         const container = document.getElementById('assistant-messages');
         if (!container) return;
         container.innerHTML = '';
-        const currentUserId = await getCurrentUserId();
 
-        if (!messages || messages.length === 0) {
-            addMessage('bot', 'Привет! Я Бо. Чем могу помочь?'); await sendMessageToDB(botChatId, BOT_ID, 'Привет! Я Бо. Чем могу помочь?');
+        if (!data || data.length === 0) {
+            addMessage('bot', 'Привет! Я Бо. Чем могу помочь?');
+            await db.from('assistant_messages').insert({ user_id: uid, sender: 'assistant', text: 'Привет! Я Бо. Чем могу помочь?' });
         } else {
-            messages.forEach(msg => {
-                const isUser = msg.sender_id === currentUserId;
-                addMessage(isUser ? 'user' : 'bot', msg.text);
+            data.forEach(msg => {
+                addMessage(msg.sender === 'user' ? 'user' : 'bot', msg.text);
             });
         }
     } catch (e) {
