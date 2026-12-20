@@ -73,7 +73,7 @@ export async function openEmojiPanel(chatId, currentUserId, history, input) {
                         const url = b.getAttribute('data-url');
                         const name = b.getAttribute('data-name');
                         const pack_id = b.getAttribute('data-pack');
-                        closeEmojiPanel();
+                        // closeEmojiPanel(); // не закрываем панель при отправке стикера
                         try {
                             await sendMessageToDB(chatId, currentUserId, '', { type: 'sticker', url, meta: { name, pack_id } });
                         } catch (e) { alert('Ошибка: ' + e.message); }
