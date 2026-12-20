@@ -112,7 +112,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 </button>
                 <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; min-width: 0; padding: 10px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
                 <button id="social-chat-attach" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">📎</button>
-                <div role="button" tabindex="-1" id="social-chat-send" style="background: #F58220; color: white; border: none; border-radius: 50%; width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><line x1="20" y1="4" x2="4" y2="10" stroke="white" stroke-width="2.6" stroke-linecap="round"/><line x1="20" y1="4" x2="11" y2="19" stroke="white" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+                <div role="button" tabindex="-1" id="social-chat-send" style="background: transparent; border: none; border-radius: 50%; width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;"><img src="send-plane.png" alt="Отправить" style="width: 40px; height: 40px; display: block; border-radius: 50%;"></div>
                 
             </div>
             <div id="emoji-panel-host" style="width:100%; flex:none;"></div>`;
