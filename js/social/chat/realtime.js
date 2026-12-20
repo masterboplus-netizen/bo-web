@@ -13,7 +13,7 @@ export function initRealtime({ chatId, currentUserId, history }) {
                 schema: 'public',
                 table: 'messages',
                 filter: `chat_id=eq.${chatId}`
-            }, (payload) => {
+            }, async (payload) => {
                 const newMsg = payload.new;
                 try { await markChatRead(chatId); updateAllBadges(); } catch (e) {}
                 const isUser = newMsg.sender_id === currentUserId;
