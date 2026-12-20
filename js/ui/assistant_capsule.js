@@ -200,7 +200,7 @@ async function processBrain(text) {
     try {
         if (window.MasterBossBrain && window.MasterBossBrain.handle) {
             let historyData = [];
-            if (botChatId) {
+            if (true) {
                 const uid_hist = await getCurrentUserId();
                     const { data } = await db.from('assistant_messages').select('sender, text').eq('user_id', uid_hist).order('created_at', { ascending: false }).limit(10);
                 if (data) {
