@@ -20,6 +20,14 @@ let currentChannel = null;
 
 export async function renderChatScreen(container, chatId, ctx = {}) {
     try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = ''; } catch (e) {}
+    try {
+        const _tb = document.getElementById('toggle-capsule');
+        if (_tb) {
+            const _svg = _tb.querySelector('svg');
+            const _isExpanded = _svg ? _svg.style.transform !== 'rotate(180deg)' : false;
+            if (_isExpanded) _tb.click();
+        }
+    } catch (e) {}
     try { const _nav = document.querySelector('nav'); if (_nav) _nav.style.display = 'none'; } catch (e) {}
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка...</div>';
 
