@@ -10,7 +10,10 @@ export async function understand(text, context) {
   if (intents.length === 1 && intents[0].intent === 'unknown') {
     try {
       // Идем в Edge Function brain-parse (она обновлена и умеет историю)
-      const groqIntents = await parseWithGroqEdge(text, history);
+      const _histWithCtx = context?.group_title
+                ? [{ role: 'system', text: `Контекст: группа «${context.group_title}»${context.group_description ? ' — ' + context.group_description : ''}. Участники: ${(context.members || []).map(m => m.name + (m.is_bot ? ' (ассистент)' : '')).join(', ')}.` }, ...history]
+                : history;
+            const groqIntents = await parseWithGroqEdge(text, _histWithCtx);
       console.log('[DEBUG] Ответ от Groq:', groqIntents); // ОТЛАДКА
       if (groqIntents && groqIntents.length > 0) {
         intents = groqIntents;
