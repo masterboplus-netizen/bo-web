@@ -126,12 +126,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
             <div id="emoji-panel-host" style="width:100%; flex:none;"></div>`;
         }
 
-        if (chatType === 'group') {
-            html += `
-            <div style="padding: 12px 15px 100px 15px; border-top: 1px solid var(--border); background: var(--bg2); text-align:center; flex-shrink:0;">
-                <button id="leave-group-btn" style="padding:10px 14px; border-radius:12px; background:var(--bg3); color:#e74c3c; border:none; cursor:pointer;">Выйти из группы</button>
-            </div>`;
-        }
+        
 
         html += `</div>`;
 
