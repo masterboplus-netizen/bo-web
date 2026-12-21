@@ -97,7 +97,6 @@ export async function openAccountAssistant() {
         modal.style.cssText = 'position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); padding:20px;';
         modal.innerHTML = `
             <div style="width:100%; max-width:360px; background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden;">
-                <div style="padding:14px 16px; font-weight:600; color:var(--fg); border-bottom:1px solid var(--border);">${LABELS[key]}</div>
                 <div style="max-height:60vh; overflow-y:auto;">
                     ${OPTIONS[key].map(o => `
                         <div onclick="window.__asSelect('${key}','${o.value}')" style="padding:14px 16px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; color:var(--fg); border-bottom:1px solid var(--border);">
@@ -106,7 +105,6 @@ export async function openAccountAssistant() {
                         </div>
                     `).join('')}
                 </div>
-                <div onclick="document.getElementById('as-modal')?.remove()" style="padding:12px 16px; text-align:center; color:var(--fg-dim); cursor:pointer;">Отмена</div>
             </div>
         `;
         modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
