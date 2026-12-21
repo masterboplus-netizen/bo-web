@@ -388,6 +388,11 @@ function applyViewportHeight() {
     const h = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
     document.body.style.height = h + 'px';
     document.body.style.maxHeight = h + 'px';
+    // fallback: dynamic viewport (клавиатура Android)
+    if (window.CSS && CSS.supports && CSS.supports('height', '100dvh')) {
+        document.body.style.height = '100dvh';
+        document.body.style.maxHeight = '100dvh';
+    }
 }
 window.addEventListener('resize', applyViewportHeight);
 window.addEventListener('orientationchange', applyViewportHeight);

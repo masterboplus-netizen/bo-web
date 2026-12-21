@@ -120,7 +120,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
                 </button>
                 <input type="text" id="social-chat-input" placeholder="Написать..." style="flex: 1; min-width: 0; padding: 10px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg3); color: var(--fg); font-size: 15px; outline: none;">
                 <button id="social-chat-attach" style="background:var(--bg3); color:var(--fg); border:none; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">📎</button>
-                <div role="button" tabindex="-1" id="social-chat-send" style="background: transparent; border: none; border-radius: 50%; width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;"><img src="send-plane.png" alt="Отправить" style="width: 40px; height: 40px; display: block; border-radius: 50%;"></div>
+                <div role="button" tabindex="-1" id="social-chat-send" style="background: transparent; border: none; border-radius: 50%; width: 40px; height: 40px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#FF9800"/><path d="M29 11 L17 20 L21 21 L22 25 L29 11 Z" fill="#fff"/></svg></div>
                 
             </div>
             <div id="emoji-panel-host" style="width:100%; flex:none;"></div>`;
