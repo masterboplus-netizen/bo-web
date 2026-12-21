@@ -148,7 +148,7 @@ export function addMessage(role, text) {
     container.scrollTop = container.scrollHeight;
 }
 
-async function sendMessage(role, text) {
+async function sendMessage(role, text, opts = {}) {
     addMessage(role, text);
     try {
         const uid = await getCurrentUserId();
@@ -157,6 +157,17 @@ async function sendMessage(role, text) {
             sender: role === 'user' ? 'user' : 'assistant',
             text
         });
+        if (role !== 'user' && opts && opts.notify) {
+            try {
+                await db.from('notifications').insert({
+                    user_id: uid,
+                    type: 'assistant',
+                    title: 'Бо',
+                    body: text,
+                    link: 'assistant'
+                });
+            } catch (e) { console.error('assistant notify:', e); }
+        }
     } catch (e) { console.error('assistant save:', e); }
     if (role === 'user') {
         await processBrain(text);
