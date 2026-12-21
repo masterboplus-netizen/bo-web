@@ -6,7 +6,7 @@ import { openEmojiPanel } from './emoji_panel.js';
 import { openAttachSheet } from './attach.js';
 import { MasterBossBrain } from '../../brain/index.js';
 
-export function initComposer({ chatId, currentUserId, isBotChat }) {
+export function initComposer({ chatId, currentUserId, isBotChat, chatType, botMode }) {
         const history = document.getElementById('social-chat-history');
         const input = document.getElementById('social-chat-input');
         if (input) input.addEventListener('focus', () => { try { const _cap = document.getElementById('floating-capsule-wrapper'); if (_cap) _cap.style.display = 'none'; } catch (e) {} });
@@ -28,7 +28,15 @@ export function initComposer({ chatId, currentUserId, isBotChat }) {
                 input.value = '';
             } catch (e) { console.error('send error:', e); return; }
 
-            if (!isBotChat) return; // для direct/group бот не отвечает
+            if (!isBotChat) {
+                if (chatType !== 'group') return;
+                const _mode = botMode || 'mention';
+                if (_mode === 'off') return;
+                if (_mode === 'mention') {
+                    const _mention = /(^|\s)@?бо(\s|[,.!?]|$)/i.test(text || '');
+                    if (!_mention) return;
+                }
+            }
 
             const loadingDiv = document.createElement('div');
             loadingDiv.id = 'chat-loading';

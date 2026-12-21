@@ -45,7 +45,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
     }
 
     try {
-        const { data: chatInfo } = await db.from('chats').select('type, title').eq('id', chatId).single();
+        const { data: chatInfo } = await db.from('chats').select('type, title, bot_mode').eq('id', chatId).single();
         const chatType = chatInfo?.type || 'direct';
         const isBotChat = chatType === 'bot';
         const title = isBotChat ? 'Бо'
@@ -148,7 +148,7 @@ export async function renderChatScreen(container, chatId, ctx = {}) {
         setTimeout(_scrollBottom, 200);
         setTimeout(_scrollBottom, 500);
     } catch (e) {}
-    try { initComposer({ chatId, currentUserId, isBotChat }); } catch (e) { console.error('composer init:', e); }
+    try { initComposer({ chatId, currentUserId, isBotChat, chatType, botMode: chatInfo?.bot_mode || 'mention' }); } catch (e) { console.error('composer init:', e); }
     try {
         const _histEl = document.getElementById('social-chat-history');
         if (_histEl) {
