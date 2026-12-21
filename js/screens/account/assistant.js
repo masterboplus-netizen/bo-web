@@ -64,12 +64,38 @@ export async function openAccountAssistant() {
                     </div>
                 `).join('')}
 
-                <button id="as-save-btn" style="width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px;">Сохранить</button>
+                
+<button id="as-diag-btn" style="width:100%; padding:12px; background:var(--bg3); color:var(--fg); border:none; border-radius:12px; font-size:14px; cursor:pointer; margin-top:10px;">Проверить push</button>
+<div id="as-diag" style="font-size:13px; color:var(--fg-dim); margin-top:10px; white-space:pre-wrap;"></div>
+<button id="as-save-btn" style="width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; margin-top:8px;">Сохранить</button>
                 <div id="as-status" style="font-size:13px; color:var(--fg-dim); margin-top:10px;"></div>
             </div>
         `;
 
         const saveBtn = document.getElementById('as-save-btn');
+
+        const diagBtn = document.getElementById('as-diag-btn');
+        const diag = document.getElementById('as-diag');
+        if (diagBtn) {
+            diagBtn.onclick = async () => {
+                let out = '';
+                try {
+                    out += 'Notification.permission: ' + Notification.permission + '\n';
+                    const reg = await navigator.serviceWorker.getRegistration();
+                    out += 'SW registration: ' + (reg ? 'есть' : 'нет') + '\n';
+                    const sub = reg ? await reg.pushManager.getSubscription() : null;
+                    out += 'Push subscription: ' + (sub ? sub.endpoint.slice(0, 60) + '...' : 'нет') + '\n';
+                    if (reg) {
+                        await reg.showNotification('Тест показа', { body: 'Проверка SW showNotification', icon: '/icon-192.png' });
+                        out += 'showNotification вызван — смотри шторку\n';
+                    }
+                } catch (e) {
+                    out += 'Ошибка: ' + (e.message || e) + '\n';
+                }
+                if (diag) diag.textContent = out;
+            };
+        }
+
         const status = document.getElementById('as-status');
         saveBtn.onclick = async () => {
             try {
