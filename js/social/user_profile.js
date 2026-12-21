@@ -44,6 +44,21 @@ export async function renderUserProfile(container, userId, ctx = {}) {
         const cityRole = [profile.city, profile.position || profile.role].filter(Boolean).join(' · ');
         const skills = [];
 
+        const _meId = await getCurrentUserId().catch(() => null);
+        const isOwnProfile = _meId && _meId === userId;
+        let assistantSettings = null;
+        if (isOwnProfile) {
+            try {
+                const { data: _as } = await db
+                    .from('assistant_settings')
+                    .select('gender, tone, language, style')
+                    .eq('user_id', userId)
+                    .maybeSingle();
+                assistantSettings = _as || null;
+            } catch (e) { console.warn('assistant_settings load:', e); }
+        }
+
+
         container.innerHTML = `
             <div style="display: flex; flex-direction: column; background: var(--bg); min-height: 100%;">
                 <div style="padding: 15px; border-bottom: 1px solid var(--border); background: var(--bg2); display: flex; align-items: center; gap: 10px; padding-top: 25px;">
@@ -70,7 +85,37 @@ export async function renderUserProfile(container, userId, ctx = {}) {
                             ${skills.map(s => `<span style="padding: 4px 10px; border-radius: 10px; background: var(--bg3); color: var(--fg); font-size: 12px;">${s}</span>`).join('')}
                         </div>` : ''}
 
-                    <button id="up-write-btn" style="margin-top: 16px; width: 100%; max-width: 400px; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;">Написать</button>
+                    ${isOwnProfile ? `
+            <div style="width:100%; max-width:400px; margin-top:8px; padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--bg2); text-align:left;">
+                <div style="font-weight:600; font-size:15px; margin-bottom:10px;">Настройки ассистента</div>
+                <label style="display:block; font-size:13px; color:var(--fg-dim); margin-bottom:4px;">Пол</label>
+                <select id="as-gender" style="width:100%; padding:8px 10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--fg);">
+                    <option value="neutral" ${(!assistantSettings?.gender || assistantSettings.gender === 'neutral') ? 'selected' : ''}>Нейтральный</option>
+                    <option value="male" ${assistantSettings?.gender === 'male' ? 'selected' : ''}>Мужской</option>
+                    <option value="female" ${assistantSettings?.gender === 'female' ? 'selected' : ''}>Женский</option>
+                </select>
+                <label style="display:block; font-size:13px; color:var(--fg-dim); margin-bottom:4px;">Тон</label>
+                <select id="as-tone" style="width:100%; padding:8px 10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--fg);">
+                    <option value="friendly" ${(!assistantSettings?.tone || assistantSettings.tone === 'friendly') ? 'selected' : ''}>Дружелюбный</option>
+                    <option value="formal" ${assistantSettings?.tone === 'formal' ? 'selected' : ''}>Формальный</option>
+                    <option value="short" ${assistantSettings?.tone === 'short' ? 'selected' : ''}>Короткий</option>
+                    <option value="playful" ${assistantSettings?.tone === 'playful' ? 'selected' : ''}>Игривый</option>
+                </select>
+                <label style="display:block; font-size:13px; color:var(--fg-dim); margin-bottom:4px;">Стиль</label>
+                <select id="as-style" style="width:100%; padding:8px 10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--fg);">
+                    <option value="balanced" ${(!assistantSettings?.style || assistantSettings.style === 'balanced') ? 'selected' : ''}>Сбалансированный</option>
+                    <option value="brief" ${assistantSettings?.style === 'brief' ? 'selected' : ''}>Краткий</option>
+                    <option value="detailed" ${assistantSettings?.style === 'detailed' ? 'selected' : ''}>Подробный</option>
+                </select>
+                <label style="display:block; font-size:13px; color:var(--fg-dim); margin-bottom:4px;">Язык</label>
+                <select id="as-language" style="width:100%; padding:8px 10px; margin-bottom:10px; border-radius:8px; border:1px solid var(--border); background:var(--bg3); color:var(--fg);">
+                    <option value="ru" ${(!assistantSettings?.language || assistantSettings.language === 'ru') ? 'selected' : ''}>Русский</option>
+                    <option value="en" ${assistantSettings?.language === 'en' ? 'selected' : ''}>English</option>
+                </select>
+                <button id="as-save-btn" style="width:100%; padding:10px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer;">Сохранить настройки</button>
+                <div id="as-status" style="font-size:12px; color:var(--fg-dim); margin-top:8px;"></div>
+            </div>` : ''}
+            <button id="up-write-btn" style="margin-top: 16px; width: 100%; max-width: 400px; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;">Написать</button>
                     <button id="up-coop-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Предложить сотрудничество</button>
                     <button id="up-personnel-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Открыть в Персонале</button>
                     <button id="up-share-btn" style="width: 100%; max-width: 400px; padding: 12px; background: var(--bg3); color: var(--fg); border: none; border-radius: 12px; font-size: 15px; cursor: pointer;">Поделиться контактом</button>
@@ -151,4 +196,27 @@ export async function renderUserProfile(container, userId, ctx = {}) {
     } catch (e) {
         container.innerHTML = `<div style="padding: 20px; color: #ff453a;">Ошибка загрузки профиля: ${e.message}</div>`;
     }
+
+    // --- Настройки ассистента: сохранение ---
+    setTimeout(() => {
+        const _saveBtn = document.getElementById('as-save-btn');
+        const _status = document.getElementById('as-status');
+        if (!_saveBtn) return;
+        _saveBtn.onclick = async () => {
+            try {
+                const gender = document.getElementById('as-gender')?.value || 'neutral';
+                const tone = document.getElementById('as-tone')?.value || 'friendly';
+                const style = document.getElementById('as-style')?.value || 'balanced';
+                const language = document.getElementById('as-language')?.value || 'ru';
+                const { error } = await db.from('assistant_settings').upsert({
+                    user_id: userId, gender, tone, style, language, updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' });
+                if (error) throw error;
+                if (_status) { _status.textContent = 'Сохранено'; _status.style.color = '#43C98B'; }
+            } catch (e) {
+                if (_status) { _status.textContent = 'Ошибка: ' + (e.message || e); _status.style.color = '#ff6b6b'; }
+            }
+        };
+    }, 0);
+
 }
