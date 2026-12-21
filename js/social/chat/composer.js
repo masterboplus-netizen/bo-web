@@ -79,12 +79,6 @@ export function initComposer({ chatId, currentUserId, isBotChat, chatType, botMo
                 botResponse = '❌ Ошибка связи с мозгом: ' + e.message;
             }
 
-            const botDiv = document.createElement('div');
-            botDiv.style.cssText = 'align-self: flex-start; background: var(--bg3); color: var(--fg); padding: 10px 14px; border-radius: 16px 16px 16px 0; max-width: 80%; word-wrap: break-word;';
-            botDiv.innerHTML = botResponse;
-            history.appendChild(botDiv);
-            history.scrollTop = history.scrollHeight;
-
             if (result.results && result.results.some(r => r.is_navigation)) {
                 setTimeout(() => {
                     if (window.closeChat) window.closeChat();
