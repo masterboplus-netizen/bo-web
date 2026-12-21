@@ -46,6 +46,10 @@ window.openPeerProfile = async function(chatId) {
             if (typeof window.openUserProfile === 'function') window.openUserProfile(BOT_ID);
             return;
         }
+        if (chat.type === 'group') {
+            if (typeof window.openGroupProfile === 'function') window.openGroupProfile(chatId);
+            return;
+        }
         if (chat.type === 'direct') {
             const { data: peer } = await db.from('chat_members').select('profile_id').eq('chat_id', chatId).neq('profile_id', me).limit(1).maybeSingle();
             if (peer?.profile_id && typeof window.openUserProfile === 'function') window.openUserProfile(peer.profile_id);

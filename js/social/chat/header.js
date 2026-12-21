@@ -61,5 +61,28 @@ export function initHeader({ chatId, chatType, currentUserId }) {
             })();
         }
 
-        // Кнопки запроса / блокировки / выхода из группы
+        if (chatType === 'group') {
+        (async () => {
+            try {
+                const { data: chat } = await db.from('chats').select('title, avatar_url, description').eq('id', chatId).maybeSingle();
+                const { data: members } = await db.from('chat_members').select('profile_id').eq('chat_id', chatId);
+                const nameEl = document.getElementById('chat-peer-name');
+                const avatarEl = document.getElementById('chat-peer-avatar');
+                const statusEl = document.getElementById('chat-peer-status');
+                const title = chat?.title || 'Групповой чат';
+                if (nameEl) nameEl.textContent = title;
+                if (avatarEl) {
+                    if (chat?.avatar_url) avatarEl.innerHTML = `<img src="${chat.avatar_url}" style="width:100%; height:100%; object-fit:cover;">`;
+                    else avatarEl.textContent = (title[0] || 'Г').toUpperCase();
+                    avatarEl.style.display = 'flex';
+                }
+                if (statusEl) {
+                    const cnt = (members || []).length;
+                    statusEl.textContent = chat?.description || (cnt ? `${cnt} участников` : '');
+                }
+            } catch (e) { console.warn('group header error', e); }
+        })();
+    }
+
+    // Кнопки запроса / блокировки / выхода из группы
 }
