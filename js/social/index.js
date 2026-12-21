@@ -47,7 +47,7 @@ window.openPeerProfile = async function(chatId) {
             return;
         }
         if (chat.type === 'group') {
-            if (typeof window.openGroupProfile === 'function') window.openGroupProfile(chatId);
+            import('./group_profile.js').then(m => { if (m && m.openGroupProfile) m.openGroupProfile(chatId); }).catch(e => console.warn('group profile import', e));
             return;
         }
         if (chat.type === 'direct') {
