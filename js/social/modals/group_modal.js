@@ -2,9 +2,9 @@ import { createGroupChat, searchUsersSmart } from '../api.js';
 
 function openNewGroupModal(container) {
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:flex-end; justify-content:center;';
+    overlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:flex-start; justify-content:center; padding-top:8vh;';
     overlay.innerHTML = `
-      <div style="width:100%; max-width:560px; background:var(--bg2); border-radius:20px 20px 0 0; padding:16px; color:var(--fg); max-height:70vh; display:flex; flex-direction:column; overflow-y:auto; padding-bottom:24px;">
+      <div style="width:100%; max-width:560px; background:var(--bg2); border-radius:20px; padding:16px; color:var(--fg); max-height:82vh; display:flex; flex-direction:column; overflow-y:auto; padding-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <div style="font-size:17px; font-weight:700;">Новая группа</div>
           <button id="ng-close" style="background:none; border:none; color:var(--fg-dim); font-size:22px; cursor:pointer;">×</button>

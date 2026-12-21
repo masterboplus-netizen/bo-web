@@ -143,7 +143,6 @@ export async function getCurrentUserId() {
 
 // Создать групповой чат
 export async function createGroupChat(title, memberIds) {
-  if (!memberIds || !memberIds.length) throw new Error('Выберите участников');
   const { data, error } = await db.rpc('create_group_chat', {
     group_title: title || 'Групповой чат',
     member_ids: memberIds,
