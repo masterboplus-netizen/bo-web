@@ -26,7 +26,7 @@ export function initComposer({ chatId, currentUserId, isBotChat, chatType, botMo
             try {
                 await sendMessageToDB(chatId, currentUserId, text);
                 input.value = '';
-            } catch (e) { console.error('send error:', e); return; }
+            } catch (e) { console.error('send error:', e); try { const _h = document.getElementById('social-chat-history'); if (_h) { const _d = document.createElement('div'); _d.style.cssText = 'align-self:flex-start;color:#ff6b6b;font-size:13px;padding:4px 0;'; _d.textContent = 'Не отправлено: ' + (e && e.message ? e.message : e); _h.appendChild(_d); _h.scrollTop = _h.scrollHeight; } } catch(_) {} return; }
 
             if (!isBotChat) {
                 if (chatType !== 'group') return;

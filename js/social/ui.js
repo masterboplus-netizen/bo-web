@@ -45,7 +45,7 @@ async function renderChatList(container, onlyPinned = false) {
     if (window.resetAppContentStyles) window.resetAppContentStyles();
     container.innerHTML = '<div style="padding: 20px; color: var(--fg-dim); text-align: center;">Загрузка чатов...</div>';
     try {
-        let chats = await fetchUserChats();
+        let chats = await fetchUserChats((getCurrentUserId && getCurrentUserId()) || (()=>{throw new Error("no_user_id")})(), );
             if (onlyPinned) chats = chats.filter(c => c.pinned_at);
         let html = `
           <div style="display: flex; flex-direction: column; height: 100%; background: var(--bg);">
