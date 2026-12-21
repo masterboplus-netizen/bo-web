@@ -6,9 +6,9 @@ if (typeof openAccountProfile !== 'function') {
     alert('ОШИБКА: openAccountProfile не загрузился из profile.js!');
 }
 export const ACCOUNT_SECTIONS = [
-    { id: 'assistant',      icon: '', title: 'Настройки ассистента', desc: 'Пол, тон, стиль, язык Бо' },
     { id: 'profile',       icon: '', title: 'Профиль',              desc: 'Имя, фото, должность, контакты' },
     { id: 'menu',          icon: '', title: 'Настройки меню',       desc: 'Настройка кнопок навигации' },
+    { id: 'assistant',      icon: '', title: 'Настройки ассистента', desc: 'Пол, тон, стиль, язык Бо' },
     { id: 'security',      icon: '', title: 'Безопасность',         desc: 'Пароль, 2FA, сессии' },
     { id: 'notifications', icon: '', title: 'Уведомления',          desc: 'Объекты, задачи, дневник, документы' },
     { id: 'messenger',     icon: '', title: 'Мессенджер',           desc: 'Статус, уведомления, видимость в поиске' },
@@ -85,6 +85,7 @@ export function openAccount() {
 
 export function openAccountSection(id) {
     const map = {
+        assistant: () => { if (window.openAccountAssistant) window.openAccountAssistant(); },
         menu:          'window.openMenuSettings',
         profile:       openAccountProfile,
         profile:       openAccountProfile,
