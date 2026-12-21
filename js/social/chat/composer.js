@@ -19,7 +19,11 @@ export function initComposer({ chatId, currentUserId, isBotChat, chatType, botMo
 
 
     if (btn) btn.addEventListener('mousedown', (e) => e.preventDefault());
-    if (btn && input) btn.onclick = async (e) => {
+    // send handler moved to delegated global listener
+
+}
+async function __socialSendHandler(e) {
+
             const text = input.value.trim();
             if (!text) return;
             document.getElementById('chat-no-messages')?.remove();
@@ -86,5 +90,18 @@ export function initComposer({ chatId, currentUserId, isBotChat, chatType, botMo
             }
 
             await sendMessageToDB(chatId, BOT_ID, botResponse);
-        };
+        
 }
+
+// Делегированный обработчик: работает независимо от перерисовок чата
+if (!window.__socialSendDelegated) {
+  window.__socialSendDelegated = true;
+  const _isSendTarget = (t) => t && (t.closest ? !!t.closest('#social-chat-send') : false);
+  document.addEventListener('click', (e) => {
+    if (_isSendTarget(e.target)) { e.preventDefault(); window.__socialSendHandler(e); }
+  });
+  document.addEventListener('touchend', (e) => {
+    if (_isSendTarget(e.target)) { e.preventDefault(); window.__socialSendHandler(e); }
+  }, { passive: false });
+}
+window.__socialSendHandler = __socialSendHandler;
