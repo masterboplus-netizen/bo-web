@@ -35,6 +35,7 @@ window.openUserProfile = async function(userId) {
 // Открыть профиль собеседника из чата (по chatId)
 window.openPeerProfile = async function(chatId) {
     if (!chatId) return;
+    console.log('openPeerProfile called', chatId);
     try {
         const { db } = await import('../api/supabase.js');
         const { getCurrentUserId, BOT_ID } = await import('./api.js');
@@ -47,7 +48,7 @@ window.openPeerProfile = async function(chatId) {
             return;
         }
         if (chat.type === 'group') {
-            import('./group_profile.js').then(m => { if (m && m.openGroupProfile) m.openGroupProfile(chatId); }).catch(e => console.warn('group profile import', e));
+            import('./group_profile.js').then(m => { if (m && m.openGroupProfile) m.openGroupProfile(chatId); }).catch(e => { alert('group_profile import error: ' + e.message); });
             return;
         }
         if (chat.type === 'direct') {
