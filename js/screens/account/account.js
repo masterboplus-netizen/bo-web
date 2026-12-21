@@ -1,3 +1,4 @@
+import { openAccountAssistant } from './assistant.js';
 import { openAccountProfile } from './profile.js';
 console.log('ACCOUNT.JS ЗАГРУЖЕН. openAccountProfile:', typeof openAccountProfile);
 
@@ -118,4 +119,3 @@ window.openAccountSection = openAccountSection;
 window.restoreCapsules = restoreCapsules;
 
 // Привязка для вызова из HTML
-
