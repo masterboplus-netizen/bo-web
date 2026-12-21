@@ -123,6 +123,10 @@ export async function updateMenuNotificationsBadge(countArg) {
 function navigateByLink(link) {
     if (!link) return;
     try {
+        if (link === 'assistant') {
+            import('../ui/assistant_capsule.js').then(mod => { if (mod && mod.showAssistant) mod.showAssistant(); }).catch(() => {});
+            return;
+        }
         if (link.startsWith('chat/')) {
             const chatId = link.slice('chat/'.length);
             if (typeof window.openChat === 'function') { window.openChat(chatId); return; }
