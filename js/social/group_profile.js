@@ -28,7 +28,7 @@ export async function openGroupProfile(chatId) {
 
         container.innerHTML = `
         <div style="padding:15px;padding-bottom:80px;max-width:560px;margin:0 auto;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;">
                 <button onclick="window.closeGroupProfile()" style="background:transparent;border:none;color:var(--fg);cursor:pointer;font-size:15px;display:flex;align-items:center;gap:6px;padding:6px 0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     Назад
