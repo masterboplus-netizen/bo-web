@@ -6,6 +6,7 @@ if (typeof openAccountProfile !== 'function') {
     alert('ОШИБКА: openAccountProfile не загрузился из profile.js!');
 }
 export const ACCOUNT_SECTIONS = [
+    { id: 'assistant',      icon: '', title: 'Настройки ассистента', desc: 'Пол, тон, стиль, язык Бо' },
     { id: 'profile',       icon: '', title: 'Профиль',              desc: 'Имя, фото, должность, контакты' },
     { id: 'menu',          icon: '', title: 'Настройки меню',       desc: 'Настройка кнопок навигации' },
     { id: 'security',      icon: '', title: 'Безопасность',         desc: 'Пароль, 2FA, сессии' },
