@@ -1,3 +1,4 @@
+import './taskDetail.js';
 import { db } from '../api/supabase.js';
 import { createCard } from '../ui/card.js'; // Импортируем единую карточку
 
