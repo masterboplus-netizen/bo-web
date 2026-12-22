@@ -174,7 +174,33 @@ export async function openDiaryCreate() {
             const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null, report_number: nextReportNumber }]).select().single();
             if (entryError) throw entryError;
 
-            if (works.length > 0) await supabase.from('diary_tasks').insert(works.map(w => ({ diary_id: entry.id, task_id: parseInt(w.work_id) })));
+            if (works.length > 0) {
+                for (const w of works) {
+                    const workId = parseInt(w.work_id);
+                    if (!workId) continue;
+                    let { data: existingTask } = await supabase.from('tasks')
+                        .select('id')
+                        .eq('work_id', workId)
+                        .eq('object_id', objectId)
+                        .limit(1)
+                        .maybeSingle();
+                    let taskId = existingTask?.id;
+                    if (!taskId) {
+                        const { data: createdTask } = await supabase.from('tasks').insert([{
+                            object_id: objectId || null,
+                            work_id: workId,
+                            title: w.name || 'Задача по работе',
+                            status: 'new',
+                            domain: 'work',
+                            source: 'diary'
+                        }]).select().single();
+                        taskId = createdTask?.id;
+                    }
+                    if (taskId) {
+                        await supabase.from('diary_tasks').insert([{ diary_id: entry.id, task_id: taskId }]);
+                    }
+                }
+            }
 
             
             const selectedWorkers = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
@@ -182,9 +208,9 @@ export async function openDiaryCreate() {
             await supabase.from('diary_workers').insert(workersToInsert);
 
             const events = [];
-            incidents.forEach(i => events.push({ diary_id: entry.id, type: 'incident', description: i.description, cost: i.cost }));
-            needs.forEach(n => events.push({ diary_id: entry.id, type: 'need', entity_id: n.catalog_item_id, quantity: n.quantity }));
-            blocks.forEach(b => events.push({ diary_id: entry.id, type: 'block', description: b.description }));
+            incidents.forEach(i => events.push({ diary_id: entry.id, event_type: 'incident', description: i.description }));
+            needs.forEach(n => events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity }));
+            blocks.forEach(b => events.push({ diary_id: entry.id, event_type: 'block', description: b.description }));
 
             if (events.length > 0) await supabase.from('diary_events').insert(events);
 
