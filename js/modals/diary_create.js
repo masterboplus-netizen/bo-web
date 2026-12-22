@@ -198,6 +198,17 @@ export async function openDiaryCreate() {
                     }
                     if (taskId) {
                         await supabase.from('diary_tasks').insert([{ diary_id: entry.id, task_id: taskId }]);
+                        await supabase.from('task_progress').insert([{
+                            task_id: taskId,
+                            user_id: user.id,
+                            work_date: createdAt,
+                            hours: hours || null,
+                            qty: w.qty || null,
+                            unit: w.unit || null,
+                            description: text || null,
+                            raw_text: text || null,
+                            source: 'diary'
+                        }]);
                     }
                 }
             }
