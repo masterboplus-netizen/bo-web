@@ -1,7 +1,7 @@
 // ===== WEB PUSH (подписка) =====
 import { db } from './supabase.js';
 
-const VAPID_PUBLIC = 'BMoQdaL0LynyYHGO6FVmtch0W8Yoxn4LC7RZCSFdTagYkEfh97wNx2NSMJM7x1seEMKbqFsfXLr-jsw-HIS1-Vo';
+const VAPID_PUBLIC = 'BNCTwmVKXk4YQJBdKFe1KONJ7ObJsQPQfmf4VNKjGWNJEMo1J5QuLUipZm3f_Vh-o5msodUYHOi11TfwChNRIKI';
 
 function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - base64String.length % 4) % 4);
