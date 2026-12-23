@@ -45,12 +45,29 @@ export async function executeActions(plan, context) {
       else if (tool === 'add_task') {
         const title = action.payload.title || 'Без названия';
         let object_id = null;
+        let objectName = null;
         if (action.payload.object_name) {
-          const { data: obj } = await db.from('objects').select('id').eq('name', action.payload.object_name).limit(1);
-          if (obj && obj.length > 0) object_id = obj[0].id;
+          const { data: obj } = await db.from('objects').select('id,name').eq('name', action.payload.object_name).limit(1);
+          if (obj && obj.length > 0) { object_id = obj[0].id; objectName = obj[0].name; }
         }
-        await db.from('tasks').insert([{ title: title, status: 'open', priority: 'medium', tenant_id: tenant_id, object_id: object_id }]);
-        results.push({ status: 'ok', message: `Задача создана: ${title}${object_id ? ' (объект: ' + action.payload.object_name + ')' : ''}` });
+        // Если объект не указан — требуем подтверждения (не создаём сразу)
+        if (!object_id && !action.payload.confirm) {
+          results.push({ status: 'pending', type: 'add_task', title, message: `Создать задачу «${title}» без объекта? Подтвердите.` });
+          continue;
+        }
+        const { data: inserted, error } = await db.from('tasks').insert([{
+          title: title,
+          status: 'open',
+          priority: action.payload.priority || 'medium',
+          tenant_id: tenant_id,
+          object_id: object_id,
+          stage_id: action.payload.stage_id || null,
+          work_id: action.payload.work_id || null,
+          domain: action.payload.domain || null,
+          action_type: action.payload.action_type || null
+        }]).select().single();
+        if (error) throw error;
+        results.push({ status: 'ok', message: `Задача создана: ${title}${objectName ? ' (объект: ' + objectName + ')' : ''}` });
       } 
       else if (tool === 'add_expense') {
         let object_id = null;
