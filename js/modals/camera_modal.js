@@ -105,7 +105,7 @@ export function openCameraModal() {
         await db.from('photo_links').insert([{
             photo_id: newPhoto.id,
             link_type: 'task',
-            link_id: currentTaskId
+            link_id: String(currentTaskId)
         }]);
         
         alert('Фото сохранено в задачу!');

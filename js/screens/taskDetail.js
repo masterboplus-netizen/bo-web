@@ -20,7 +20,7 @@ export async function openTaskDetail(id) {
         const { data: photosData, error: photosError } = await db.from('photo_links')
             .select('photo_id, photos(*)')
             .eq('link_type', 'task')
-            .eq('link_id', id)
+            .eq('link_id', String(id))
             .order('created_at', { ascending: false });
 
         if (photosError) throw photosError;

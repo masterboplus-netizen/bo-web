@@ -216,7 +216,7 @@ export async function saveNewTask() {
                 await db.from('photo_links').insert([{
                     photo_id: photoData.id,
                     link_type: 'task',
-                    link_id: newTask.id
+                    link_id: String(newTask.id)
                 }]);
             }
         }
