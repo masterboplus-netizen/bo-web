@@ -127,6 +127,18 @@ export async function openNewTask() {
                     <img id="photo-img" style="max-width: 100px; border-radius: 8px;">
                 </div>
             </div>
+            <div style="margin-bottom:15px;">
+                <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Этап</label>
+                <select id="new-task-stage" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg2); color:var(--fg);">
+                    ${stagesHtml}
+                </select>
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display: block; color: var(--fg-dim); margin-bottom: 5px;">Работа</label>
+                <select id="new-task-work" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--bg3); background:var(--bg2); color:var(--fg);">
+                    ${worksHtml}
+                </select>
+            </div>
             <button onclick="window.saveNewTask()" style="width: 100%; padding: 16px; background: var(--accent); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 10px; position: relative; z-index: 10005;">Сохранить</button>
             <button onclick="window.openTasks()" style="width: 100%; padding: 14px; background: transparent; color: var(--fg-dim); border: none; border-radius: 12px; font-size: 14px; cursor: pointer;">Отмена</button>
         </div>
