@@ -51,6 +51,15 @@ import './screens/sites.js';
 import './screens/portfolio.js';
 import './screens/personnel.js';
 import './screens/knowledge.js';
+
+window.backToMenu = function() {
+  try {
+    if (typeof window.openMenu === 'function') { window.openMenu(); return; }
+    if (typeof window.renderMainMenu === 'function') { window.renderMainMenu(); return; }
+    if (typeof window.openTasks === 'function') { window.openTasks(); return; }
+    location.reload();
+  } catch(e) { console.warn('backToMenu error', e); }
+};
 console.log('🚀 main.js успешно загружен!');
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
