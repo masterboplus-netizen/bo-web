@@ -59,6 +59,16 @@ export async function openNewTask() {
     } catch(e) { console.warn('Не удалось загрузить объекты', e); }
 
 
+    // Загружаем этапы и работы для привязки
+    let stagesHtml = '${stagesHtml}';
+    let worksHtml = '${worksHtml}';
+    try {
+        const { data: stagesData } = await db.from('stages').select('id,name').limit(100);
+        (stagesData || []).forEach(st => { stagesHtml += `<option value="${st.id}">${st.name || 'Этап'}</option>`; });
+        const { data: worksData } = await db.from('ref_works').select('id,name').order('name').limit(500);
+        (worksData || []).forEach(w => { worksHtml += `<option value="${w.id}">${w.name || 'Работа'}</option>`; });
+    } catch(e) { console.warn('stages/works load error', e); }
+
     container.innerHTML = `
         <div style="padding: 20px; max-width: 500px; margin: 0 auto; position: relative; z-index: 10005;">
             <div style="margin-bottom: 15px;">
@@ -202,7 +212,9 @@ export async function saveNewTask() {
             deadline_end: dateEnd || null,
             status: 'active',
             photo_url: photoUrl,
-            object_id: objectId
+            object_id: objectId,
+                stage_id: document.getElementById('new-task-stage')?.value || null,
+                work_id: document.getElementById('new-task-work')?.value || null
         }]).select().single();
 
         if (taskError) throw taskError;
