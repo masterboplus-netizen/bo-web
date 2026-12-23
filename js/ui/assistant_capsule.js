@@ -17,10 +17,10 @@ export async function initAssistantCapsule() {
     capsuleEl.style.cssText = `
         position: fixed;
         left: 0;
-        bottom: 90px;
+        bottom: 0;
         width: calc(100% - 120px);
         max-width: 400px;
-        height: 60vh;
+        height: 100dvh;
         background: var(--bg3);
         border: 1px solid var(--border);
         border-radius: 0 20px 20px 0;
@@ -79,7 +79,7 @@ function expandAssistant() {
     isExpanded = true;
     capsuleEl.style.width = '100%';
     capsuleEl.style.maxWidth = '100%';
-    capsuleEl.style.height = 'calc(100vh - 80px)';
+    capsuleEl.style.height = '100dvh';
     capsuleEl.style.bottom = '80px';
     capsuleEl.style.borderRadius = '0';
 
