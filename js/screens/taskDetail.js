@@ -28,6 +28,27 @@ export async function openTaskDetail(id) {
         // 2. Разворачиваем массив в плоский список фото
         const photos = (photosData || []).map(l => l.photos).filter(Boolean);
 
+        // Объект
+        let objectName = 'Не указан';
+        if (task.object_id) {
+            const { data: obj } = await db.from('objects').select('name').eq('id', task.object_id).single();
+            if (obj && obj.name) objectName = obj.name;
+        }
+
+        // Исполнители: assigned_to + те, кто писал task_progress
+        let executors = [];
+        if (task.assigned_to) {
+            const { data: p } = await db.from('profiles').select('first_name, last_name').eq('id', task.assigned_to).single();
+            if (p) executors.push([p.first_name, p.last_name].filter(Boolean).join(' '));
+        }
+        const { data: progUsers } = await db.from('task_progress').select('user_id').eq('task_id', id);
+        const uids = [...new Set((progUsers || []).map(r => r.user_id).filter(Boolean))];
+        if (uids.length) {
+            const { data: profs } = await db.from('profiles').select('first_name, last_name').in('id', uids);
+            (profs || []).forEach(p => executors.push([p.first_name, p.last_name].filter(Boolean).join(' ')));
+        }
+        executors = [...new Set(executors)];
+
         let statusColor = task.status === 'done' ? 'var(--fg-dim)' : 'var(--accent)';
         let statusText = task.status === 'done' ? 'Выполнена' : 'В работе';
 
@@ -73,12 +94,12 @@ export async function openTaskDetail(id) {
 
                     <div style="padding: 15px 0; border-bottom: 1px solid var(--bg3);">
                         <div style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px;">Объект</div>
-                        <div style="color: var(--fg-dim); font-size: 14px;">Заглушка (адрес)</div>
+                        <div style="color: var(--fg-dim); font-size: 14px;">${objectName}</div>
                     </div>
 
                     <div style="padding: 15px 0; border-bottom: 1px solid var(--bg3);">
                         <div style="color: var(--fg-dim); font-size: 12px; margin-bottom: 5px;">Исполнители</div>
-                        <div style="color: var(--fg-dim); font-size: 14px;">Заглушка</div>
+                        <div style="color: var(--fg-dim); font-size: 14px;">${executors.length ? executors.join(', ') : 'Не назначены'}</div>
                     </div>
                 </div>
 
@@ -105,7 +126,7 @@ export async function openTaskDetail(id) {
                             <div style="color: var(--fg); font-size: 16px; margin-bottom: 5px;">Блокнот</div>
                             <div style="color: var(--fg-dim); font-size: 12px;">Текстовые заметки — будут здесь</div>
                         </div>
-                        <span style="color: var(--fg-dim); font-size: 12px;">Заглушка</span>
+                        <span style="color: var(--fg-dim); font-size: 12px;">${escapeHtml(task.description || 'Заметок пока нет')}</span>
                     </div>
                 </div>
             </div>
