@@ -34,6 +34,7 @@ async function compressImage(file, maxWidth = 1200) {
 }
 
 export async function openNewTask() {
+  console.log('openNewTask start');
     const container = document.getElementById('app-content');
     const today = new Date().toISOString().split('T')[0];
 
