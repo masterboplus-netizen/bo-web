@@ -36,6 +36,11 @@ import './screens/menu_settings.js';
 import './ui/calendar_modal.js';
 import './modals/task_actions.js';
 import './screens/taskEdit.js';
+import './screens/kpi.js';
+import './screens/crm.js';
+import './screens/reports.js';
+import './screens/personal.js';
+import './screens/materials.js';
 console.log('🚀 main.js успешно загружен!');
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
