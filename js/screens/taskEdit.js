@@ -13,6 +13,7 @@ export async function openEditTask(id) {
 
     try {
         const { data: task, error } = await db.from('tasks').select('*').eq('id', id).single();
+        console.log('EDIT TASK:', id, task, error);
         if (error) throw error;
 
         const hasDeadlineEnd = task.deadline_end !== null;
