@@ -41,13 +41,13 @@ export async function openEditTask(id) {
                             </div>
                         </div>
                         <div id="deadline-single" style="display: ${!hasDeadlineEnd ? 'block' : 'none'};">
-                            <input type="date" id="edit-task-deadline-start" value="${task.deadline_start || ''}" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
+                            <div id="edit-task-deadline-start" onclick="window.openCustomCalendar('single')" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${task.deadline_start ? task.deadline_start.split('-').reverse().join('.') : 'Выберите дату'}</div>
                         </div>
                         <div id="deadline-range" style="display: ${hasDeadlineEnd ? 'block' : 'none'};">
                             <div style="display: flex; gap: 10px; align-items: center;">
-                                <input type="date" id="edit-task-deadline-start-range" value="${task.deadline_start || ''}" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
+                                <div id="edit-task-deadline-start-range" onclick="window.openCustomCalendar('start-range')" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${task.deadline_start ? task.deadline_start.split('-').reverse().join('.') : 'Начало'}</div>
                                 <span style="color: var(--fg-dim); margin: 0 2px;">—</span>
-                                <input type="date" id="edit-task-deadline-end" value="${task.deadline_end || ''}" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box;">
+                                <div id="edit-task-deadline-end" onclick="window.openCustomCalendar('end')" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--bg3); background: var(--bg2); color: var(--fg); box-sizing: border-box; cursor: pointer; min-height: 42px; display: flex; align-items: center;">${task.deadline_end ? task.deadline_end.split('-').reverse().join('.') : 'Конец'}</div>
                             </div>
                         </div>
                     </div>
@@ -106,11 +106,17 @@ window.saveTaskChanges = async function(id) {
     let deadlineEnd = null;
 
     const isSingle = document.getElementById('deadline-single').style.display !== 'none';
+    function parseDateText(txt) {
+        if (!txt || txt === 'Выберите дату' || txt === 'Начало' || txt === 'Конец') return null;
+        const parts = txt.trim().split('.');
+        if (parts.length !== 3) return null;
+        return parts[2] + '-' + parts[1] + '-' + parts[0];
+    }
     if (isSingle) {
-        deadlineStart = document.getElementById('edit-task-deadline-start').value || null;
+        deadlineStart = parseDateText(document.getElementById('edit-task-deadline-start').textContent);
     } else {
-        deadlineStart = document.getElementById('edit-task-deadline-start-range').value || null;
-        deadlineEnd = document.getElementById('edit-task-deadline-end').value || null;
+        deadlineStart = parseDateText(document.getElementById('edit-task-deadline-start-range').textContent);
+        deadlineEnd = parseDateText(document.getElementById('edit-task-deadline-end').textContent);
     }
 
     if (!title) return alert('Название не может быть пустым!');
