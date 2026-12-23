@@ -10,7 +10,7 @@ window.openTaskActions = function(id, name) {
 
     menu.innerHTML = `
         <div onclick="window.openEditTask(${id})" style="padding: 14px 16px; color: var(--fg); font-size: 15px; cursor: pointer; border-bottom: 1px solid var(--bg3);">Редактировать</div>
-        <div onclick="window.deleteTask(${id})" style="padding: 14px 16px; color: #ff3b30; font-size: 15px; cursor: pointer;">Удалить</div>
+        <div onclick="window.deleteTask(${id})" style="padding: 14px 16px; color: var(--fg); font-size: 15px; cursor: pointer;">Удалить</div>
     `;
 
     document.body.appendChild(menu);
