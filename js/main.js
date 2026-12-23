@@ -33,6 +33,7 @@ import './brain/index.js';
 import { initMainWidgets } from './ui/main_widgets.js';
 import './screens/menu_settings.js';
 
+import './ui/calendar_modal.js';
 console.log('🚀 main.js успешно загружен!');
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }
