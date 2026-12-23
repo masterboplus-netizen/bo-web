@@ -5,6 +5,10 @@ export function buildPlan(intents, context) {
   for (const intent of intents) {
     const rawIntent = (intent.intent || '').toLowerCase().trim();
 
+    if (rawIntent === 'network_error') {
+      actions.push({ tool: 'queue', payload: { text: intent.slots?.message || '' } });
+      continue;
+    }
     if (rawIntent === 'unknown') {
       errors.push('Не понял фразу. Попробуйте переформулировать.');
       continue;

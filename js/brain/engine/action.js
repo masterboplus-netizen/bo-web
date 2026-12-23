@@ -122,6 +122,12 @@ export async function executeActions(plan, context) {
           results.push({ status: 'ok', message: `Объект создан: ${name}` });
         }
       }
+      else if (tool === 'queue') {
+        const q = JSON.parse(localStorage.getItem('bo_offline_queue') || '[]');
+        q.push({ text: action.payload.text || '', ts: Date.now(), context });
+        localStorage.setItem('bo_offline_queue', JSON.stringify(q));
+        results.push({ status: 'ok', message: 'Нет связи. Действие сохранено в очередь (' + q.length + '). Будет выполнено, когда появится интернет.' });
+      }
       else { results.push({ status: 'error', message: `Инструмент ${tool} пока не подключен` }); }
     } catch (error) { results.push({ status: 'error', message: error.message }); }
   }

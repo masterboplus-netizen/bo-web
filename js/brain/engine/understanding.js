@@ -20,7 +20,7 @@ export async function understand(text, context) {
       }
     } catch (e) {
       console.warn('[Мозг] Edge Function не ответила:', e.message);
-      intents = [{ intent: 'error', confidence: 0, slots: { message: e.message } }];
+      intents = [{ intent: 'network_error', confidence: 0, slots: { message: e.message } }];
     }
   }
   return intents;

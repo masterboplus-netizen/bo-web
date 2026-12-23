@@ -27,3 +27,27 @@ window.brainTest = async (text) => {
 };
 
 window.MasterBossBrain = MasterBossBrain;
+
+
+// Офлайн-очередь: выполнить при появлении сети
+window.addEventListener('online', async () => {
+  try {
+    const q = JSON.parse(localStorage.getItem('bo_offline_queue') || '[]');
+    if (!q.length) return;
+    const rest = [];
+    for (const item of q) {
+      try {
+        const res = await window.MasterBossBrain.handle(item.text, item.context || {});
+        if (res && res.status === 'completed') {
+          console.log('[offline queue] выполнено:', item.text);
+        } else {
+          rest.push(item);
+        }
+      } catch (e) {
+        rest.push(item);
+      }
+    }
+    localStorage.setItem('bo_offline_queue', JSON.stringify(rest));
+    if (window.renderTasks) window.renderTasks();
+  } catch (e) { console.warn('offline queue error', e); }
+});
