@@ -134,7 +134,7 @@ window.addEventListener('popstate', (e) => {
     }
 });
 
-export function addMessage(role, text) {
+export function addMessage(role, text, buttons = null) {
     if (!capsuleEl) return;
     const container = document.getElementById('assistant-messages');
     if (!container) return;
@@ -296,3 +296,29 @@ document.addEventListener('click', (e) => {
     if (typeof window.openNewTask === 'function') window.openNewTask();
   }
 });
+
+
+// Кнопки подтверждения для pending (Да / Нет)
+window.renderPendingButtons = function(pending) {
+  const container = document.getElementById('assistant-messages');
+  if (!container) return;
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:flex; gap:10px; margin:8px 0;';
+  const yes = document.createElement('button');
+  yes.textContent = 'Да';
+  yes.style.cssText = 'padding:10px 20px; border-radius:10px; border:none; background:var(--accent); color:#fff; cursor:pointer; font-size:14px;';
+  const no = document.createElement('button');
+  no.textContent = 'Нет';
+  no.style.cssText = 'padding:10px 20px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg2); color:var(--fg); cursor:pointer; font-size:14px;';
+  yes.onclick = async () => {
+    wrap.remove();
+    if (window.pendingConfirm) await window.pendingConfirm(true);
+  };
+  no.onclick = async () => {
+    wrap.remove();
+    if (window.pendingConfirm) await window.pendingConfirm(false);
+  };
+  wrap.appendChild(yes); wrap.appendChild(no);
+  container.appendChild(wrap);
+  container.scrollTop = container.scrollHeight;
+};
