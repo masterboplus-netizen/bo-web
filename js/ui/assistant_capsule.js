@@ -288,3 +288,11 @@ window.openAssistant = async () => {
 
 window.hideAssistant = hideAssistant;
 window.showAssistant = showAssistant;
+
+
+// Привязка FAB "+" к созданию задачи (если ещё не привязана)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.nav-add-btn')) {
+    if (typeof window.openNewTask === 'function') window.openNewTask();
+  }
+});
