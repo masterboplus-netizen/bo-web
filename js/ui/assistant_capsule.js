@@ -184,7 +184,7 @@ async function processBrain(text) {
     container.scrollTop = container.scrollHeight;
 
     // Обработка подтверждения удаления (Да/Нет)
-    if (pendingAction && pendingAction.type === 'delete_object') {
+    if (pendingAction && (pendingAction.type === 'delete_object' || pendingAction.type === 'add_task' || pendingAction.type === 'add_purchase')) {
         const lower = text.toLowerCase().trim();
         if (lower === 'да' || lower === 'удали' || lower === 'подтверждаю' || lower === 'yes') {
             document.getElementById('assistant-loading')?.remove();
