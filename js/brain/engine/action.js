@@ -50,9 +50,28 @@ export async function executeActions(plan, context) {
           const { data: obj } = await db.from('objects').select('id,name').eq('name', action.payload.object_name).limit(1);
           if (obj && obj.length > 0) { object_id = obj[0].id; objectName = obj[0].name; }
         }
-        // Если объект не указан — требуем подтверждения (не создаём сразу)
+        // Контекст: материалы и инструменты по работе (work_id)
+        let materials = [];
+        let tools = [];
+        if (action.payload.work_id) {
+          try {
+            const { data: mats } = await db.from('work_materials')
+              .select('catalog_items(name)')
+              .eq('work_id', action.payload.work_id);
+            materials = (mats || []).map(m => m.catalog_items?.name).filter(Boolean);
+            const { data: tls } = await db.from('work_tools')
+              .select('ref_tools(name)')
+              .eq('work_id', action.payload.work_id);
+            tools = (tls || []).map(t => t.ref_tools?.name).filter(Boolean);
+          } catch(e) { console.warn('context load error', e); }
+        }
+        // Если объект не указан — требуем подтверждения с контекстом
         if (!object_id && !action.payload.confirm) {
-          results.push({ status: 'pending', type: 'add_task', title, message: `Создать задачу «${title}» без объекта? Подтвердите.` });
+          const ctx = [];
+          if (materials.length) ctx.push('материалы: ' + materials.join(', '));
+          if (tools.length) ctx.push('инструменты: ' + tools.join(', '));
+          const ctxStr = ctx.length ? ' (' + ctx.join('; ') + ')' : '';
+          results.push({ status: 'pending', type: 'add_task', title, materials, tools, message: `Создать задачу «${title}»${ctxStr} без объекта? Подтвердите.` });
           continue;
         }
         const { data: inserted, error } = await db.from('tasks').insert([{
