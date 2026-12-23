@@ -46,6 +46,11 @@ import './screens/works.js';
 import './screens/tools.js';
 import './screens/documents.js';
 import './screens/dictaphone.js';
+import './screens/marketing.js';
+import './screens/sites.js';
+import './screens/portfolio.js';
+import './screens/personnel.js';
+import './screens/knowledge.js';
 console.log('🚀 main.js успешно загружен!');
 
 function saveCurrentScreen(screen) { localStorage.setItem('currentScreen', screen); }

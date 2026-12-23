@@ -17,3 +17,5 @@ export function renderMeasurements() {
         </div>
     `;
 }
+
+window.openMeasurements = renderMeasurements;
