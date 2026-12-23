@@ -35,9 +35,6 @@ async function compressImage(file, maxWidth = 1200) {
 
 export async function openNewTask() {
     const container = document.getElementById('app-content');
-    if (!container) { alert('Нет #app-content'); return; }
-    container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--fg-dim);">Загрузка формы...</div>';
-    try {
     const today = new Date().toISOString().split('T')[0];
 
     // Загружаем объекты (свои + те, где я участник с правом создания)
@@ -228,12 +225,7 @@ export async function saveNewTask() {
     } catch (err) {
         alert('Ошибка сохранения: ' + err.message);
     }
-    } catch (e) {
-        console.error('openNewTask error:', e);
-        container.innerHTML = '<div style="color:red; padding:20px;">Ошибка формы: ' + (e.message || e) + '</div>';
-    }
 }
-
 
 window.openNewTask = openNewTask;
 window.saveNewTask = saveNewTask;
@@ -264,9 +256,3 @@ window.setNewTaskQuickDate = function(val) {
     const el = document.getElementById('new-task-deadline-start');
     if (el) el.textContent = d.toLocaleDateString('ru-RU');
 };
-
-
-// Глобальный обработчик для отладки openNewTask
-window.addEventListener('error', (e) => {
-  console.error('GLOBAL ERROR:', e.message, e.filename, e.lineno);
-});
