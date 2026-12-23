@@ -229,13 +229,28 @@ async function processBrain(text) {
             if (result.status === 'error') {
                 botReply = '❌ Ошибка: ' + (result.errors ? result.errors.join(', ') : 'Неизвестная ошибка');
             } else if (result.results && result.results.length > 0) {
-                const pendingDel = result.results.find(r => r.status === 'pending' && r.type === 'delete_object');
-                if (pendingDel) {
-                    pendingAction = { type: 'delete_object', name: pendingDel.name };
-                    botReply = `Вы уверены, что хотите удалить объект "${pendingDel.name}"? Напишите "Да" или "Нет".`;
-                } else {
-                    botReply = result.results.map(r => r.status === 'ok' ? '✅ ' + r.message : '⚠️ ' + r.message).join('\n');
-                }
+          const pendingAny = result.results.find(r => r.status === 'pending' && (r.type === 'delete_object' || r.type === 'add_task' || r.type === 'add_purchase'));
+          if (pendingAny) {
+            pendingAction = { type: pendingAny.type, name: pendingAny.name, payload: pendingAny.payload || pendingAny };
+            botReply = pendingAny.message || `Подтвердите действие (${pendingAny.type})? Напишите "Да" или "Нет".`;
+            if (window.renderPendingButtons) window.renderPendingButtons(pendingAny);
+            window.pendingConfirm = async (ok) => {
+              if (!ok) { pendingAction = null; await sendMessage('bot', 'Отменено.'); return; }
+              const tool = pendingAction.type === 'delete_object' ? 'delete_object' : (pendingAction.type === 'add_task' ? 'add_task' : 'add_purchase');
+              const payload = pendingAction.type === 'delete_object'
+                ? { name: pendingAction.name, confirm: true }
+                : { ...pendingAction.payload, confirm: true };
+              const res = await window.MasterBossBrain.execute(
+                { status: 'ok', actions: [{ tool, payload }] },
+                { tenant_id: 1, user_id: await getCurrentUserId() }
+              );
+              const msg = res.results?.[0]?.message || 'Готово';
+              await sendMessage('bot', msg);
+              pendingAction = null;
+            };
+          } else {
+            botReply = result.results.map(r => r.status === 'ok' ? '✅ ' + r.message : '⚠️ ' + r.message).join('\n');
+          }
             } else {
                 botReply = '🤖 Мозг не вернул действий';
             }
