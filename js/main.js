@@ -29,6 +29,7 @@ import { initAssistantCapsule } from './ui/assistant_capsule.js';
 import { initPresence } from './social/presence.js';
 import { initPush } from './api/push.js';
 import { initNotifications } from './notifications/index.js'; 
+import './brain/object_context.js';
 import './brain/index.js';
 import { initMainWidgets } from './ui/main_widgets.js';
 import './screens/menu_settings.js';
