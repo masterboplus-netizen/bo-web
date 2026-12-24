@@ -229,17 +229,24 @@ async function processBrain(text) {
             if (result.status === 'error') {
                 botReply = '❌ Ошибка: ' + (result.errors ? result.errors.join(', ') : 'Неизвестная ошибка');
             } else if (result.results && result.results.length > 0) {
-          const pendingAny = result.results.find(r => r.status === 'pending' && (r.type === 'delete_object' || r.type === 'add_task' || r.type === 'add_purchase'));
+          const pendingAny = result.results.find(r => r.status === 'pending');
           if (pendingAny) {
-            pendingAction = { type: pendingAny.type, name: pendingAny.name, payload: pendingAny.payload || pendingAny };
-            botReply = pendingAny.message || `Подтвердите действие (${pendingAny.type})? Напишите "Да" или "Нет".`;
+            pendingAction = pendingAny;
+            botReply = pendingAny.message || 'Подтвердите действие.';
             if (window.renderPendingButtons) window.renderPendingButtons(pendingAny);
-            window.pendingConfirm = async (ok) => {
-              if (!ok) { pendingAction = null; await sendMessage('bot', 'Отменено.'); return; }
-              const tool = pendingAction.type === 'delete_object' ? 'delete_object' : (pendingAction.type === 'add_task' ? 'add_task' : 'add_purchase');
-              const payload = pendingAction.type === 'delete_object'
-                ? { name: pendingAction.name, confirm: true }
-                : { ...pendingAction.payload, confirm: true };
+            window.pendingConfirm = async (choice) => {
+              const isClarify = pendingAction.type === 'clarify_object';
+              let tool = pendingAction.original_tool || pendingAction.type;
+              let payload = { ...(pendingAction.payload || pendingAction), confirm: true };
+              if (isClarify) {
+                if (choice === 'cancel') { pendingAction = null; await sendMessage('bot', 'Отменено.'); return; }
+                if (choice === 'no_object') { payload.object_id = null; payload.object_name = null; }
+                else if (choice && choice.object_id) { payload.object_id = choice.object_id; payload.object_name = choice.object_name || null; }
+                else { pendingAction = null; await sendMessage('bot', 'Не понял выбор.'); return; }
+                tool = 'add_task';
+              } else if (choice === false) {
+                pendingAction = null; await sendMessage('bot', 'Отменено.'); return;
+              }
               const res = await window.MasterBossBrain.execute(
                 { status: 'ok', actions: [{ tool, payload }] },
                 { tenant_id: 1, user_id: await getCurrentUserId() }
@@ -248,7 +255,6 @@ async function processBrain(text) {
               await sendMessage('bot', msg);
               pendingAction = null;
             };
-          } else {
             botReply = result.results.map(r => r.status === 'ok' ? '✅ ' + r.message : '⚠️ ' + r.message).join('\n');
           }
             } else {
@@ -318,22 +324,24 @@ window.renderPendingButtons = function(pending) {
   const container = document.getElementById('assistant-messages');
   if (!container) return;
   const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:flex; gap:10px; margin:8px 0;';
-  const yes = document.createElement('button');
-  yes.textContent = 'Да';
-  yes.style.cssText = 'padding:10px 20px; border-radius:10px; border:none; background:var(--accent); color:#fff; cursor:pointer; font-size:14px;';
-  const no = document.createElement('button');
-  no.textContent = 'Нет';
-  no.style.cssText = 'padding:10px 20px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg2); color:var(--fg); cursor:pointer; font-size:14px;';
-  yes.onclick = async () => {
-    wrap.remove();
-    if (window.pendingConfirm) await window.pendingConfirm(true);
+  wrap.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;';
+  const makeBtn = (label, onClick, primary) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.style.cssText = primary
+      ? 'padding:8px 16px; border-radius:10px; border:none; background:var(--accent); color:#fff; cursor:pointer; font-size:14px;'
+      : 'padding:8px 16px; border-radius:10px; border:1px solid var(--bg3); background:var(--bg2); color:var(--fg); cursor:pointer; font-size:14px;';
+    b.onclick = async () => { wrap.remove(); if (window.pendingConfirm) await window.pendingConfirm(onClick); };
+    return b;
   };
-  no.onclick = async () => {
-    wrap.remove();
-    if (window.pendingConfirm) await window.pendingConfirm(false);
-  };
-  wrap.appendChild(yes); wrap.appendChild(no);
+  if (pending.type === 'clarify_object') {
+    (pending.options || []).forEach(opt => wrap.appendChild(makeBtn(opt.name, { object_id: opt.id, object_name: opt.name }, false)));
+    wrap.appendChild(makeBtn('Без объекта', 'no_object', true));
+    wrap.appendChild(makeBtn('Отмена', 'cancel', false));
+  } else {
+    wrap.appendChild(makeBtn('Да', true, true));
+    wrap.appendChild(makeBtn('Нет', false, false));
+  }
   container.appendChild(wrap);
   container.scrollTop = container.scrollHeight;
 };
