@@ -17,10 +17,10 @@ export async function initAssistantCapsule() {
     capsuleEl.style.cssText = `
         position: fixed;
         left: 0;
-        bottom: 0;
+        bottom: 90px;
         width: calc(100% - 120px);
         max-width: 400px;
-        height: 100dvh;
+        height: 60vh;
         background: var(--bg3);
         border: 1px solid var(--border);
         border-radius: 0 20px 20px 0;
