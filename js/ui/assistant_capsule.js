@@ -77,11 +77,16 @@ export async function initAssistantCapsule() {
 function expandAssistant() {
     if (!capsuleEl || isExpanded) return;
     isExpanded = true;
-    capsuleEl.style.width = '100%';
-    capsuleEl.style.maxWidth = '100%';
-    capsuleEl.style.height = '100dvh';
-    capsuleEl.style.bottom = '80px';
-    capsuleEl.style.borderRadius = '0';
+  isExpanded = true;
+  capsuleEl.style.top = '0';
+  capsuleEl.style.bottom = '0';
+  capsuleEl.style.left = '0';
+  capsuleEl.style.right = '0';
+  capsuleEl.style.width = '100%';
+  capsuleEl.style.maxWidth = '100%';
+  capsuleEl.style.height = '100dvh';
+  capsuleEl.style.borderRadius = '0';
+  capsuleEl.style.zIndex = '9999';
 
     const nav = document.querySelector('nav');
     if (nav) nav.style.display = 'none';
