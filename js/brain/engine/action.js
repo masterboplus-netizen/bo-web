@@ -44,11 +44,28 @@ export async function executeActions(plan, context) {
       }
       else if (tool === 'add_task') {
         const title = action.payload.title || 'Без названия';
-        let object_id = null;
-        let objectName = null;
-        if (action.payload.object_name) {
+        let object_id = action.payload.object_id || null;
+        let objectName = action.payload.object_name || null;
+        let objectConfidence = 1.0;
+
+        // 1) Поиск по object_name в БД
+        if (!object_id && action.payload.object_name) {
           const { data: obj } = await db.from('objects').select('id,name').eq('name', action.payload.object_name).limit(1);
           if (obj && obj.length > 0) { object_id = obj[0].id; objectName = obj[0].name; }
+        }
+
+        // 2) Если объекта ещё нет — пробуем ObjectContext (текст задачи + текущий контекст)
+        if (!object_id && window.ObjectContext) {
+          const resolved = await window.ObjectContext.resolveFromText(title);
+          if (resolved && resolved.match) {
+            object_id = resolved.match.id;
+            objectName = resolved.match.name;
+            objectConfidence = resolved.confidence;
+          }
+        }
+        if (!object_id && window.ObjectContext) {
+          const cur = window.ObjectContext.getCurrent();
+          if (cur) { object_id = cur.id; objectName = cur.name; objectConfidence = 0.6; }
         }
         // Контекст: материалы и инструменты по работе (work_id)
         let materials = [];
@@ -65,13 +82,23 @@ export async function executeActions(plan, context) {
             tools = (tls || []).map(t => t.ref_tools?.name).filter(Boolean);
           } catch(e) { console.warn('context load error', e); }
         }
-        // Если объект не указан — требуем подтверждения с контекстом
+        // Если объект не найден — возвращаем clarify_object (выбор объекта или "без объекта")
         if (!object_id && !action.payload.confirm) {
           const ctx = [];
           if (materials.length) ctx.push('материалы: ' + materials.join(', '));
           if (tools.length) ctx.push('инструменты: ' + tools.join(', '));
           const ctxStr = ctx.length ? ' (' + ctx.join('; ') + ')' : '';
-          results.push({ status: 'pending', type: 'add_task', title, materials, tools, message: `Создать задачу «${title}»${ctxStr} без объекта? Подтвердите.` });
+          const available = window.ObjectContext ? await window.ObjectContext.getAvailable() : [];
+          results.push({
+            status: 'pending',
+            type: 'clarify_object',
+            original_tool: 'add_task',
+            title,
+            materials,
+            tools,
+            options: available.slice(0, 5),
+            message: `К какому объекту привязать задачу «${title}»${ctxStr}?`
+          });
           continue;
         }
         const { data: inserted, error } = await db.from('tasks').insert([{
