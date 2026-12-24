@@ -40,6 +40,7 @@ import './screens/taskEdit.js';
 import './screens/kpi.js';
 import './screens/crm.js';
 import './screens/reports.js';
+import './screens/approvals.js';
 import './screens/personal.js';
 import './screens/materials.js';
 import './screens/equipment.js';
