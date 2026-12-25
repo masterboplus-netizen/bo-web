@@ -10,7 +10,7 @@ export function renderLogin(container) {
             </div>
             <div style="text-align: center; margin-bottom: 30px;">
                 <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Как тебе такое Илон?</div>
+                <div id="login-tagline" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 60px; text-align: center; line-height: 1.4;"></div>
             </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
@@ -55,6 +55,7 @@ export function renderLogin(container) {
             </div>
         </div>
     `;
+  startLoginTagline();
 
     let isLoginMode = true;
     const nameWrapper = document.getElementById('login-name-wrapper');
@@ -259,7 +260,7 @@ export function renderNewPasswordScreen(container) {
             </div>
             <div style="text-align: center; margin-bottom: 30px;">
                 <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-                <div style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px;">Как тебе такое Илон?</div>
+                <div id="login-tagline-2" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 60px; text-align: center; line-height: 1.4;"></div>
             </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
@@ -353,3 +354,38 @@ export function renderNewPasswordScreen(container) {
         }
     };
 }
+
+// --- Слоган-бегущая строка (вариант Б: печатает и накапливает) ---
+const LOGIN_TAGLINE_PHRASES = [
+  'Первое в мире приложение',
+  'для профессионалов строительства и ремонта',
+  'с ИИ-ассистентом «Бо»',
+  'цифровой двойник объекта',
+  'освобождает от рутины контроля задач и отчётов',
+  'человек делает руками — Бо автоматизирует остальное'
+];
+
+function startLoginTagline() {
+  const el = document.getElementById('login-tagline');
+  if (!el) return;
+  el.innerHTML = '';
+  let pi = 0, ci = 0;
+  const SPEED = 40, PAUSE = 1200;
+
+  function tick() {
+    if (pi >= LOGIN_TAGLINE_PHRASES.length) return;
+    const phrase = LOGIN_TAGLINE_PHRASES[pi];
+    ci++;
+    const done = LOGIN_TAGLINE_PHRASES.slice(0, pi);
+    el.innerHTML = done.map(p => `<div>${p}</div>`).join('') +
+      `<div>${phrase.slice(0, ci)}<span style="opacity:.5">|</span></div>`;
+    if (ci >= phrase.length) {
+      pi++; ci = 0;
+      setTimeout(tick, PAUSE);
+      return;
+    }
+    setTimeout(tick, SPEED);
+  }
+  tick();
+}
+
