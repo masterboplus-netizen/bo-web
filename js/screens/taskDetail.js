@@ -49,6 +49,31 @@ export async function openTaskDetail(id) {
         }
         executors = [...new Set(executors)];
 
+        // Связанные: оповещения, конфликты, согласования
+        let alerts = [], conflicts = [], approvals = [];
+        try {
+          if (task.object_id) {
+            const { data: a } = await db.from('object_alerts')
+              .select('id,title,severity,alert_type')
+              .eq('object_id', task.object_id)
+              .eq('status', 'active')
+              .limit(10);
+            alerts = a || [];
+
+            const { data: c } = await db.from('conflicts')
+              .select('id,title,severity,status')
+              .eq('object_id', task.object_id)
+              .eq('status', 'open')
+              .limit(10);
+            conflicts = c || [];
+          }
+          const { data: ap } = await db.from('approval_requests')
+            .select('id,title,status')
+            .eq('task_id', task.id)
+            .limit(10);
+          approvals = ap || [];
+        } catch (e) { console.warn('task related load error', e); }
+
         let statusColor = task.status === 'done' ? 'var(--fg-dim)' : 'var(--accent)';
         let statusText = task.status === 'done' ? 'Выполнена' : 'В работе';
 
@@ -104,7 +129,19 @@ export async function openTaskDetail(id) {
                 </div>
 
                 <div style="margin-top: 20px;">
-                    <h3 style="color: var(--fg); font-size: 18px; margin-bottom: 10px;">Фотолента</h3>
+                    <div style="margin-top: 20px;">
+                            <h3 style="color: var(--fg); font-size: 18px; margin-bottom: 10px;">Оповещения</h3>
+                            ${alerts.length ? alerts.map(a => `<div style="background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-weight:600;">${escapeHtml(a.title)}</div><div style="font-size:12px;opacity:.7;">${escapeHtml(a.alert_type)} · ${escapeHtml(a.severity)}</div></div>`).join('') : '<div style="opacity:.7;font-size:13px;">Нет активных оповещений</div>'}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h3 style="color: var(--fg); font-size: 18px; margin-bottom: 10px;">Конфликты</h3>
+                            ${conflicts.length ? conflicts.map(c => `<div style="background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-weight:600;">${escapeHtml(c.title)}</div><div style="font-size:12px;opacity:.7;">${escapeHtml(c.severity)}</div></div>`).join('') : '<div style="opacity:.7;font-size:13px;">Нет открытых конфликтов</div>'}
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h3 style="color: var(--fg); font-size: 18px; margin-bottom: 10px;">Согласования</h3>
+                            ${approvals.length ? approvals.map(ap => `<div style="background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;padding:10px;margin-bottom:8px;"><div style="font-weight:600;">${escapeHtml(ap.title)}</div><div style="font-size:12px;opacity:.7;">статус: ${escapeHtml(ap.status)}</div></div>`).join('') : '<div style="opacity:.7;font-size:13px;">Нет согласований</div>'}
+                        </div>
+                        <h3 style="color: var(--fg); font-size: 18px; margin-bottom: 10px;">Фотолента</h3>
                     ${ribbonsHtml}
                     
                     <div style="display: flex; gap: 10px; margin-top: 15px;">
