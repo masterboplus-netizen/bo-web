@@ -10,7 +10,7 @@ export function renderLogin(container) {
             </div>
             <div style="text-align: center; margin-bottom: 30px;">
                 <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-                <div id="login-tagline" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 60px; text-align: center; line-height: 1.4;"></div>
+                <div id="login-tagline" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 40px; text-align: center; line-height: 1.35; font-size: 12px;"></div>
             </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
@@ -260,7 +260,7 @@ export function renderNewPasswordScreen(container) {
             </div>
             <div style="text-align: center; margin-bottom: 30px;">
                 <h2 style="color: var(--fg); margin: 0; font-size: 28px; letter-spacing: 1px;">Master&Boss</h2>
-                <div id="login-tagline-2" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 60px; text-align: center; line-height: 1.4;"></div>
+                <div id="login-tagline-2" style="color: var(--fg-dim); font-size: 13px; margin-top: 5px; letter-spacing: 0.5px; min-height: 40px; text-align: center; line-height: 1.35; font-size: 12px;"></div>
             </div>
 
             <div style="width: 100%; max-width: 400px; background: var(--bg2); padding: 25px; border-radius: 16px; border: 1px solid var(--bg3); box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
@@ -359,10 +359,7 @@ export function renderNewPasswordScreen(container) {
 const LOGIN_TAGLINE_PHRASES = [
   'Первое в мире приложение',
   'для профессионалов строительства и ремонта',
-  'с ИИ-ассистентом «Бо»',
-  'цифровой двойник объекта',
-  'освобождает от рутины контроля задач и отчётов',
-  'человек делает руками — Бо автоматизирует остальное'
+  'с ИИ-ассистентом «Бо»'
 ];
 
 function startLoginTagline() {
