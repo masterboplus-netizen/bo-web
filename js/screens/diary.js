@@ -47,11 +47,11 @@ export async function renderDiary() {
                         <div style="display:flex; align-items:center; gap:10px;">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span style="color: var(--fg-dim); font-size: 12px;">${date}</span>
-                                ${entry.report_number ? `<span style="background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; border: 1px solid var(--accent);">${entry.report_number}</span>` : ''}
-                            </div>
+                                                    </div>
                         </div>
                         <span style="color: var(--accent); font-size: 12px; font-weight: 600;">${objectName}</span>
                     </div>
+      ${entry.report_number ? `<div style="margin-bottom:10px; background:var(--bg2); border:1px solid var(--bg3); border-radius:8px; padding:6px 10px; display:inline-block;"><span style="color:var(--fg-dim); font-size:11px;">Номер записи</span><span style="color:var(--accent); font-size:14px; font-weight:600; margin-left:6px;">№ ${entry.report_number}</span></div>` : ''}
                     <div style="color: var(--fg); font-size: 15px; margin-bottom: 10px;">${entry.text}</div>
                     <div style="display: flex; gap: 10px; align-items: center;">
                         <span style="background: var(--accent); color: white; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: bold;">${entry.hours || 0} ч.</span>
