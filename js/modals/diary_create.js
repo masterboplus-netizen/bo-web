@@ -153,6 +153,7 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
+const { data: entryData, error: entryError } = await supabase
   .rpc('create_diary_entry', {
     p_object_id: objectId || null,
     p_text: text,
@@ -161,8 +162,8 @@ export async function openDiaryCreate() {
     p_start_time: startTime || null,
     p_end_time: endTime || null
   });
-  if (entryError) throw entryError;
-  const entry = Array.isArray(entryData) ? entryData[0] : entryData;
+if (entryError) throw entryError;
+const entry = Array.isArray(entryData) ? entryData[0] : entryData;
 
             if (works.length > 0) {
                 for (const w of works) {
