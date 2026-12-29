@@ -224,7 +224,11 @@ const entry = Array.isArray(entryData) ? entryData[0] : entryData;
                 await supabase.from('diary_photos').insert([{ diary_id: entry.id, photo_url: urlData.publicUrl }]);
             }
 
-            window.renderDiary();
+            if (typeof window.renderDiary === 'function') {
+                window.renderDiary();
+            } else if (typeof window.openDiary === 'function') {
+                window.openDiary();
+            }
 
         } catch (err) {
             console.error(err);
