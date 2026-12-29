@@ -30,7 +30,7 @@ export async function renderDictaphone() {
     const txt = textEl.value.trim();
     if(!txt) return alert('Введите текст');
     try {
-      await db.from('diary_entries').insert([{ text: txt, created_at: new Date().toISOString() }]);
+      const { data: entryData, error: entryError } = await db.rpc('create_diary_entry', { p_object_id: null, p_text: txt }); if (entryError) throw entryError;
       alert('Сохранено');
     } catch(e) { alert('Ошибка: '+e.message); }
   };

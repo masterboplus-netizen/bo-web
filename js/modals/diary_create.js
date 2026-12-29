@@ -153,26 +153,16 @@ export async function openDiaryCreate() {
             const user = await getCurrentUser();
             if (!user) throw new Error('Вы не авторизованы');
 
-            // --- ГЕНЕРАЦИЯ УМНОГО НОМЕРА ---
-            let prefix = 'GEN';
-            if (objectId) {
-                const selectedObj = objects.find(o => String(o.id) === String(objectId));
-                if (selectedObj && selectedObj.code) prefix = selectedObj.code;
-            }
-            const year = new Date().getFullYear();
-            const searchPrefix = `${prefix}-${year}-`;
-            const { data: lastEntries } = await supabase.from('diary_entries').select('report_number').like('report_number', searchPrefix + '%').order('report_number', { ascending: false }).limit(1);
-            
-            let seqNum = 1;
-            if (lastEntries && lastEntries.length > 0 && lastEntries[0].report_number) {
-                const parts = lastEntries[0].report_number.split('-');
-                seqNum = parseInt(parts[2]) + 1;
-            }
-            const nextReportNumber = `${searchPrefix}${String(seqNum).padStart(4, '0')}`;
-            // ------------------------------
-
-            const { data: entry, error: entryError } = await supabase.from('diary_entries').insert([{ object_id: objectId || null, text, hours, created_by: user.id, created_at: createdAt, subwork_id: subworkId || null, start_time: startTime || null, end_time: endTime || null, report_number: nextReportNumber }]).select().single();
-            if (entryError) throw entryError;
+  .rpc('create_diary_entry', {
+    p_object_id: objectId || null,
+    p_text: text,
+    p_hours: hours || null,
+    p_subwork_id: subworkId || null,
+    p_start_time: startTime || null,
+    p_end_time: endTime || null
+  });
+  if (entryError) throw entryError;
+  const entry = Array.isArray(entryData) ? entryData[0] : entryData;
 
             if (works.length > 0) {
                 for (const w of works) {
