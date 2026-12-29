@@ -43,7 +43,7 @@ export async function openDiaryCreate() {
     container.innerHTML = `
         <div style="padding: 15px 15px 100px 15px; max-width: 600px; margin: 0 auto;">
             <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-                <button onclick="window.renderDiary()" style="background:none; border:none; color:var(--fg-dim); font-size:20px; cursor:pointer; padding:0;">←</button>
+                <button onclick="window.openDiary()" style="background:none; border:none; color:var(--fg-dim); font-size:20px; cursor:pointer; padding:0;">←</button>
                 <h2 style="margin:0; font-size:20px; color:var(--fg);">Новая запись</h2>
             </div>
 
