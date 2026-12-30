@@ -1,5 +1,6 @@
 import { signIn, signUp } from '../api/auth.js';
 import { db } from '../api/supabase.js';
+import { startLoginTagline } from './login_tagline.js';
 
 export function renderLogin(container) {
     container.innerHTML = `
@@ -356,33 +357,4 @@ export function renderNewPasswordScreen(container) {
 }
 
 // --- Слоган-бегущая строка (вариант Б: печатает и накапливает) ---
-const LOGIN_TAGLINE_PHRASES = [
-  'Первое в мире приложение',
-  'для профессионалов строительства и ремонта',
-  'с ИИ-ассистентом «Бо»'
-];
-
-function startLoginTagline() {
-  const el = document.getElementById('login-tagline');
-  if (!el) return;
-  el.innerHTML = '';
-  let pi = 0, ci = 0;
-  const SPEED = 40, PAUSE = 1200;
-
-  function tick() {
-    if (pi >= LOGIN_TAGLINE_PHRASES.length) return;
-    const phrase = LOGIN_TAGLINE_PHRASES[pi];
-    ci++;
-    const done = LOGIN_TAGLINE_PHRASES.slice(0, pi);
-    el.innerHTML = done.map(p => `<div>${p}</div>`).join('') +
-      `<div>${phrase.slice(0, ci)}<span style="opacity:.5">|</span></div>`;
-    if (ci >= phrase.length) {
-      pi++; ci = 0;
-      setTimeout(tick, PAUSE);
-      return;
-    }
-    setTimeout(tick, SPEED);
-  }
-  tick();
-}
 

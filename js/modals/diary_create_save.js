@@ -1,0 +1,319 @@
+// js/modals/diary_create_save.js — логика сохранения дневниковой записи (идемпотентность, RPC, дочерние, partial/needs_review/conflict, финализация).
+import {
+    uuidv4, toFiniteOrNull, normalizeText, normalizeWorkId, canonicalJson,
+    readOp, writePending, cleanupIfOwn, setStatus
+} from '../api/idempotency.js';
+
+function normalizeDiaryPayload(p) {
+    return {
+        object_id: p.object_id ? String(p.object_id) : null,
+        text: normalizeText(p.text),
+        hours: toFiniteOrNull(p.hours),
+        subwork_id: (p.subwork_id === '' || p.subwork_id === null || p.subwork_id === undefined) ? null : String(p.subwork_id),
+        start_time: p.start_time ? String(p.start_time) : null,
+        end_time: p.end_time ? String(p.end_time) : null
+    };
+}
+function serializeParentPayload(p) { return canonicalJson(normalizeDiaryPayload(p)); }
+
+function normalizeWorks(works) {
+    const result = [];
+    for (const w of (works || [])) {
+        const workId = normalizeWorkId(w.work_id);
+        if (workId === null) continue;
+        result.push({
+            work_id: workId,
+            name: w.name ? String(w.name) : 'Задача по работе',
+            qty: toFiniteOrNull(w.qty),
+            unit: (w.unit === '' || w.unit === null || w.unit === undefined) ? null : String(w.unit)
+        });
+    }
+    return result;
+}
+function normalizeIncidents(list) {
+    return (list || []).map(i => ({ description: normalizeText(i.description) }));
+}
+function normalizeNeeds(list) {
+    return (list || []).map(n => ({
+        catalog_item_id: (n.catalog_item_id === '' || n.catalog_item_id === null || n.catalog_item_id === undefined) ? null : String(n.catalog_item_id),
+        quantity: toFiniteOrNull(n.quantity)
+    }));
+}
+function normalizeBlocks(list) {
+    return (list || []).map(b => ({ description: normalizeText(b.description) }));
+}
+function normalizeWorkersList(list) {
+    return (list || []).map(w => String(w)).sort();
+}
+function normalizePhotosMeta(files) {
+    return (files || []).map(f => ({
+        name: String(f.name),
+        size: Number.isFinite(Number(f.size)) ? Number(f.size) : 0,
+        type: String(f.type || ''),
+        lastModified: Number.isFinite(Number(f.lastModified)) ? Number(f.lastModified) : 0
+    }));
+}
+function serializeOperation(parentPayload, nWorks, nIncidents, nNeeds, nBlocks, nWorkers, nPhotos) {
+    return canonicalJson({
+        parent: normalizeDiaryPayload(parentPayload),
+        works: nWorks,
+        incidents: nIncidents,
+        needs: nNeeds,
+        blocks: nBlocks,
+        workers: nWorkers,
+        photos: nPhotos
+    });
+}
+
+export async function saveDiaryCreate(ctx) {
+    const { supabase, getCurrentUser, works, incidents, needs, blocks, selectedFiles,
+            objectId, text, hours, subworkId, startTime, endTime, createdAt, btn } = ctx;
+
+        if (!text && works.length === 0 && incidents.length === 0 && needs.length === 0 && blocks.length === 0) {
+            return alert('Заполните хотя бы одно поле');
+        }
+
+        let _entry = null;
+        let _requestId = null;
+        let _parentPayloadStr = '';
+        let _operationPayloadStr = '';
+        let _rpcDone = false;
+        let _childrenStarted = false;
+        let _childrenDone = false;
+        let _replayed = false;
+
+        btn.disabled = true; btn.textContent = 'Сохранение...';
+
+        try {
+            const user = await getCurrentUser();
+            if (!user) throw new Error('Вы не авторизованы');
+
+            const DIARY_OP_KEY = 'bo:diary_create:op';
+            const normalizedHours = toFiniteOrNull(hours);
+            const parentPayload = normalizeDiaryPayload({
+                object_id: objectId || null,
+                text: text,
+                hours: normalizedHours,
+                subwork_id: subworkId || null,
+                start_time: startTime || null,
+                end_time: endTime || null
+            });
+            const parentPayloadStr = serializeParentPayload(parentPayload);
+
+            const selectedWorkersList = Array.from(document.querySelectorAll('.worker-checkbox:checked')).map(cb => cb.value);
+            const normalizedWorks = normalizeWorks(works);
+            const normalizedIncidents = normalizeIncidents(incidents);
+            const normalizedNeeds = normalizeNeeds(needs);
+            const normalizedBlocks = normalizeBlocks(blocks);
+            const normalizedWorkers = normalizeWorkersList(selectedWorkersList);
+            const normalizedPhotos = normalizePhotosMeta(selectedFiles);
+
+            const operationPayloadStr = serializeOperation(
+                parentPayload, normalizedWorks, normalizedIncidents, normalizedNeeds,
+                normalizedBlocks, normalizedWorkers, normalizedPhotos
+            );
+            _parentPayloadStr = parentPayloadStr;
+            _operationPayloadStr = operationPayloadStr;
+
+            const ro = readOp(DIARY_OP_KEY);
+            if (ro.corrupted) throw new Error('Сохранённая операция повреждена. Отправка остановлена.');
+            if (ro.invalid) throw new Error('Сохранённая операция имеет неверный формат. Отправка остановлена.');
+            let op = ro.op;
+
+            if (op && (op.status === 'partial' || op.status === 'needs_review' || op.status === 'conflict')) {
+                const isReview = op.status === 'needs_review';
+                const isConflict = op.status === 'conflict';
+                const okAbandon = confirm(
+                    (isConflict
+                        ? 'Сервер уже знает этот request_id с другими данными (конфликт идемпотентности).\n'
+                        : isReview
+                            ? 'Предыдущая запись уже создана ранее (повтор). Наличие связанных данных не подтверждено.\n'
+                            : 'Предыдущая запись создана, но связанные данные сохранены не полностью.\n') +
+                    'Обычное повторное сохранение недоступно.\n' +
+                    'OK — явно отказаться от незавершённой операции и начать новую (возможно дублирование).\n' +
+                    'Отмена — оставить как есть (без отправки).'
+                );
+                if (!okAbandon) throw new Error('Отправка отменена: незавершённая операция требует решения (повторное сохранение заблокировано).');
+                const curAb = readOp(DIARY_OP_KEY);
+                if (curAb.op && curAb.op.request_id === op.request_id) cleanupIfOwn(DIARY_OP_KEY, op.request_id);
+                op = null;
+            }
+
+            let requestId;
+            let opAction;
+            if (op && op.operation_payload_str === operationPayloadStr && op.payload_str === parentPayloadStr) {
+                requestId = op.request_id; opAction = 'reuse';
+            } else if (op && (op.operation_payload_str !== operationPayloadStr || op.payload_str !== parentPayloadStr)) {
+                const ok = confirm(
+                    'Есть незавершённая операция с ДРУГИМИ данными (возможно, она уже создала запись на сервере).\n' +
+                    'OK — явно отказаться от старой операции и начать новую.\n' +
+                    'Отмена — вернуться к прежним данным (без отправки).'
+                );
+                if (!ok) throw new Error('Отправка отменена: есть незавершённая операция с другими данными.');
+                const curCh = readOp(DIARY_OP_KEY);
+                if (curCh.op && curCh.op.request_id === op.request_id) cleanupIfOwn(DIARY_OP_KEY, op.request_id);
+                op = null; opAction = 'new';
+            } else {
+                opAction = 'new';
+            }
+
+            if (opAction === 'new') {
+                requestId = uuidv4();
+                writePending(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr);
+            }
+            _requestId = requestId;
+
+            const beforeRpc = readOp(DIARY_OP_KEY);
+            if (!beforeRpc.op ||
+                beforeRpc.op.request_id !== requestId ||
+                beforeRpc.op.payload_str !== parentPayloadStr ||
+                beforeRpc.op.operation_payload_str !== operationPayloadStr) {
+                throw new Error('Операция изменена другой вкладкой. Отправка остановлена.');
+            }
+
+            const { data: rpcData, error: entryError } = await supabase
+                .rpc('create_diary_entry', {
+                    p_object_id: parentPayload.object_id,
+                    p_text: parentPayload.text,
+                    p_hours: parentPayload.hours,
+                    p_subwork_id: parentPayload.subwork_id,
+                    p_start_time: parentPayload.start_time,
+                    p_end_time: parentPayload.end_time,
+                    p_request_id: requestId
+                });
+
+            if (entryError) {
+                if (entryError.code === 'P0001' && /idempotency conflict/i.test(entryError.message || '')) {
+                    setStatus(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr, 'conflict', entryError.message || entryError);
+                    throw new Error('Конфликт идемпотентности: этот request_id уже связан с другими данными на сервере. Обычный повтор заблокирован; требуется явное решение.');
+                }
+                throw entryError;
+            }
+            if (!rpcData || typeof rpcData !== 'object' || !('replayed' in rpcData) || typeof rpcData.replayed !== 'boolean') {
+                throw new Error('create_diary_entry: некорректный формат ответа (replayed не boolean)');
+            }
+            const entry = rpcData.entry;
+            const replayed = rpcData.replayed;
+            if (!entry || typeof entry !== 'object' || !entry.id) {
+                throw new Error('create_diary_entry: пустой/некорректный entry в ответе');
+            }
+
+            _entry = entry;
+            _rpcDone = true;
+            _replayed = replayed;
+
+            if (replayed) {
+                const statusSaved = setStatus(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr, 'needs_review', null);
+                alert(statusSaved
+                    ? 'Запись уже была создана ранее (повтор). Связанные данные этим повтором не создавались и требуют проверки.'
+                    : 'Запись уже была создана ранее (повтор). Внимание: не удалось сохранить локальный статус (needs_review). Не закрывайте вкладку; при следующем сохранении повторится проверка.');
+                try {
+                    if (typeof window.renderDiary === 'function') window.renderDiary();
+                    else if (typeof window.openDiary === 'function') window.openDiary();
+                } catch (eRender) { console.error(eRender); }
+                return;
+            }
+
+            if (normalizedWorks.length > 0) {
+                for (const w of normalizedWorks) {
+                    _childrenStarted = true;
+                    const workId = w.work_id;
+                    let { data: existingTask, error: existingErr } = await supabase.from('tasks')
+                        .select('id')
+                        .eq('work_id', workId)
+                        .eq('object_id', objectId)
+                        .limit(1)
+                        .maybeSingle();
+                    if (existingErr) throw existingErr;
+                    let taskId = existingTask?.id;
+                    if (!taskId) {
+                        const { data: createdTask, error: taskInsertErr } = await supabase.from('tasks').insert([{
+                            object_id: objectId || null,
+                            work_id: workId,
+                            title: w.name,
+                            status: 'new',
+                            domain: 'work',
+                            source: 'diary'
+                        }]).select().single();
+                        if (taskInsertErr) throw taskInsertErr;
+                        if (!createdTask || !createdTask.id) throw new Error('tasks.insert: пустой id созданной задачи');
+                        taskId = createdTask.id;
+                    }
+                    if (taskId) {
+                        const { error: dtErr } = await supabase.from('diary_tasks').insert([{ diary_id: entry.id, task_id: taskId }]);
+                        if (dtErr) throw dtErr;
+                        const { error: tpErr } = await supabase.from('task_progress').insert([{
+                            task_id: taskId,
+                            user_id: user.id,
+                            work_date: createdAt,
+                            hours: normalizedHours,
+                            qty: w.qty,
+                            unit: w.unit ?? null,
+                            description: parentPayload.text || null,
+                            raw_text: parentPayload.text || null,
+                            source: 'diary'
+                        }]);
+                        if (tpErr) throw tpErr;
+                    }
+                }
+            }
+
+            const workersToInsert = normalizedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
+            if (workersToInsert.length > 0) {
+                _childrenStarted = true;
+                const { error: wErr } = await supabase.from('diary_workers').insert(workersToInsert);
+                if (wErr) throw wErr;
+            }
+
+            const events = [];
+            normalizedIncidents.forEach(i => events.push({ diary_id: entry.id, event_type: 'incident', description: i.description }));
+            normalizedNeeds.forEach(n => events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity }));
+            normalizedBlocks.forEach(b => events.push({ diary_id: entry.id, event_type: 'block', description: b.description }));
+
+            if (events.length > 0) {
+                _childrenStarted = true;
+                const { error: evErr } = await supabase.from('diary_events').insert(events);
+                if (evErr) throw evErr;
+            }
+
+            if (selectedFiles.length > 0) {
+                _childrenStarted = true;
+                for (const file of selectedFiles) {
+                    const fileName = `diary_${entry.id}_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
+                    const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
+                    if (uploadError) throw uploadError;
+                    const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
+                    if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
+                    const { error: phErr } = await supabase.from('diary_photos').insert([{ diary_id: entry.id, photo_url: urlData.publicUrl }]);
+                    if (phErr) throw phErr;
+                }
+            }
+            _childrenDone = true;
+
+            cleanupIfOwn(DIARY_OP_KEY, _requestId);
+            try {
+                if (typeof window.renderDiary === 'function') window.renderDiary();
+                else if (typeof window.openDiary === 'function') window.openDiary();
+            } catch (eRender) { console.error(eRender); }
+
+        } catch (err) {
+            console.error(err);
+            if (!_rpcDone) {
+                alert('Ошибка: ' + err.message);
+                return;
+            }
+            if (_rpcDone && !_replayed && _childrenStarted && !_childrenDone) {
+                setStatus(DIARY_OP_KEY, _requestId, _parentPayloadStr, _operationPayloadStr, 'partial', err.message || err);
+                alert('Запись создана, но связанные данные сохранены не полностью. Автоматическое восстановление будет реализовано отдельным этапом (2Б.5).');
+                try {
+                    if (typeof window.renderDiary === 'function') window.renderDiary();
+                    else if (typeof window.openDiary === 'function') window.openDiary();
+                } catch (eRender) { console.error(eRender); }
+                return;
+            }
+            alert('Ошибка: ' + err.message);
+        } finally {
+            btn.disabled = false; btn.textContent = 'Сохранить';
+        }
+    };
+}
