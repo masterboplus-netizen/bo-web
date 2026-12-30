@@ -315,5 +315,4 @@ export async function saveDiaryCreate(ctx) {
         } finally {
             btn.disabled = false; btn.textContent = 'Сохранить';
         }
-    };
 }
