@@ -291,10 +291,18 @@ function _sameCritical(existing, op) {
 
     const e = existing.steps_meta, n = op.steps_meta;
     if (!e || !n) return false;
-    const keys = ['tasks','diary_tasks','task_progress','workers','events','photos'];
-    for (const k of keys) {
+    const fixedKeys = ['tasks','task_progress','workers','events','photos'];
+    for (const k of fixedKeys) {
         if (!Array.isArray(e[k]) || !Array.isArray(n[k])) return false;
         if (e[k].length !== n[k].length) return false;
+    }
+    // diary_tasks: разрешён рост (добавление новых связей в конец), запрещены усечение/перестановка
+    if (!Array.isArray(e.diary_tasks) || !Array.isArray(n.diary_tasks)) return false;
+    if (n.diary_tasks.length < e.diary_tasks.length) return false;
+    const _dtLen = Math.min(e.diary_tasks.length, n.diary_tasks.length);
+    for (let i = 0; i < _dtLen; i++) {
+        if (e.diary_tasks[i].diary_task_key !== n.diary_tasks[i].diary_task_key) return false;
+        if (e.diary_tasks[i].task_id !== n.diary_tasks[i].task_id) return false;
     }
     for (let i = 0; i < e.workers.length; i++) {
         if (e.workers[i].worker_id !== n.workers[i].worker_id) return false;

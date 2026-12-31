@@ -1,7 +1,8 @@
 // js/modals/diary_create_save.js — логика сохранения дневниковой записи (идемпотентность, RPC, дочерние, partial/needs_review/conflict, финализация).
 import {
     uuidv4, toFiniteOrNull, normalizeText, normalizeWorkId, canonicalJson,
-    readOp, writePending, cleanupIfOwn, setStatus
+    readOp, writePending, cleanupIfOwn, setStatus,
+    writeSteps, markElement, recalcAggregate, OP_VERSION
 } from '../api/idempotency.js';
 
 function normalizeDiaryPayload(p) {
@@ -63,6 +64,42 @@ function serializeOperation(parentPayload, nWorks, nIncidents, nNeeds, nBlocks, 
         workers: nWorkers,
         photos: nPhotos
     });
+}
+
+function buildInitialJournal(requestId, parentPayload, parentPayloadStr, operationPayloadStr,
+                             nWorks, nIncidents, nNeeds, nBlocks, nWorkers, nPhotos) {
+    const works = nWorks.map((w, i) => ({
+        work_idx: i, work_id: w.work_id, phase: 'search', status: 'pending', task_id: null
+    }));
+    const task_progress = nWorks.map((w, i) => ({
+        progress_id: uuidv4(), work_idx: i, task_id: null, status: 'pending'
+    }));
+    const workers = nWorkers.map((wId, i) => ({ idx: i, worker_id: wId, status: 'pending' }));
+    const events = [];
+    nIncidents.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'incident', idx: i, status: 'pending' }));
+    nNeeds.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'need', idx: i, status: 'pending' }));
+    nBlocks.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'block', idx: i, status: 'pending' }));
+    const photos = nPhotos.map((f, i) => ({
+        photo_id: uuidv4(), file_idx: i, name: f.name, upload_status: 'pending', row_status: 'pending', storage_path: null
+    }));
+    const steps_meta = { tasks: works, diary_tasks: [], task_progress, workers, events, photos };
+    const stable_ids = {
+        events: events.map(e => e.event_id),
+        photos: photos.map(p => p.photo_id),
+        progress: task_progress.map(p => p.progress_id)
+    };
+    const normalized_snapshot = {
+        parent: normalizeDiaryPayload(parentPayload),
+        works: nWorks, incidents: nIncidents, needs: nNeeds, blocks: nBlocks, workers: nWorkers, photos: nPhotos
+    };
+    const agg = recalcAggregate(steps_meta);
+    return {
+        version: OP_VERSION, request_id: requestId, payload_str: parentPayloadStr,
+        operation_payload_str: operationPayloadStr, status: 'pending',
+        created_at: new Date().toISOString(), entry_id: null,
+        stable_ids, normalized_snapshot, steps_meta,
+        steps: { parent: 'pending', ...agg }
+    };
 }
 
 export async function saveDiaryCreate(ctx) {
@@ -159,7 +196,12 @@ export async function saveDiaryCreate(ctx) {
 
             if (opAction === 'new') {
                 requestId = uuidv4();
-                writePending(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr);
+                const initialOp = buildInitialJournal(
+                    requestId, parentPayload, parentPayloadStr, operationPayloadStr,
+                    normalizedWorks, normalizedIncidents, normalizedNeeds, normalizedBlocks,
+                    normalizedWorkers, normalizedPhotos
+                );
+                writeSteps(DIARY_OP_KEY, initialOp, { initial: true });
             }
             _requestId = requestId;
 
@@ -201,6 +243,14 @@ export async function saveDiaryCreate(ctx) {
             _entry = entry;
             _rpcDone = true;
             _replayed = replayed;
+
+            const curAfterRpc = readOp(DIARY_OP_KEY, { allowLegacy: false });
+            if (curAfterRpc.op && curAfterRpc.op.request_id === requestId) {
+                const opAfterRpc = JSON.parse(JSON.stringify(curAfterRpc.op));
+                opAfterRpc.steps = { ...opAfterRpc.steps, parent: 'done' };
+                if (!replayed) opAfterRpc.entry_id = entry.id;
+                writeSteps(DIARY_OP_KEY, opAfterRpc);
+            }
 
             if (replayed) {
                 const statusSaved = setStatus(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr, 'needs_review', null);
