@@ -117,6 +117,7 @@ export function readOp(key, opts) {
     }
     if (o.version !== OP_VERSION) return { op: null, corrupted: false, invalid: false, unsupported: true, blocked: false, blockReason: null };
 
+    try {
     if (typeof o.created_at !== 'string' || Number.isNaN(Date.parse(o.created_at))) return _invalid();
     if (typeof o.operation_payload_str !== 'string' || o.operation_payload_str.length === 0) return _invalid();
     if (!o.steps || typeof o.steps !== 'object' || !o.steps_meta || typeof o.steps_meta !== 'object' ||
@@ -127,6 +128,11 @@ export function readOp(key, opts) {
     const sm = o.steps_meta;
     if (!Array.isArray(snap.works) || !Array.isArray(snap.photos) || !Array.isArray(snap.workers)) return _invalid();
     if (!Array.isArray(snap.incidents) || !Array.isArray(snap.needs) || !Array.isArray(snap.blocks)) return _invalid();
+    const _isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+    if (!Array.isArray(sm.tasks) || !Array.isArray(sm.diary_tasks) || !Array.isArray(sm.task_progress) ||
+        !Array.isArray(sm.workers) || !Array.isArray(sm.events) || !Array.isArray(sm.photos)) return _invalid();
+    if (!sm.tasks.every(_isObj) || !sm.diary_tasks.every(_isObj) || !sm.task_progress.every(_isObj) ||
+        !sm.workers.every(_isObj) || !sm.events.every(_isObj) || !sm.photos.every(_isObj)) return _invalid();
 
     for (const g of ['events', 'photos', 'progress']) {
         const arr = o.stable_ids[g];
@@ -254,10 +260,29 @@ export function readOp(key, opts) {
     if (anyUnknown) return { op: o, corrupted: false, invalid: false, unsupported: false, blocked: true, blockReason: 'unknown_element' };
 
     return { op: o, corrupted: false, invalid: false, unsupported: false, blocked: false, blockReason: null };
+    } catch (e) {
+        return _invalid();
+    }
 }
 
 export function writeSteps(key, op) {
-    const agg = recalcAggregate(op.steps_meta);
+    if (!op || typeof op !== 'object' || !op.steps_meta || typeof op.steps_meta !== 'object') {
+        throw new Error('writeSteps: op/steps_meta — неверный формат');
+    }
+    const _sm = op.steps_meta;
+    if (!Array.isArray(_sm.tasks) || !Array.isArray(_sm.diary_tasks) || !Array.isArray(_sm.task_progress) ||
+        !Array.isArray(_sm.workers) || !Array.isArray(_sm.events) || !Array.isArray(_sm.photos)) {
+        throw new Error('writeSteps: steps_meta — неверная структура массивов');
+    }
+    const _cur = lsGetStrict(key);
+    if (_cur.exists && !_cur.corrupted && _cur.value && typeof _cur.value === 'object') {
+        if (_cur.value.request_id && _cur.value.request_id !== op.request_id) {
+            throw new Error('writeSteps: запись принадлежит другой операции (request_id не совпадает)');
+        }
+    }
+    let agg;
+    try { agg = recalcAggregate(op.steps_meta); }
+    catch (e) { throw new Error('writeSteps: recalcAggregate — ошибка структуры'); }
     const next = {
         ...op,
         steps: { parent: (op.steps && op.steps.parent) ? op.steps.parent : 'pending', ...agg }
@@ -279,10 +304,23 @@ export function writeSteps(key, op) {
     return next;
 }
 
+const _MARK_GROUPS = {
+    tasks: ['status', 'phase', 'task_id'],
+    diary_tasks: ['status'],
+    task_progress: ['status'],
+    workers: ['status'],
+    events: ['status'],
+    photos: ['upload_status', 'row_status']
+};
+
 export function markElement(key, op, group, idx, field, status) {
+    if (!_MARK_GROUPS[group]) throw new Error('markElement: недопустимая группа ' + group);
+    if (!_MARK_GROUPS[group].includes(field)) throw new Error('markElement: недопустимое поле ' + field);
+    if (!ELEMENT_STATUSES.includes(status)) throw new Error('markElement: недопустимый статус ' + status);
+    if (!Number.isInteger(idx) || idx < 0) throw new Error('markElement: недопустимый индекс');
     const next = JSON.parse(JSON.stringify(op));
-    const list = next.steps_meta[group];
-    if (!Array.isArray(list) || !list[idx]) throw new Error('markElement: element not found');
+    const list = next.steps_meta && next.steps_meta[group];
+    if (!Array.isArray(list) || !list[idx] || typeof list[idx] !== 'object') throw new Error('markElement: element not found');
     list[idx][field] = status;
     return writeSteps(key, next);
 }
