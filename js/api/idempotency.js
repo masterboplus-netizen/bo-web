@@ -285,7 +285,15 @@ function _sameCritical(existing, op) {
     if (existing.request_id !== op.request_id) return false;
     if ((existing.payload_str || '') !== (op.payload_str || '')) return false;
     if ((existing.operation_payload_str || '') !== (op.operation_payload_str || '')) return false;
-    if ((existing.entry_id || null) !== (op.entry_id || null)) return false;
+    const eEid = existing.entry_id || null;
+    const nEid = op.entry_id || null;
+    if (eEid !== nEid) {
+        // разрешено только первичное присвоение: null -> валидный UUID при parent=done
+        const firstAssign = (eEid === null && nEid !== null && isValidUuid(nEid) &&
+                             existing.steps && existing.steps.parent !== 'done' &&
+                             op.steps && op.steps.parent === 'done');
+        if (!firstAssign) return false;
+    }
     if (cj(existing.stable_ids) !== cj(op.stable_ids)) return false;
     if (cj(existing.normalized_snapshot) !== cj(op.normalized_snapshot)) return false;
 

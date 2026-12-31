@@ -66,6 +66,30 @@ function serializeOperation(parentPayload, nWorks, nIncidents, nNeeds, nBlocks, 
     });
 }
 
+function _journalMark(DIARY_OP_KEY, requestId, group, idx, field, value) {
+    try {
+        const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+        if (!cur.op || cur.op.request_id !== requestId) return null;
+        return markElement(DIARY_OP_KEY, cur.op, group, idx, field, value);
+    } catch (e) {
+        console.error('journalMark failed', group, idx, field, e);
+        return null;
+    }
+}
+
+function _journalWrite(DIARY_OP_KEY, requestId, mutate) {
+    try {
+        const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+        if (!cur.op || cur.op.request_id !== requestId) return null;
+        const next = JSON.parse(JSON.stringify(cur.op));
+        mutate(next);
+        return writeSteps(DIARY_OP_KEY, next);
+    } catch (e) {
+        console.error('journalWrite failed', e);
+        return null;
+    }
+}
+
 function buildInitialJournal(requestId, parentPayload, parentPayloadStr, operationPayloadStr,
                              nWorks, nIncidents, nNeeds, nBlocks, nWorkers, nPhotos) {
     const works = nWorks.map((w, i) => ({
@@ -290,8 +314,23 @@ export async function saveDiaryCreate(ctx) {
                         taskId = createdTask.id;
                     }
                     if (taskId) {
-                        const { error: dtErr } = await supabase.from('diary_tasks').insert([{ diary_id: entry.id, task_id: taskId }]);
+                        const _wIdx = normalizedWorks.indexOf(w);
+                        if (_wIdx >= 0) {
+                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'phase', 'done');
+                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'task_id', Number(taskId));
+                        }
+                        const { data: dtData, error: dtErr } = await supabase.from('diary_tasks')
+                            .insert([{ diary_id: entry.id, task_id: taskId }]).select().single();
                         if (dtErr) throw dtErr;
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            if (!Array.isArray(next.steps_meta.diary_tasks)) next.steps_meta.diary_tasks = [];
+                            const _i = next.steps_meta.diary_tasks.length;
+                            next.steps_meta.diary_tasks.push({
+                                diary_task_key: _i,
+                                task_id: Number(taskId),
+                                status: 'done'
+                            });
+                        });
                         const { error: tpErr } = await supabase.from('task_progress').insert([{
                             task_id: taskId,
                             user_id: user.id,
@@ -304,6 +343,14 @@ export async function saveDiaryCreate(ctx) {
                             source: 'diary'
                         }]);
                         if (tpErr) throw tpErr;
+                        if (_wIdx >= 0) {
+                            _journalMark(DIARY_OP_KEY, requestId, 'task_progress', _wIdx, 'status', 'done');
+                            // task_progress.task_id: аккуратно через journalWrite (поле не в whitelist markElement)
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _tp = next.steps_meta.task_progress.find(p => p.work_idx === _wIdx);
+                                if (_tp && _tp.task_id == null) _tp.task_id = Number(taskId);
+                            });
+                        }
                     }
                 }
             }
@@ -313,29 +360,69 @@ export async function saveDiaryCreate(ctx) {
                 _childrenStarted = true;
                 const { error: wErr } = await supabase.from('diary_workers').insert(workersToInsert);
                 if (wErr) throw wErr;
+                _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                    for (const w of next.steps_meta.workers) w.status = 'done';
+                });
             }
 
             const events = [];
-            normalizedIncidents.forEach(i => events.push({ diary_id: entry.id, event_type: 'incident', description: i.description }));
-            normalizedNeeds.forEach(n => events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity }));
-            normalizedBlocks.forEach(b => events.push({ diary_id: entry.id, event_type: 'block', description: b.description }));
+            const _curEv = readOp(DIARY_OP_KEY, { allowLegacy: false });
+            const _evStable = (_curEv.op && _curEv.op.steps_meta && Array.isArray(_curEv.op.steps_meta.events))
+                ? _curEv.op.steps_meta.events : [];
+            let _evPos = 0;
+            normalizedIncidents.forEach(i => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'incident', description: i.description, ...(_id ? { event_id: _id } : {}) });
+            });
+            normalizedNeeds.forEach(n => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity, ...(_id ? { event_id: _id } : {}) });
+            });
+            normalizedBlocks.forEach(b => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'block', description: b.description, ...(_id ? { event_id: _id } : {}) });
+            });
 
             if (events.length > 0) {
                 _childrenStarted = true;
                 const { error: evErr } = await supabase.from('diary_events').insert(events);
                 if (evErr) throw evErr;
+                _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                    for (const e of next.steps_meta.events) e.status = 'done';
+                });
             }
 
             if (selectedFiles.length > 0) {
                 _childrenStarted = true;
+                const _curPh = readOp(DIARY_OP_KEY, { allowLegacy: false });
+                const _phStable = (_curPh.op && _curPh.op.steps_meta && Array.isArray(_curPh.op.steps_meta.photos))
+                    ? _curPh.op.steps_meta.photos : [];
+                let _phIdx = 0;
                 for (const file of selectedFiles) {
+                    const _pid = _phStable[_phIdx] && _phStable[_phIdx].photo_id;
                     const fileName = `diary_${entry.id}_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
                     const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
                     if (uploadError) throw uploadError;
                     const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
                     if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
-                    const { error: phErr } = await supabase.from('diary_photos').insert([{ diary_id: entry.id, photo_url: urlData.publicUrl }]);
+                    const { error: phErr } = await supabase.from('diary_photos').insert([{
+                        diary_id: entry.id,
+                        photo_url: urlData.publicUrl,
+                        ...(_pid ? { photo_id: _pid } : {})
+                    }]);
                     if (phErr) throw phErr;
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _p = next.steps_meta.photos[_phIdx];
+                        if (_p) {
+                            _p.upload_status = 'done';
+                            _p.row_status = 'done';
+                            _p.storage_path = fileName;
+                        }
+                    });
+                    _phIdx++;
                 }
             }
             _childrenDone = true;
