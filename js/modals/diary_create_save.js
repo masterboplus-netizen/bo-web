@@ -1,7 +1,8 @@
 // js/modals/diary_create_save.js — логика сохранения дневниковой записи (идемпотентность, RPC, дочерние, partial/needs_review/conflict, финализация).
 import {
     uuidv4, toFiniteOrNull, normalizeText, normalizeWorkId, canonicalJson,
-    readOp, writePending, cleanupIfOwn, setStatus
+    readOp, writePending, cleanupIfOwn, setStatus,
+    writeSteps, markElement, recalcAggregate, OP_VERSION
 } from '../api/idempotency.js';
 
 function normalizeDiaryPayload(p) {
@@ -63,6 +64,60 @@ function serializeOperation(parentPayload, nWorks, nIncidents, nNeeds, nBlocks, 
         workers: nWorkers,
         photos: nPhotos
     });
+}
+
+function _journalMark(DIARY_OP_KEY, requestId, group, idx, field, value) {
+    const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+    if (!cur.op || cur.op.request_id !== requestId) {
+        throw new Error('journalMark: журнал операции не найден/сменился (' + group + '.' + field + ')');
+    }
+    return markElement(DIARY_OP_KEY, cur.op, group, idx, field, value);
+}
+
+function _journalWrite(DIARY_OP_KEY, requestId, mutate) {
+    const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+    if (!cur.op || cur.op.request_id !== requestId) {
+        throw new Error('journalWrite: журнал операции не найден/сменился');
+    }
+    const next = JSON.parse(JSON.stringify(cur.op));
+    mutate(next);
+    return writeSteps(DIARY_OP_KEY, next);
+}
+
+function buildInitialJournal(requestId, parentPayload, parentPayloadStr, operationPayloadStr,
+                             nWorks, nIncidents, nNeeds, nBlocks, nWorkers, nPhotos) {
+    const works = nWorks.map((w, i) => ({
+        work_idx: i, work_id: w.work_id, phase: 'search', status: 'pending', task_id: null
+    }));
+    const task_progress = nWorks.map((w, i) => ({
+        progress_id: uuidv4(), work_idx: i, task_id: null, status: 'pending'
+    }));
+    const workers = nWorkers.map((wId, i) => ({ idx: i, worker_id: wId, status: 'pending' }));
+    const events = [];
+    nIncidents.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'incident', idx: i, status: 'pending' }));
+    nNeeds.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'need', idx: i, status: 'pending' }));
+    nBlocks.forEach((x, i) => events.push({ event_id: uuidv4(), kind: 'block', idx: i, status: 'pending' }));
+    const photos = nPhotos.map((f, i) => ({
+        photo_id: uuidv4(), file_idx: i, name: f.name, upload_status: 'pending', row_status: 'pending', storage_path: null
+    }));
+    const steps_meta = { tasks: works, diary_tasks: [], task_progress, workers, events, photos };
+    const stable_ids = {
+        events: events.map(e => e.event_id),
+        photos: photos.map(p => p.photo_id),
+        progress: task_progress.map(p => p.progress_id)
+    };
+    const normalized_snapshot = {
+        parent: normalizeDiaryPayload(parentPayload),
+        works: nWorks, incidents: nIncidents, needs: nNeeds, blocks: nBlocks, workers: nWorkers, photos: nPhotos
+    };
+    const agg = recalcAggregate(steps_meta);
+    return {
+        version: OP_VERSION, request_id: requestId, payload_str: parentPayloadStr,
+        operation_payload_str: operationPayloadStr, status: 'pending',
+        created_at: new Date().toISOString(), entry_id: null,
+        stable_ids, normalized_snapshot, steps_meta,
+        steps: { parent: 'pending', ...agg }
+    };
 }
 
 export async function saveDiaryCreate(ctx) {
@@ -159,7 +214,12 @@ export async function saveDiaryCreate(ctx) {
 
             if (opAction === 'new') {
                 requestId = uuidv4();
-                writePending(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr);
+                const initialOp = buildInitialJournal(
+                    requestId, parentPayload, parentPayloadStr, operationPayloadStr,
+                    normalizedWorks, normalizedIncidents, normalizedNeeds, normalizedBlocks,
+                    normalizedWorkers, normalizedPhotos
+                );
+                writeSteps(DIARY_OP_KEY, initialOp, { initial: true });
             }
             _requestId = requestId;
 
@@ -202,6 +262,14 @@ export async function saveDiaryCreate(ctx) {
             _rpcDone = true;
             _replayed = replayed;
 
+            const curAfterRpc = readOp(DIARY_OP_KEY, { allowLegacy: false });
+            if (curAfterRpc.op && curAfterRpc.op.request_id === requestId) {
+                const opAfterRpc = JSON.parse(JSON.stringify(curAfterRpc.op));
+                opAfterRpc.steps = { ...opAfterRpc.steps, parent: 'done' };
+                if (!replayed) opAfterRpc.entry_id = entry.id;
+                writeSteps(DIARY_OP_KEY, opAfterRpc);
+            }
+
             if (replayed) {
                 const statusSaved = setStatus(DIARY_OP_KEY, requestId, parentPayloadStr, operationPayloadStr, 'needs_review', null);
                 alert(statusSaved
@@ -240,9 +308,40 @@ export async function saveDiaryCreate(ctx) {
                         taskId = createdTask.id;
                     }
                     if (taskId) {
-                        const { error: dtErr } = await supabase.from('diary_tasks').insert([{ diary_id: entry.id, task_id: taskId }]);
+                        const _wIdx = normalizedWorks.indexOf(w);
+                        // атомарно: task_id + status done + phase done одним writeSteps
+                        if (_wIdx >= 0) {
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _t = next.steps_meta.tasks.find(t => t.work_idx === _wIdx);
+                                if (_t) {
+                                    _t.task_id = Number(taskId);
+                                    _t.status = 'done';
+                                    _t.phase = 'done';
+                                }
+                            });
+                        }
+                        const { data: dtData, error: dtErr } = await supabase.from('diary_tasks')
+                            .insert([{ diary_id: entry.id, task_id: taskId }]).select().single();
                         if (dtErr) throw dtErr;
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            if (!Array.isArray(next.steps_meta.diary_tasks)) next.steps_meta.diary_tasks = [];
+                            const _i = next.steps_meta.diary_tasks.length;
+                            next.steps_meta.diary_tasks.push({
+                                diary_task_key: _i,
+                                diary_task_id: (dtData && dtData.id) ? dtData.id : null,
+                                task_id: Number(taskId),
+                                status: 'done'
+                            });
+                        });
+                        // task_progress: передаём стабильный progress_id из журнала
+                        const _curTp = readOp(DIARY_OP_KEY, { allowLegacy: false });
+                        let _progressId = null;
+                        if (_curTp.op && _wIdx >= 0) {
+                            const _tp = _curTp.op.steps_meta.task_progress.find(p => p.work_idx === _wIdx);
+                            if (_tp && _tp.progress_id) _progressId = _tp.progress_id;
+                        }
                         const { error: tpErr } = await supabase.from('task_progress').insert([{
+                            ...(_progressId ? { progress_id: _progressId } : {}),
                             task_id: taskId,
                             user_id: user.id,
                             work_date: createdAt,
@@ -254,38 +353,171 @@ export async function saveDiaryCreate(ctx) {
                             source: 'diary'
                         }]);
                         if (tpErr) throw tpErr;
+                        if (_wIdx >= 0) {
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _tp = next.steps_meta.task_progress.find(p => p.work_idx === _wIdx);
+                                if (_tp && _tp.task_id == null) _tp.task_id = Number(taskId);
+                                if (_tp) _tp.status = 'done';
+                            });
+                        }
                     }
                 }
             }
 
-            const workersToInsert = normalizedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
-            if (workersToInsert.length > 0) {
+            if (normalizedWorkers.length > 0) {
                 _childrenStarted = true;
-                const { error: wErr } = await supabase.from('diary_workers').insert(workersToInsert);
-                if (wErr) throw wErr;
+                for (const wId of normalizedWorkers) {
+                    const { error: wErr } = await supabase.from('diary_workers')
+                        .insert([{ diary_id: entry.id, worker_id: wId }]);
+                    if (wErr) {
+                        // фиксируем unknown по конкретному worker_id
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _w = next.steps_meta.workers.find(x => String(x.worker_id) === String(wId));
+                            if (_w) _w.status = 'unknown';
+                        });
+                        throw wErr;
+                    }
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _w = next.steps_meta.workers.find(x => String(x.worker_id) === String(wId));
+                        if (_w) _w.status = 'done';
+                    });
+                }
             }
 
             const events = [];
-            normalizedIncidents.forEach(i => events.push({ diary_id: entry.id, event_type: 'incident', description: i.description }));
-            normalizedNeeds.forEach(n => events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity }));
-            normalizedBlocks.forEach(b => events.push({ diary_id: entry.id, event_type: 'block', description: b.description }));
+            const _curEv = readOp(DIARY_OP_KEY, { allowLegacy: false });
+            const _evStable = (_curEv.op && _curEv.op.steps_meta && Array.isArray(_curEv.op.steps_meta.events))
+                ? _curEv.op.steps_meta.events : [];
+            let _evPos = 0;
+            normalizedIncidents.forEach(i => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'incident', description: i.description, ...(_id ? { event_id: _id } : {}) });
+            });
+            normalizedNeeds.forEach(n => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'need', entity_type: 'catalog_item', entity_id: n.catalog_item_id, quantity: n.quantity, ...(_id ? { event_id: _id } : {}) });
+            });
+            normalizedBlocks.forEach(b => {
+                const _id = _evStable[_evPos] && _evStable[_evPos].event_id;
+                _evPos++;
+                events.push({ diary_id: entry.id, event_type: 'block', description: b.description, ...(_id ? { event_id: _id } : {}) });
+            });
 
             if (events.length > 0) {
                 _childrenStarted = true;
-                const { error: evErr } = await supabase.from('diary_events').insert(events);
-                if (evErr) throw evErr;
+                for (const ev of events) {
+                    const { error: evErr } = await supabase.from('diary_events').insert([ev]);
+                    if (evErr) {
+                        const _evId = ev.event_id;
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _e = next.steps_meta.events.find(x => _evId ? x.event_id === _evId : false);
+                            if (_e) _e.status = 'unknown';
+                            else {
+                                // fallback: помечаем unknown первый pending
+                                const _p = next.steps_meta.events.find(x => x.status === 'pending');
+                                if (_p) _p.status = 'unknown';
+                            }
+                        });
+                        throw evErr;
+                    }
+                    const _evId = ev.event_id;
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _e = next.steps_meta.events.find(x => _evId ? x.event_id === _evId : false);
+                        if (_e) _e.status = 'done';
+                        else {
+                            const _p = next.steps_meta.events.find(x => x.status === 'pending');
+                            if (_p) _p.status = 'done';
+                        }
+                    });
+                }
             }
 
             if (selectedFiles.length > 0) {
                 _childrenStarted = true;
+                const _curPh = readOp(DIARY_OP_KEY, { allowLegacy: false });
+                const _phStable = (_curPh.op && _curPh.op.steps_meta && Array.isArray(_curPh.op.steps_meta.photos))
+                    ? _curPh.op.steps_meta.photos : [];
+                let _phIdx = 0;
                 for (const file of selectedFiles) {
-                    const fileName = `diary_${entry.id}_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
-                    const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
-                    if (uploadError) throw uploadError;
-                    const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
-                    if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
-                    const { error: phErr } = await supabase.from('diary_photos').insert([{ diary_id: entry.id, photo_url: urlData.publicUrl }]);
-                    if (phErr) throw phErr;
+                    const _pid = _phStable[_phIdx] && _phStable[_phIdx].photo_id;
+                    // стабильное имя на основе photo_id (повтор не плодит сирот)
+                    const _safeName = file.name.replace(/\s/g, '_');
+                    const fileName = _pid ? `diary_${entry.id}_${_pid}_${_safeName}` : `diary_${entry.id}_${Date.now()}_${_safeName}`;
+                    // фиксируем storage_path ДО upload (безопасный повтор)
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _p = next.steps_meta.photos[_phIdx];
+                        if (_p && (_p.storage_path === null || _p.storage_path === undefined)) _p.storage_path = fileName;
+                    });
+                    // без upsert: проверяем существующий объект перед повторной загрузкой
+                    let _exists = false;
+                    let _listCheckFailed = false;
+                    try {
+                        const _list = await supabase.storage.from('photos').list('', { search: fileName, limit: 1 });
+                        if (!_list || _list.error || !Array.isArray(_list.data)) {
+                            _listCheckFailed = true;
+                        } else if (_list.data.some(x => x && x.name === fileName)) {
+                            _exists = true;
+                        }
+                    } catch (eList) {
+                        _listCheckFailed = true;
+                        console.error('storage list failed', eList);
+                    }
+                    if (_listCheckFailed) {
+                        // достоверно проверить наличие нельзя: не загружаем повторно, фиксируем unknown и останавливаемся
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'unknown';
+                        });
+                        throw new Error('Storage: не удалось проверить наличие объекта — повторная загрузка остановлена');
+                    }
+                    if (_exists) {
+                        // объект уже есть: фиксируем наличие до перехода к diary_photos
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'done';
+                        });
+                    } else {
+                        const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
+                        if (uploadError) {
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _p = next.steps_meta.photos[_phIdx];
+                                if (_p) _p.upload_status = 'unknown';
+                            });
+                            throw uploadError;
+                        }
+                        // upload подтверждён — фиксируем done сразу, до getPublicUrl
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'done';
+                        });
+                    }
+                    const { data: urlData, error: urlErr } = supabase.storage.from('photos').getPublicUrl(fileName);
+                    if (urlErr || !urlData || !urlData.publicUrl) {
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.row_status = 'unknown';
+                        });
+                        throw new Error('getPublicUrl: пустой результат');
+                    }
+                    const { error: phErr } = await supabase.from('diary_photos').insert([{
+                        diary_id: entry.id,
+                        photo_url: urlData.publicUrl,
+                        ...(_pid ? { photo_id: _pid } : {})
+                    }]);
+                    if (phErr) {
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) { _p.row_status = 'unknown'; }
+                        });
+                        throw phErr;
+                    }
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _p = next.steps_meta.photos[_phIdx];
+                        if (_p) { _p.row_status = 'done'; }
+                    });
+                    _phIdx++;
                 }
             }
             _childrenDone = true;
