@@ -455,9 +455,9 @@ export async function saveDiaryCreate(ctx) {
                     let _listCheckFailed = false;
                     try {
                         const _list = await supabase.storage.from('photos').list('', { search: fileName, limit: 1 });
-                        if (_list && _list.error) {
+                        if (!_list || _list.error || !Array.isArray(_list.data)) {
                             _listCheckFailed = true;
-                        } else if (Array.isArray(_list && _list.data) && _list.data.some(x => x && x.name === fileName)) {
+                        } else if (_list.data.some(x => x && x.name === fileName)) {
                             _exists = true;
                         }
                     } catch (eList) {
