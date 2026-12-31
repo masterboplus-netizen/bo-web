@@ -398,6 +398,12 @@ export function readOp(key, opts) {
 
 export function writeSteps(key, op, opts) {
     const initial = !!(opts && opts.initial === true);
+    if (op && typeof op === 'object' && op.steps_meta && typeof op.steps_meta === 'object') {
+        try {
+            const _preAgg = recalcAggregate(op.steps_meta);
+            op = { ...op, steps: { parent: (op.steps && op.steps.parent) ? op.steps.parent : 'pending', ..._preAgg } };
+        } catch (ePre) { /* структура невалидна — пусть валидатор отклонит */ }
+    }
     if (!op || typeof op !== 'object') throw new Error('writeSteps: op — неверный формат');
     if (!op.request_id || !isValidUuid(op.request_id)) throw new Error('writeSteps: op.request_id — невалиден');
     if (!op.steps_meta || typeof op.steps_meta !== 'object') throw new Error('writeSteps: op/steps_meta — неверный формат');
