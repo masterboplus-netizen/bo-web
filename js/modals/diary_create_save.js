@@ -309,11 +309,16 @@ export async function saveDiaryCreate(ctx) {
                     }
                     if (taskId) {
                         const _wIdx = normalizedWorks.indexOf(w);
-                        // фиксируем task_id ДО перехода phase/status (валидный промежуточный шаг)
+                        // атомарно: task_id + status done + phase done одним writeSteps
                         if (_wIdx >= 0) {
-                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'task_id', Number(taskId));
-                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'status', 'done');
-                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'phase', 'done');
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _t = next.steps_meta.tasks.find(t => t.work_idx === _wIdx);
+                                if (_t) {
+                                    _t.task_id = Number(taskId);
+                                    _t.status = 'done';
+                                    _t.phase = 'done';
+                                }
+                            });
                         }
                         const { data: dtData, error: dtErr } = await supabase.from('diary_tasks')
                             .insert([{ diary_id: entry.id, task_id: taskId }]).select().single();
@@ -359,20 +364,24 @@ export async function saveDiaryCreate(ctx) {
                 }
             }
 
-            const workersToInsert = normalizedWorkers.map(wId => ({ diary_id: entry.id, worker_id: wId }));
-            if (workersToInsert.length > 0) {
+            if (normalizedWorkers.length > 0) {
                 _childrenStarted = true;
-                const { error: wErr } = await supabase.from('diary_workers').insert(workersToInsert);
-                if (wErr) {
-                    // неопределённый результат: помечаем unknown (поштучно)
+                for (const wId of normalizedWorkers) {
+                    const { error: wErr } = await supabase.from('diary_workers')
+                        .insert([{ diary_id: entry.id, worker_id: wId }]);
+                    if (wErr) {
+                        // фиксируем unknown по конкретному worker_id
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _w = next.steps_meta.workers.find(x => String(x.worker_id) === String(wId));
+                            if (_w) _w.status = 'unknown';
+                        });
+                        throw wErr;
+                    }
                     _journalWrite(DIARY_OP_KEY, requestId, (next) => {
-                        for (const w of next.steps_meta.workers) w.status = 'unknown';
+                        const _w = next.steps_meta.workers.find(x => String(x.worker_id) === String(wId));
+                        if (_w) _w.status = 'done';
                     });
-                    throw wErr;
                 }
-                _journalWrite(DIARY_OP_KEY, requestId, (next) => {
-                    for (const w of next.steps_meta.workers) w.status = 'done';
-                });
             }
 
             const events = [];
@@ -398,16 +407,31 @@ export async function saveDiaryCreate(ctx) {
 
             if (events.length > 0) {
                 _childrenStarted = true;
-                const { error: evErr } = await supabase.from('diary_events').insert(events);
-                if (evErr) {
+                for (const ev of events) {
+                    const { error: evErr } = await supabase.from('diary_events').insert([ev]);
+                    if (evErr) {
+                        const _evId = ev.event_id;
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _e = next.steps_meta.events.find(x => _evId ? x.event_id === _evId : false);
+                            if (_e) _e.status = 'unknown';
+                            else {
+                                // fallback: помечаем unknown первый pending
+                                const _p = next.steps_meta.events.find(x => x.status === 'pending');
+                                if (_p) _p.status = 'unknown';
+                            }
+                        });
+                        throw evErr;
+                    }
+                    const _evId = ev.event_id;
                     _journalWrite(DIARY_OP_KEY, requestId, (next) => {
-                        for (const e of next.steps_meta.events) e.status = 'unknown';
+                        const _e = next.steps_meta.events.find(x => _evId ? x.event_id === _evId : false);
+                        if (_e) _e.status = 'done';
+                        else {
+                            const _p = next.steps_meta.events.find(x => x.status === 'pending');
+                            if (_p) _p.status = 'done';
+                        }
                     });
-                    throw evErr;
                 }
-                _journalWrite(DIARY_OP_KEY, requestId, (next) => {
-                    for (const e of next.steps_meta.events) e.status = 'done';
-                });
             }
 
             if (selectedFiles.length > 0) {
@@ -426,13 +450,21 @@ export async function saveDiaryCreate(ctx) {
                         const _p = next.steps_meta.photos[_phIdx];
                         if (_p && (_p.storage_path === null || _p.storage_path === undefined)) _p.storage_path = fileName;
                     });
-                    const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file, { upsert: true });
-                    if (uploadError) {
-                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
-                            const _p = next.steps_meta.photos[_phIdx];
-                            if (_p) _p.upload_status = 'unknown';
-                        });
-                        throw uploadError;
+                    // без upsert: проверяем существующий объект перед повторной загрузкой
+                    let _exists = false;
+                    try {
+                        const _list = await supabase.storage.from('photos').list('', { search: fileName, limit: 1 });
+                        if (Array.isArray(_list.data) && _list.data.some(x => x && x.name === fileName)) _exists = true;
+                    } catch (eList) { console.error('storage list failed', eList); }
+                    if (!_exists) {
+                        const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
+                        if (uploadError) {
+                            _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                                const _p = next.steps_meta.photos[_phIdx];
+                                if (_p) _p.upload_status = 'unknown';
+                            });
+                            throw uploadError;
+                        }
                     }
                     const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
                     if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
