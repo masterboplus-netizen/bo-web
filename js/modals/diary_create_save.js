@@ -67,27 +67,21 @@ function serializeOperation(parentPayload, nWorks, nIncidents, nNeeds, nBlocks, 
 }
 
 function _journalMark(DIARY_OP_KEY, requestId, group, idx, field, value) {
-    try {
-        const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
-        if (!cur.op || cur.op.request_id !== requestId) return null;
-        return markElement(DIARY_OP_KEY, cur.op, group, idx, field, value);
-    } catch (e) {
-        console.error('journalMark failed', group, idx, field, e);
-        return null;
+    const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+    if (!cur.op || cur.op.request_id !== requestId) {
+        throw new Error('journalMark: журнал операции не найден/сменился (' + group + '.' + field + ')');
     }
+    return markElement(DIARY_OP_KEY, cur.op, group, idx, field, value);
 }
 
 function _journalWrite(DIARY_OP_KEY, requestId, mutate) {
-    try {
-        const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
-        if (!cur.op || cur.op.request_id !== requestId) return null;
-        const next = JSON.parse(JSON.stringify(cur.op));
-        mutate(next);
-        return writeSteps(DIARY_OP_KEY, next);
-    } catch (e) {
-        console.error('journalWrite failed', e);
-        return null;
+    const cur = readOp(DIARY_OP_KEY, { allowLegacy: false });
+    if (!cur.op || cur.op.request_id !== requestId) {
+        throw new Error('journalWrite: журнал операции не найден/сменился');
     }
+    const next = JSON.parse(JSON.stringify(cur.op));
+    mutate(next);
+    return writeSteps(DIARY_OP_KEY, next);
 }
 
 function buildInitialJournal(requestId, parentPayload, parentPayloadStr, operationPayloadStr,
@@ -315,9 +309,11 @@ export async function saveDiaryCreate(ctx) {
                     }
                     if (taskId) {
                         const _wIdx = normalizedWorks.indexOf(w);
+                        // фиксируем task_id ДО перехода phase/status (валидный промежуточный шаг)
                         if (_wIdx >= 0) {
-                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'phase', 'done');
                             _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'task_id', Number(taskId));
+                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'status', 'done');
+                            _journalMark(DIARY_OP_KEY, requestId, 'tasks', _wIdx, 'phase', 'done');
                         }
                         const { data: dtData, error: dtErr } = await supabase.from('diary_tasks')
                             .insert([{ diary_id: entry.id, task_id: taskId }]).select().single();
@@ -327,11 +323,20 @@ export async function saveDiaryCreate(ctx) {
                             const _i = next.steps_meta.diary_tasks.length;
                             next.steps_meta.diary_tasks.push({
                                 diary_task_key: _i,
+                                diary_task_id: (dtData && dtData.id) ? dtData.id : null,
                                 task_id: Number(taskId),
                                 status: 'done'
                             });
                         });
+                        // task_progress: передаём стабильный progress_id из журнала
+                        const _curTp = readOp(DIARY_OP_KEY, { allowLegacy: false });
+                        let _progressId = null;
+                        if (_curTp.op && _wIdx >= 0) {
+                            const _tp = _curTp.op.steps_meta.task_progress.find(p => p.work_idx === _wIdx);
+                            if (_tp && _tp.progress_id) _progressId = _tp.progress_id;
+                        }
                         const { error: tpErr } = await supabase.from('task_progress').insert([{
+                            ...(_progressId ? { progress_id: _progressId } : {}),
                             task_id: taskId,
                             user_id: user.id,
                             work_date: createdAt,
@@ -344,11 +349,10 @@ export async function saveDiaryCreate(ctx) {
                         }]);
                         if (tpErr) throw tpErr;
                         if (_wIdx >= 0) {
-                            _journalMark(DIARY_OP_KEY, requestId, 'task_progress', _wIdx, 'status', 'done');
-                            // task_progress.task_id: аккуратно через journalWrite (поле не в whitelist markElement)
                             _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                                 const _tp = next.steps_meta.task_progress.find(p => p.work_idx === _wIdx);
                                 if (_tp && _tp.task_id == null) _tp.task_id = Number(taskId);
+                                if (_tp) _tp.status = 'done';
                             });
                         }
                     }
@@ -359,7 +363,13 @@ export async function saveDiaryCreate(ctx) {
             if (workersToInsert.length > 0) {
                 _childrenStarted = true;
                 const { error: wErr } = await supabase.from('diary_workers').insert(workersToInsert);
-                if (wErr) throw wErr;
+                if (wErr) {
+                    // неопределённый результат: помечаем unknown (поштучно)
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        for (const w of next.steps_meta.workers) w.status = 'unknown';
+                    });
+                    throw wErr;
+                }
                 _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                     for (const w of next.steps_meta.workers) w.status = 'done';
                 });
@@ -389,7 +399,12 @@ export async function saveDiaryCreate(ctx) {
             if (events.length > 0) {
                 _childrenStarted = true;
                 const { error: evErr } = await supabase.from('diary_events').insert(events);
-                if (evErr) throw evErr;
+                if (evErr) {
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        for (const e of next.steps_meta.events) e.status = 'unknown';
+                    });
+                    throw evErr;
+                }
                 _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                     for (const e of next.steps_meta.events) e.status = 'done';
                 });
@@ -403,9 +418,22 @@ export async function saveDiaryCreate(ctx) {
                 let _phIdx = 0;
                 for (const file of selectedFiles) {
                     const _pid = _phStable[_phIdx] && _phStable[_phIdx].photo_id;
-                    const fileName = `diary_${entry.id}_${Date.now()}_${file.name.replace(/\s/g, '_')}`;
-                    const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
-                    if (uploadError) throw uploadError;
+                    // стабильное имя на основе photo_id (повтор не плодит сирот)
+                    const _safeName = file.name.replace(/\s/g, '_');
+                    const fileName = _pid ? `diary_${entry.id}_${_pid}_${_safeName}` : `diary_${entry.id}_${Date.now()}_${_safeName}`;
+                    // фиксируем storage_path ДО upload (безопасный повтор)
+                    _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                        const _p = next.steps_meta.photos[_phIdx];
+                        if (_p && (_p.storage_path === null || _p.storage_path === undefined)) _p.storage_path = fileName;
+                    });
+                    const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file, { upsert: true });
+                    if (uploadError) {
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'unknown';
+                        });
+                        throw uploadError;
+                    }
                     const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
                     if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
                     const { error: phErr } = await supabase.from('diary_photos').insert([{
@@ -413,14 +441,16 @@ export async function saveDiaryCreate(ctx) {
                         photo_url: urlData.publicUrl,
                         ...(_pid ? { photo_id: _pid } : {})
                     }]);
-                    if (phErr) throw phErr;
+                    if (phErr) {
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) { _p.upload_status = 'done'; _p.row_status = 'unknown'; }
+                        });
+                        throw phErr;
+                    }
                     _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                         const _p = next.steps_meta.photos[_phIdx];
-                        if (_p) {
-                            _p.upload_status = 'done';
-                            _p.row_status = 'done';
-                            _p.storage_path = fileName;
-                        }
+                        if (_p) { _p.upload_status = 'done'; _p.row_status = 'done'; }
                     });
                     _phIdx++;
                 }
