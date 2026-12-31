@@ -161,6 +161,13 @@ export async function saveDiaryCreate(ctx) {
             const normalizedNeeds = normalizeNeeds(needs);
             const normalizedBlocks = normalizeBlocks(blocks);
             const normalizedWorkers = normalizeWorkersList(selectedWorkersList);
+            alert('[debug] workers=' + selectedWorkersList.length +
+                  ' photos=' + (Array.isArray(selectedFiles) ? selectedFiles.length : 'n/a') +
+                  ' works=' + (Array.isArray(works) ? works.length : 'n/a') +
+                  ' workersChecked=' + document.querySelectorAll('.worker-checkbox:checked').length +
+                  ' normWorkers=' + normalizedWorkers.length +
+                  ' normWorks=' + normalizedWorks.length);
+
             const normalizedPhotos = normalizePhotosMeta(selectedFiles);
 
             const operationPayloadStr = serializeOperation(
