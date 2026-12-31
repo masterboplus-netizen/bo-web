@@ -452,11 +452,33 @@ export async function saveDiaryCreate(ctx) {
                     });
                     // без upsert: проверяем существующий объект перед повторной загрузкой
                     let _exists = false;
+                    let _listCheckFailed = false;
                     try {
                         const _list = await supabase.storage.from('photos').list('', { search: fileName, limit: 1 });
-                        if (Array.isArray(_list.data) && _list.data.some(x => x && x.name === fileName)) _exists = true;
-                    } catch (eList) { console.error('storage list failed', eList); }
-                    if (!_exists) {
+                        if (_list && _list.error) {
+                            _listCheckFailed = true;
+                        } else if (Array.isArray(_list && _list.data) && _list.data.some(x => x && x.name === fileName)) {
+                            _exists = true;
+                        }
+                    } catch (eList) {
+                        _listCheckFailed = true;
+                        console.error('storage list failed', eList);
+                    }
+                    if (_listCheckFailed) {
+                        // достоверно проверить наличие нельзя: не загружаем повторно, фиксируем unknown и останавливаемся
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'unknown';
+                        });
+                        throw new Error('Storage: не удалось проверить наличие объекта — повторная загрузка остановлена');
+                    }
+                    if (_exists) {
+                        // объект уже есть: фиксируем наличие до перехода к diary_photos
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'done';
+                        });
+                    } else {
                         const { error: uploadError } = await supabase.storage.from('photos').upload(fileName, file);
                         if (uploadError) {
                             _journalWrite(DIARY_OP_KEY, requestId, (next) => {
@@ -465,9 +487,20 @@ export async function saveDiaryCreate(ctx) {
                             });
                             throw uploadError;
                         }
+                        // upload подтверждён — фиксируем done сразу, до getPublicUrl
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.upload_status = 'done';
+                        });
                     }
-                    const { data: urlData } = supabase.storage.from('photos').getPublicUrl(fileName);
-                    if (!urlData || !urlData.publicUrl) throw new Error('getPublicUrl: пустой результат');
+                    const { data: urlData, error: urlErr } = supabase.storage.from('photos').getPublicUrl(fileName);
+                    if (urlErr || !urlData || !urlData.publicUrl) {
+                        _journalWrite(DIARY_OP_KEY, requestId, (next) => {
+                            const _p = next.steps_meta.photos[_phIdx];
+                            if (_p) _p.row_status = 'unknown';
+                        });
+                        throw new Error('getPublicUrl: пустой результат');
+                    }
                     const { error: phErr } = await supabase.from('diary_photos').insert([{
                         diary_id: entry.id,
                         photo_url: urlData.publicUrl,
@@ -476,13 +509,13 @@ export async function saveDiaryCreate(ctx) {
                     if (phErr) {
                         _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                             const _p = next.steps_meta.photos[_phIdx];
-                            if (_p) { _p.upload_status = 'done'; _p.row_status = 'unknown'; }
+                            if (_p) { _p.row_status = 'unknown'; }
                         });
                         throw phErr;
                     }
                     _journalWrite(DIARY_OP_KEY, requestId, (next) => {
                         const _p = next.steps_meta.photos[_phIdx];
-                        if (_p) { _p.upload_status = 'done'; _p.row_status = 'done'; }
+                        if (_p) { _p.row_status = 'done'; }
                     });
                     _phIdx++;
                 }
