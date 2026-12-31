@@ -133,6 +133,23 @@ const _MARK_GROUPS = {
 
 const _STEP_KEYS = ['parent','tasks','diary_tasks','task_progress','workers','events','photos_upload','photos_rows'];
 
+function buildOperationPayloadFromSnapshot(payloadStr, snap) {
+    if (!snap || typeof snap !== 'object') throw new Error('buildOperationPayloadFromSnapshot: snap невалиден');
+    let parent = (snap.parent !== undefined) ? snap.parent : null;
+    if (parent === null) {
+        try { parent = JSON.parse(payloadStr); } catch (e) { throw new Error('buildOperationPayloadFromSnapshot: payload_str не JSON'); }
+    }
+    return canonicalJson({
+        parent,
+        works: snap.works,
+        incidents: snap.incidents,
+        needs: snap.needs,
+        blocks: snap.blocks,
+        workers: snap.workers,
+        photos: snap.photos
+    });
+}
+
 export function _validateV2Journal(o) {
     if (!o || typeof o !== 'object') return false;
     if (!isValidUuid(o.request_id)) return false;
