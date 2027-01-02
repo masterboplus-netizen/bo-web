@@ -161,7 +161,6 @@ export async function saveDiaryCreate(ctx) {
             const normalizedNeeds = normalizeNeeds(needs);
             const normalizedBlocks = normalizeBlocks(blocks);
             const normalizedWorkers = normalizeWorkersList(selectedWorkersList);
-            alert('[dbg] start w=' + normalizedWorkers.length + ' p=' + (Array.isArray(selectedFiles) ? selectedFiles.length : 'n/a') + ' wk=' + normalizedWorks.length);
 
             const normalizedPhotos = normalizePhotosMeta(selectedFiles);
 
@@ -221,13 +220,7 @@ export async function saveDiaryCreate(ctx) {
                     normalizedWorks, normalizedIncidents, normalizedNeeds, normalizedBlocks,
                     normalizedWorkers, normalizedPhotos
                 );
-                try {
-                    writeSteps(DIARY_OP_KEY, initialOp, { initial: true });
-                    alert('[dbg] initial ok');
-                } catch (eInit) {
-                    alert('[dbg] initial FAIL: ' + (eInit && eInit.message ? eInit.message : eInit));
-                    throw eInit;
-                }
+                writeSteps(DIARY_OP_KEY, initialOp, { initial: true });
             }
             _requestId = requestId;
 
@@ -269,20 +262,13 @@ export async function saveDiaryCreate(ctx) {
             _entry = entry;
             _rpcDone = true;
             _replayed = replayed;
-            alert('[dbg] rpc ok replayed=' + replayed + ' entry=' + (entry && entry.id ? 'yes' : 'no'));
 
             const curAfterRpc = readOp(DIARY_OP_KEY, { allowLegacy: false });
             if (curAfterRpc.op && curAfterRpc.op.request_id === requestId) {
                 const opAfterRpc = JSON.parse(JSON.stringify(curAfterRpc.op));
                 opAfterRpc.steps = { ...opAfterRpc.steps, parent: 'done' };
                 if (!replayed) opAfterRpc.entry_id = entry.id;
-                try {
-                    writeSteps(DIARY_OP_KEY, opAfterRpc);
-                    alert('[dbg] parent done ok');
-                } catch (ePar) {
-                    alert('[dbg] parent FAIL: ' + (ePar && ePar.message ? ePar.message : ePar));
-                    throw ePar;
-                }
+                writeSteps(DIARY_OP_KEY, opAfterRpc);
             }
 
             if (replayed) {
@@ -297,7 +283,6 @@ export async function saveDiaryCreate(ctx) {
                 return;
             }
 
-            alert('[dbg] branches: works=' + normalizedWorks.length + ' workers=' + normalizedWorkers.length + ' events=' + (normalizedIncidents.length + normalizedNeeds.length + normalizedBlocks.length) + ' photos=' + selectedFiles.length);
             if (normalizedWorks.length > 0) {
                 for (const w of normalizedWorks) {
                     _childrenStarted = true;
@@ -546,7 +531,6 @@ export async function saveDiaryCreate(ctx) {
 
         } catch (err) {
             console.error(err);
-            alert('[dbg] catch: ' + (err && err.message ? err.message : err));
             if (!_rpcDone) {
                 alert('Ошибка: ' + err.message);
                 return;
