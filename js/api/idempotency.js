@@ -424,24 +424,7 @@ export function writeSteps(key, op, opts) {
         if (!_sameCritical(_chk.op, op)) {
             throw new Error('writeSteps: критическое содержимое op не совпадает с существующей записью');
         }
-        if (!_validateV2Journal(op)) {
-            try {
-                const _sm = op.steps_meta || {};
-                const _agg = recalcAggregate(_sm);
-                const _slice = {
-                    tasks0: _sm.tasks && _sm.tasks[0],
-                    tp0: _sm.task_progress && _sm.task_progress[0],
-                    dtLen: _sm.diary_tasks ? _sm.diary_tasks.length : null,
-                    wLen: _sm.workers ? _sm.workers.length : null,
-                    eLen: _sm.events ? _sm.events.length : null,
-                    p0: _sm.photos && _sm.photos[0],
-                    agg: _agg,
-                    steps: op.steps
-                };
-                alert('[v2slice] ' + JSON.stringify(_slice));
-            } catch (eSlice) { alert('[v2slice] err ' + (eSlice && eSlice.message ? eSlice.message : eSlice)); }
-            throw new Error('writeSteps: переданный op структурно невалиден (v2)');
-        }
+        if (!_validateV2Journal(op)) throw new Error('writeSteps: переданный op структурно невалиден (v2)');
     } else {
         if (_cur.exists) throw new Error('writeSteps: initial — запись уже существует (отказ)');
         if (!_validateV2Journal(op)) throw new Error('writeSteps: initial — переданный op структурно невалиден (v2)');
